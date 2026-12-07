@@ -481,6 +481,9 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .installbar-x{flex:none; padding:6px; border:0; border-radius:8px; background:transparent; color:var(--muted); font-size:14px; line-height:1; cursor:pointer}
 .installbar-x:hover{color:#fff; background:rgba(255,255,255,.06)}
 @media (min-width:861px){.installbar{display:none!important}}
+.install-cta{margin:0 0 18px; width:100%; justify-content:center}
+.install-cta[hidden]{display:none!important}
+@media (min-width:861px){[data-install]{display:none!important}}
 .pwasheet{position:fixed; inset:0; z-index:200; display:flex; align-items:flex-end; justify-content:center}
 .pwasheet[hidden]{display:none!important}
 .pwasheet-bd{position:absolute; inset:0; background:rgba(0,0,0,.62); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px)}
@@ -519,14 +522,6 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
     <a href="#/admin" id="mnavAdmin" hidden>لوحة التحكم</a>
   </div>
 </header>
-<div class="installbar" id="installBar" hidden>
-  <div class="wrap installbar-in">
-    <span class="installbar-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7.5 10 4.5 4.5L16.5 10"/><path d="M4 17.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5"/></svg></span>
-    <span class="installbar-t">ثبّت الرائد على شاشة موبايلك</span>
-    <button class="btn btn-p btn-xs" type="button" id="installBtn">تثبيت</button>
-    <button class="installbar-x" type="button" id="installClose" aria-label="قفل الشريط">✕</button>
-  </div>
-</div>
 <main id="app"></main>
 <footer class="ftr">
   <div class="wrap ftr-in">
@@ -1765,6 +1760,8 @@ async function viewDashboard() {
       <div class="kpi"><div class="lb">${ic('user')} حسابي</div><b style="font-size:15px;margin-top:8px" class="num">${esc(s.phone || '')}</b></div>
     </div>
 
+    <button class="btn btn-g install-cta" type="button" data-install hidden>${ic('download')} ثبّت المنصة على موبايلك</button>
+
     ${cont ? `<div class="cont">
       <div class="ic">${ic('play')}</div>
       <div class="tx"><small>${cont.pr.some(p => p.position_seconds > 0 && !p.completed) ? 'كمّل من حيث وقفت' : 'الدرس الجاي'}</small>
@@ -2593,12 +2590,9 @@ window.addEventListener('hashchange', () => { render(); });
 <script>
 /* ============ PWA: التثبيت على الموبايل + service worker ============ */
 (function () {
-  var bar = document.getElementById('installBar');
-  var btn = document.getElementById('installBtn');
-  var closeBtn = document.getElementById('installClose');
   var sheet = document.getElementById('pwaSheet');
   var deferred = null;
-  var HIDE_KEY = 'alraed_install_hidden';
+  var installed = false;
 
   function standalone() {
     try {
@@ -2606,54 +2600,62 @@ window.addEventListener('hashchange', () => { render(); });
     } catch (e) { }
     return window.navigator.standalone === true;
   }
-  function dismissed() {
-    try { return localStorage.getItem(HIDE_KEY) === '1'; } catch (e) { return false; }
+  var ua = navigator.userAgent || '';
+  var isIOS = /iphone|ipad|ipod/i.test(ua) && !/crios|fxios|edgios/i.test(ua);
+
+  function refresh() {
+    var ok = !installed && !standalone() && (deferred || isIOS);
+    var list = document.querySelectorAll('[data-install]');
+    for (var i = 0; i < list.length; i++) list[i].hidden = !ok;
   }
-  function show() { if (bar && !standalone() && !dismissed()) bar.hidden = false; }
-  function hide() { if (bar) bar.hidden = true; }
+  window.__pwaRefresh = refresh;
 
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferred = e;
-    show();
+    refresh();
   });
   window.addEventListener('appinstalled', function () {
     deferred = null;
-    hide();
+    installed = true;
+    refresh();
   });
 
-  var ua = navigator.userAgent || '';
-  var isIOS = /iphone|ipad|ipod/i.test(ua) && !/crios|fxios|edgios/i.test(ua);
-  if (isIOS) show();
-
-  function fallback() {
-    if (isIOS) { if (sheet) sheet.hidden = false; }
-    else { show(); }
-  }
-  if (btn) btn.addEventListener('click', function () {
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-install]') : null;
+    if (!t) return;
+    e.preventDefault();
     if (deferred) {
       var ev = deferred;
       deferred = null;
-      hide();
+      refresh();
       try {
-        var p = ev.prompt();
-        if (p && p.catch) p.catch(fallback);
-      } catch (err) { fallback(); }
+        var pr = ev.prompt();
+        if (pr && pr.catch) pr.catch(function () { if (sheet) sheet.hidden = false; });
+      } catch (err) { if (sheet) sheet.hidden = false; }
       return;
     }
     if (sheet) sheet.hidden = false;
   });
-  if (closeBtn) closeBtn.addEventListener('click', function () {
-    hide();
-    try { localStorage.setItem(HIDE_KEY, '1'); } catch (e) { }
-  });
+
   if (sheet) {
-    var ok = document.getElementById('pwaSheetOk');
+    var okBtn = document.getElementById('pwaSheetOk');
     var bd = document.getElementById('pwaSheetBd');
     var shut = function () { sheet.hidden = true; };
-    if (ok) ok.addEventListener('click', shut);
+    if (okBtn) okBtn.addEventListener('click', shut);
     if (bd) bd.addEventListener('click', shut);
   }
+
+  var origRender = window.render;
+  if (typeof origRender === 'function') {
+    window.render = function () {
+      var r = origRender.apply(this, arguments);
+      if (r && typeof r.then === 'function') r.then(refresh, refresh);
+      else refresh();
+      return r;
+    };
+  }
+  refresh();
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', function () {
