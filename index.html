@@ -2380,7 +2380,9 @@ document.addEventListener('click', async (e) => {
     if (act === 'kicked-login') {
       const k = $('#kicked'); if (k) k.remove();
       document.body.style.overflow = '';
-      location.hash = '#/login';
+      try { await api.signOut(); } catch (e) { }
+      api.kicked = false;
+      try { location.hash = '#/login'; } catch (e) { }
       location.reload();
       return;
     }
