@@ -482,8 +482,8 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .installbar-x{flex:none; padding:6px; border:0; border-radius:8px; background:transparent; color:var(--muted); font-size:14px; line-height:1; cursor:pointer}
 .installbar-x:hover{color:#fff; background:rgba(255,255,255,.06)}
 @media (min-width:861px){.installbar{display:none!important}}
-.install-cta{margin:0 0 20px; width:100%; justify-content:center; gap:10px; font-weight:800; letter-spacing:.2px}
-.install-cta[hidden]{display:none!important}
+.installbar[hidden]{display:none!important}
+.installbar .installbar-in{cursor:pointer}
 @media (min-width:861px){[data-install]{display:none!important}}
 .pwasheet{position:fixed; inset:0; z-index:200; display:flex; align-items:flex-end; justify-content:center}
 .pwasheet[hidden]{display:none!important}
@@ -523,7 +523,16 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
     <a href="#/admin" id="mnavAdmin" hidden>لوحة التحكم</a>
   </div>
 </header>
+<div class="installbar" data-install hidden>
+  <div class="wrap installbar-in">
+    <span class="installbar-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7.5 10 4.5 4.5L16.5 10"/><path d="M4 17.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5"/></svg></span>
+    <span class="installbar-t">ثبّت الرائد على شاشة موبايلك</span>
+    <button class="btn btn-p btn-xs" type="button">تثبيت</button>
+  </div>
+</div>
+
 <main id="app"></main>
+
 <footer class="ftr">
   <div class="wrap ftr-in">
     <div class="fb">
@@ -1753,8 +1762,6 @@ async function viewDashboard() {
       <h1>أهلاً ${esc(s.name.split(' ')[0])}</h1>
       <p class="dsc">دي كورساتك، وتقدمك في كل واحد فيهم.</p>
     </div>
-
-    <button class="btn btn-p btn-lg install-cta" type="button" data-install hidden>${ic('download')} ثبّت المنصة على موبايلك</button>
 
     <div class="kpis">
       <div class="kpi"><div class="lb">${ic('book')} كورساتي</div><b class="num">${arNum(rows.length)}</b></div>
