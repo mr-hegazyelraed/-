@@ -1,4 +1,5 @@
 <!doctype html>
+<!--BUILD:2026-12-09-e-->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -474,8 +475,8 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 /* ============ شاشة قفل الجهاز + كلمة السر ============ */
 .kicked{position:fixed; inset:0; z-index:300; display:grid; place-items:center; padding:22px; background:rgba(3,5,4,.95); backdrop-filter:blur(10px)}
 .kicked-card{max-width:440px; width:100%; text-align:center; background:var(--card2); border:1px solid var(--line2); border-radius:22px; padding:26px 20px; box-shadow:var(--sh); animation:up .24s ease}
-.kicked-ic{width:54px; height:54px; margin:0 auto 14px; border-radius:16px; display:grid; place-items:center; background:rgba(179,38,30,.12); color:#FFB3AE; border:1px solid rgba(179,38,30,.3); font-size:26px}
-.kicked-card h2{font-size:18px; margin-bottom:10px; color:#fff}
+.kicked-ic{width:54px; height:54px; margin:0 auto 14px; border-radius:16px; display:grid; place-items:center; background:rgba(179,38,30,.12); color:#C8382F; border:1px solid rgba(179,38,30,.3); font-size:26px}
+.kicked-card h2{font-size:18px; margin-bottom:10px; color:var(--txt)}
 .kicked-card p{font-size:13.5px; color:var(--muted); line-height:1.9; margin-bottom:6px}
 .kicked-card .btn{margin-top:16px; width:100%}
 .kicked-sub{font-size:11.5px; color:var(--muted2); margin-top:12px; line-height:1.8}
@@ -1174,6 +1175,20 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(200,149,42,.10) 1
   .pq-res .link{margin-inline-start:0}
 }
 
+/* ============ تحديث النسخة: شريط "في تحديث جديد" ============ */
+.updbar{position:relative; z-index:46; background:linear-gradient(180deg,#5C1616,#430C0C); border-bottom:1px solid #7B2323; color:#FFF3DC}
+.updbar[hidden]{display:none!important}
+.updbar-in{display:flex; align-items:center; gap:10px; min-height:48px; padding-block:7px}
+.updbar-ic{color:var(--gold2); display:flex; flex:none}
+.updbar-ic svg{width:18px; height:18px}
+.updbar-t{flex:1; min-width:0; font-size:12.5px; font-weight:700; color:#FFF3DC; line-height:1.6}
+.updbar-t b{display:block; font-size:13px; color:#F3E4BC}
+.updbar-t span{font-weight:600; color:#E7C9A6; font-size:11.5px}
+.updbar .btn{flex:none}
+.updbar-x{flex:none; padding:7px; border:0; border-radius:8px; background:transparent; color:#E7C9A6; font-size:15px; line-height:1; cursor:pointer}
+.updbar-x:hover{color:#fff; background:rgba(255,255,255,.14)}
+@media (max-width:520px){ .updbar-t span{display:none} .updbar-t{font-size:12px} }
+
 </style>
 <script>try{var _t=localStorage.getItem('raed_theme');document.documentElement.setAttribute('data-theme',_t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
 </head>
@@ -1212,6 +1227,15 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(200,149,42,.10) 1
     <span class="installbar-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7.5 10 4.5 4.5L16.5 10"/><path d="M4 17.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5"/></svg></span>
     <span class="installbar-t">ثبّت الرائد على شاشة موبايلك</span>
     <button class="btn btn-p btn-xs" type="button">تثبيت</button>
+  </div>
+</div>
+
+<div class="updbar" id="updbar" hidden>
+  <div class="wrap updbar-in">
+    <span class="updbar-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg></span>
+    <span class="updbar-t"><b>في تحديث جديد للمنصة</b><span>اضغط تحديث عشان تفتح آخر نسخة — مش هيتغير حاجة من شغلك.</span></span>
+    <button class="btn btn-gold btn-xs" type="button" id="updGo">تحديث</button>
+    <button class="updbar-x" type="button" id="updX" aria-label="إغلاق التنبيه">✕</button>
   </div>
 </div>
 
@@ -1611,9 +1635,56 @@ const api = {
       if (changed && !this.kicked) render();
     });
   },
+  // بيسأل قاعدة البيانات: الحساب ده لسه موجود في جدول profiles؟
+  // { row } موجود · { missing:true } اتأكدنا إنه متمسوح · { error:true } الشبكة/الصلاحيات مش سامحة (منقفلش الحساب بسببها)
+  async profileRow(uid) {
+    if (this.mode !== 'live' || !this.sb || !uid) return { error: true };
+    for (let i = 0; i < 3; i++) {
+      let res = null;
+      try { res = await this.sb.from('profiles').select('id,full_name,phone,role,grade_id').eq('id', uid).maybeSingle(); }
+      catch (e) { return { error: true }; }
+      if (!res || res.error) return { error: true };
+      if (res.data) return { row: res.data };
+      if (i < 2) await new Promise(function (r) { setTimeout(r, 600); });
+    }
+    return { missing: true };
+  },
+  // الحارس: بيتنادى مع كل تنقل في المنصة، وبيسأل: الحساب لسه موجود؟
+  async ensureActive() {
+    if (this.mode !== 'live' || !this.session) return true;
+    if (this._signupUid && this._signupUid === this.session.id) return true;
+    const now = Date.now();
+    if (this._activeAt && now - this._activeAt < 1500) return true;
+    this._activeAt = now;
+    const r = await this.profileRow(this.session.id);
+    if (r.missing) return false;
+    return true;
+  },
+  // الحساب اتشال من قاعدة البيانات: نقفل الجلسة ونطلّعه بره
+  async expireAccount() {
+    if (this._expired) return;
+    this._expired = true;
+    this.stopPoll();
+    this.clearSess();
+    this.sessToken = null;
+    this.session = null;
+    this._activeAt = 0;
+    try { localStorage.removeItem(LS_KEY); } catch (e) { }
+    try { if (this.mode === 'live' && this.sb) await this.sb.auth.signOut({ scope: 'local' }); } catch (e) { }
+    showExpired();
+  },
   async applyAuth(s) {
     if (!s || !s.user) { this.session = null; return; }
-    const { data: p } = await this.sb.from('profiles').select('id,full_name,phone,role,grade_id').eq('id', s.user.id).maybeSingle();
+    const r = await this.profileRow(s.user.id);
+    const p = r.row || null;
+    if (r.missing && !(this._signupUid && this._signupUid === s.user.id)) {
+      this._gone = true;
+      this.session = null;
+      return;
+    }
+    this._gone = false;
+    this._expired = false;
+    this._activeAt = 0;
     this.session = {
       id: s.user.id,
       name: (p && p.full_name) || (s.user.user_metadata && s.user.user_metadata.full_name) || 'طالب',
@@ -1965,6 +2036,7 @@ const api = {
       const { error: e2 } = await this.sb.auth.signInWithPassword({ email: emailFor(p), password });
       if (e2) throw new Error('اتعمل الحساب، بس محتاج تأكيد. اتأكد إن Email Confirmations مقفولة في Supabase (شوف SETUP.md).');
     }
+    this._signupUid = (data.user && data.user.id) || null;
     await this.applyAuth((await this.sb.auth.getSession()).data.session);
     try { await this.sb.rpc('set_guardian_phone', { p_phone: gp }); } catch (e) { }
     await this.startSession();
@@ -1985,6 +2057,7 @@ const api = {
     }
     const { data, error } = await this.sb.auth.signInWithPassword({ email: emailFor(p), password });
     if (error) throw new Error(arAuthError(error.message));
+    this._expired = false; this._gone = false; this._signupUid = null;
     await this.applyAuth(data.session);
     await this.startSession();
     this.startPoll();
@@ -2070,6 +2143,7 @@ const api = {
 
   async pollOnce() {
     if (!this.session || !this.sessToken || this.kicked) return;
+    if (!(await this.ensureActive())) { await this.expireAccount(); return; }
     const ok = await this.checkSession(this.sessToken);
     if (!ok) await this.kickOut();
   },
@@ -2205,6 +2279,15 @@ const api = {
   async deleteItem(id) {
     if (this.mode === 'demo') { this.demo.items = this.demo.items.filter(i => i.id !== id); this.demoPersist(); return; }
     const { error } = await this.sb.from('lesson_items').delete().eq('id', id); if (error) throw error;
+  },
+  async deleteStudent(userId) {
+    if (this.mode === 'demo') {
+      this.demo.profiles = this.demo.profiles.filter(p => p.id !== userId);
+      this.demoPersist();
+      return;
+    }
+    const { error } = await this.sb.rpc('admin_delete_student', { p_user: userId });
+    if (error) throw error;
   },
   async students() {
     if (this.mode === 'demo') {
@@ -3175,6 +3258,7 @@ async function viewAdmin(tab, query) {
           <td><div class="acts">
             <button class="btn btn-o btn-xs" data-act="student-pass" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}" data-phone="${esc(p.phone || '')}">${ic('key')} كلمة السر</button>
             ${d ? `<button class="btn btn-d btn-xs" data-act="kick" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}">${ic('logout')} اقفل الجلسة</button>` : ''}
+            <button class="btn btn-d btn-xs" data-act="student-del" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}">${ic('trash')} حذف</button>
           </div></td>
         </tr>`;
         }).join('') || '<tr><td colspan="7" style="color:var(--muted)">لسه مفيش طلاب مسجلين.</td></tr>'}</tbody>
@@ -4152,6 +4236,30 @@ document.addEventListener('click', async (e) => {
       toast('الجلسة اتقفلت');
       render(); return;
     }
+    if (act === 'student-del') {
+      const nm = el.dataset.name || 'الطالب';
+      if (!confirm('تحذف حساب ' + nm + ' نهائي؟\nهيتشال من قاعدة البيانات: الدخول والبروفايل والكورسات والدرجات، ومش هيعرف يدخل تاني.')) return;
+      if (!confirm('تأكيد أخير: ' + nm + ' هيتحذف خلاص. متأكد؟')) return;
+      try {
+        await api.deleteStudent(el.dataset.id);
+      } catch (e) {
+        const m = String((e && e.message) || '');
+        toast(/admin_delete_student|does not exist|schema cache|not find|function/i.test(m)
+          ? 'دالة الحذف مش مركّبة على قاعدة البيانات. شغّل ملف raed-delete-student.sql في SQL Editor الأول.'
+          : (m || 'مقدرتش أحذف الحساب'), 'err');
+        return;
+      }
+      toast('الحساب اتحذف خلاص');
+      render(); return;
+    }
+    if (act === 'expired-login') {
+      const d = document.getElementById('expired');
+      if (d) d.remove();
+      document.body.style.overflow = '';
+      api._expired = false;
+      if (location.hash === '#/login') render(); else location.hash = '#/login';
+      return;
+    }
     if (act === 'exam-new') { await examForm(null); return; }
     if (act === 'exam-edit') {
       const list = await api.adminExams();
@@ -4521,6 +4629,11 @@ async function render() {
   const app = $('#app');
   app.innerHTML = skeleton();
   try {
+    if (api.session && api.mode === 'live') {
+      const alive = await api.ensureActive();
+      if (t !== RTOKEN) return;
+      if (!alive) { await api.expireAccount(); return; }
+    }
     const html = await route();
     if (t !== RTOKEN) return;
     app.innerHTML = html;
@@ -4580,6 +4693,26 @@ function showKicked() {
   document.body.style.overflow = 'hidden';
 }
 
+function showExpired() {
+  const old = document.getElementById('expired');
+  if (old) old.remove();
+  closeModal();
+  const d = document.createElement('div');
+  d.id = 'expired';
+  d.className = 'kicked';
+  d.setAttribute('role', 'dialog');
+  d.setAttribute('aria-modal', 'true');
+  d.innerHTML = `<div class="kicked-card">
+    <div class="kicked-ic">${ic('alert')}</div>
+    <h2>انتهت صلاحية حسابك، كلم المدرس</h2>
+    <p>الحساب ده مش موجود في المنصة خلاص، فمش هينفع تكمل بيه.</p>
+    <p>لو ده مش صح، كلم المدرس وهو هيرجعلك الحساب.</p>
+    <button class="btn btn-p btn-lg" type="button" data-act="expired-login">رجوع لتسجيل الدخول</button>
+  </div>`;
+  document.body.appendChild(d);
+  document.body.style.overflow = 'hidden';
+}
+
 /* ---------- 21. التشغيل ---------- */
 window.addEventListener('hashchange', () => { render(); });
 
@@ -4602,6 +4735,7 @@ window.addEventListener('hashchange', () => { render(); });
     return;
   }
   if (api.kicked) { showKicked(); return; }
+  if (api._gone) { await api.expireAccount(); return; }
   api.startPoll();
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') api.pollOnce();
@@ -4686,6 +4820,111 @@ window.addEventListener('hashchange', () => { render(); });
       navigator.serviceWorker.register('sw.js').catch(function () { });
     });
   }
+})();
+</script>
+<script>
+/* ============ تحديث النسخة: كشف نسخة جديدة + شريط تحديث ============ */
+(function () {
+  /* الختم اللي فوق في أول الملف هو المصدر — والثابت ده احتياطي بس */
+  var BUILD = '2026-12-09-e';
+  var doc = document;
+  for (var i = 0; i < doc.childNodes.length; i++) {
+    var n = doc.childNodes[i];
+    if (n.nodeType === 8) {
+      var mm = /BUILD:([^\s]+)/.exec(n.nodeValue || '');
+      if (mm) { BUILD = mm[1]; break; }
+    }
+  }
+
+  var bar = document.getElementById('updbar');
+  if (!bar) return;
+  var goBtn = document.getElementById('updGo');
+  var xBtn = document.getElementById('updX');
+  var DKEY = 'raed_upd_dismissed';
+  var latest = null, dismissed = '';
+  try { dismissed = localStorage.getItem(DKEY) || ''; } catch (e) { }
+
+  /* ممنوع نزعّج الطالب وهو في امتحان أو لسه بيكتب حاجة */
+  function busy() {
+    var p = (location.hash || '').replace(/^#/, '').split('?')[0];
+    if (/^\/(exam|practice)(\/|$)/.test(p)) return true;
+    var els = document.querySelectorAll('input, textarea, select');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.disabled || el.type === 'hidden') continue;
+      if (el.closest && el.closest('.updbar, .modal, #pwaSheet')) continue;
+      if (el.type === 'checkbox' || el.type === 'radio') { if (el.checked) return true; continue; }
+      if (el.tagName === 'SELECT') { if (el.selectedIndex > 0) return true; continue; }
+      var v = el.value || '';
+      if (v && v !== (el.defaultValue || '')) return true;
+    }
+    return false;
+  }
+
+  function show() {
+    if (!latest || latest === dismissed) return;
+    if (!bar.hidden) return;
+    if (busy()) return;
+    bar.hidden = false;
+  }
+  function hide() { bar.hidden = true; }
+
+  function check() {
+    if (!navigator.onLine) return;
+    var url = location.pathname + '?_u=' + Date.now();
+    fetch(url, { cache: 'no-store', credentials: 'same-origin' })
+      .then(function (r) { return r && r.ok ? r.text() : ''; })
+      .then(function (t) {
+        var m = /<!--\s*BUILD:([^\s>]+)\s*-->/.exec(t || '');
+        if (!m) return;
+        if (m[1] !== BUILD) { latest = m[1]; show(); }
+        else { latest = null; hide(); }
+      })
+      .catch(function () { });
+  }
+
+  function apply() {
+    if (goBtn) { goBtn.disabled = true; goBtn.textContent = 'بنحدّث…'; }
+    var go = function () {
+      try {
+        var u = new URL(location.href);
+        u.searchParams.set('_v', String(Date.now()));
+        location.replace(u.toString());
+      } catch (e) { location.reload(); }
+    };
+    var jobs = [];
+    try {
+      if (window.caches && caches.keys) jobs.push(caches.keys().then(function (ks) {
+        return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+      }));
+    } catch (e) { }
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+          return Promise.all(rs.map(function (r) { return r.unregister(); }));
+        }));
+      }
+    } catch (e) { }
+    if (!jobs.length) { go(); return; }
+    Promise.all(jobs).then(go, go);
+  }
+
+  if (xBtn) xBtn.addEventListener('click', function () {
+    dismissed = latest || BUILD;
+    try { localStorage.setItem(DKEY, dismissed); } catch (e) { }
+    hide();
+  });
+  if (goBtn) goBtn.addEventListener('click', apply);
+
+  window.__raedUpdate = { check: check, show: show, busy: busy, build: BUILD };
+
+  check();
+  setInterval(check, 180000);
+  setInterval(show, 15000);
+  window.addEventListener('focus', check);
+  window.addEventListener('online', check);
+  window.addEventListener('hashchange', show);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
 })();
 </script>
 </body>
