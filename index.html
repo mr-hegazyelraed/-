@@ -1062,10 +1062,9 @@ const api = {
       const uid = this.session && this.session.id;
       const gid = this.session && this.session.grade_id;
       const myCourses = this.demo.enrollments.filter(en => en.user_id === uid).map(en => en.course_id);
-      const canSee = (e) => e.is_published && (
-        (e.course_id && myCourses.includes(e.course_id)) ||
-        (!e.course_id && e.grade_id && e.grade_id === gid) ||
-        (!e.course_id && !e.grade_id)
+      const canSee = (e) => e.is_published && !e.course_id && (
+        (e.grade_id && e.grade_id === gid) ||
+        !e.grade_id
       );
       return this.demo.exams.filter(canSee).map(e => {
         const qs = this.demo.exam_questions.filter(q => q.exam_id === e.id);
@@ -1085,6 +1084,52 @@ const api = {
     const { data, error } = await this.sb.rpc('exam_list');
     if (error) throw error;
     return data || [];
+  },
+  async courseExams(courseId) {
+    if (this.mode === 'demo') {
+      const uid = this.session && this.session.id;
+      return this.demo.exams.filter(e => e.is_published && e.course_id === courseId).map(e => {
+        const qs = this.demo.exam_questions.filter(q => q.exam_id === e.id);
+        const at = this.demo.exam_attempts.filter(a => a.exam_id === e.id && a.user_id === uid)
+          .sort((a, b) => String(b.submitted_at).localeCompare(String(a.submitted_at)))[0];
+        return {
+          id: e.id, title: e.title, description: e.description, duration_minutes: e.duration_minutes,
+          questions_count: qs.length, total_marks: qs.reduce((t, q) => t + Number(q.marks), 0),
+          my_score: at ? at.score : null, my_total: at ? at.total : null, my_at: at ? at.submitted_at : null
+        };
+      });
+    }
+    const { data, error } = await this.sb.rpc('course_exams', { p_course: courseId });
+    if (error) throw error;
+    return data || [];
+  },
+  async examGet(id) {
+    if (this.mode === 'demo') {
+      const uid = this.session && this.session.id;
+      const gid = this.session && this.session.grade_id;
+      const myCourses = this.demo.enrollments.filter(en => en.user_id === uid).map(en => en.course_id);
+      const e = this.demo.exams.find(x => x.id === id);
+      if (!e || !e.is_published) return null;
+      const ok = (e.course_id && myCourses.includes(e.course_id))
+        || (!e.course_id && e.grade_id && e.grade_id === gid)
+        || (!e.course_id && !e.grade_id);
+      if (!ok) return null;
+      const qs = this.demo.exam_questions.filter(q => q.exam_id === e.id);
+      const c = this.demo.courses.find(x => x.id === e.course_id);
+      const at = this.demo.exam_attempts.filter(a => a.exam_id === e.id && a.user_id === uid)
+        .sort((a, b) => String(b.submitted_at).localeCompare(String(a.submitted_at)))[0];
+      return {
+        id: e.id, title: e.title, description: e.description, course_id: e.course_id,
+        course_title: c ? c.title : '', grade_id: e.grade_id || null,
+        grade_name: (this.demo.grades.find(g => g.id === e.grade_id) || {}).name || '',
+        duration_minutes: e.duration_minutes,
+        questions_count: qs.length, total_marks: qs.reduce((t, q) => t + Number(q.marks), 0),
+        my_score: at ? at.score : null, my_total: at ? at.total : null, my_at: at ? at.submitted_at : null
+      };
+    }
+    const { data, error } = await this.sb.rpc('exam_get', { p_exam: id });
+    if (error) throw error;
+    return (data && data[0]) || null;
   },
   async examTake(examId) {
     if (this.mode === 'demo') {
@@ -1801,6 +1846,7 @@ async function viewCourse(id) {
     }
   }
   const active = !!(enr && enr.status === 'active');
+  const cExams = active ? await api.courseExams(id) : [];
   const pending = !!(enr && enr.status === 'pending');
   const d = disc(c);
   const nLessons = outline.length;
@@ -1858,6 +1904,20 @@ async function viewCourse(id) {
 
       <div class="sec-hd" style="margin-top:26px"><div><div class="kicker">المحتوى</div><h2 style="font-size:19px">دروس الكورس</h2></div></div>
       <div class="lessons">${accRows || '<div class="empty">مفيش دروس مضافة لسه.</div>'}</div>
+
+      ${(EXAMRES && cExams.some(e => e.id === EXAMRES.id)) ? `<div class="panel" style="border-color:rgba(43,182,115,.45);margin-top:22px"><div class="panel-bd" style="text-align:center;padding:20px 16px">
+        <div style="font-size:12.5px;color:var(--muted)">درجتك في ${esc(EXAMRES.title || 'الامتحان')}</div>
+        <div class="num" style="font-size:38px;font-weight:800;color:var(--green);line-height:1.35">${arNum(EXAMRES.score)}<span style="font-size:15px;color:var(--muted);font-weight:600"> من ${arNum(EXAMRES.total)}</span></div>
+      </div></div>` : ''}
+      ${cExams.length ? `<div class="sec-hd" style="margin-top:26px"><div><div class="kicker">الامتحانات</div><h2 style="font-size:19px">امتحانات الكورس</h2></div></div>
+      <div class="lessons">${cExams.map(e => `<a class="panel" href="#/exam/${e.id}" style="display:block;margin-bottom:10px">
+        <div class="panel-bd" style="display:flex;align-items:center;gap:14px">
+          <div style="flex:1;min-width:0">
+            <div class="nm" style="font-size:15px">${esc(e.title)}</div>
+            <div class="sub" style="margin-top:6px;line-height:1.8">${arNum(e.questions_count)} سؤال · ${arNum(Number(e.total_marks) || 0)} درجة${e.duration_minutes ? ' · ' + arNum(e.duration_minutes) + ' دقيقة' : ''}</div>
+          </div>
+          ${e.my_at ? `<div style="text-align:center;flex:none"><div class="num" style="font-size:21px;font-weight:800;color:var(--green);line-height:1.2">${arNum(Number(e.my_score))}</div><div class="sub">من ${arNum(Number(e.my_total))}</div></div>` : '<span class="pill" style="flex:none">لسه محلتهوش</span>'}
+        </div></a>`).join('')}</div>` : ''}
     </div>
 
     <aside>
@@ -2692,7 +2752,7 @@ document.addEventListener('click', async (e) => {
       const row = Array.isArray(res) ? res[0] : res;
       EXAMRES = { id: el.dataset.id, title: el.dataset.title || '', score: Number(row.score), total: Number(row.total) };
       toast('تم التسليم — درجتك ' + EXAMRES.score + ' من ' + EXAMRES.total);
-      go('/exams'); render(); return;
+      go(el.dataset.course ? '/course/' + el.dataset.course : '/exams'); render(); return;
     }
     if (act === 'kicked-login') {
       const k = $('#kicked'); if (k) k.remove();
@@ -2814,7 +2874,7 @@ document.addEventListener('submit', async (e) => {
 
 /* ---------- 18b. الامتحانات — مودالات المدرس ---------- */
 function examAudienceLabel(e) {
-  if (e.course_id) return 'كورس: ' + (e.course_title || '—');
+  if (e.course_id) return 'جوه كورس: ' + (e.course_title || '—');
   if (e.grade_id) return 'صف: ' + (e.grade_name || '—');
   return 'كل المنصة';
 }
@@ -2936,19 +2996,18 @@ async function viewExams() {
           <div class="sub" style="margin-top:6px;line-height:1.8">${arNum(e.questions_count)} سؤال · ${arNum(Number(e.total_marks) || 0)} درجة${e.course_title ? ' · ' + esc(e.course_title) : (e.grade_name ? ' · ' + esc(e.grade_name) : '')}${e.duration_minutes ? ' · ' + arNum(e.duration_minutes) + ' دقيقة' : ''}</div>
         </div>
         ${e.my_at ? `<div style="text-align:center;flex:none"><div class="num" style="font-size:21px;font-weight:800;color:var(--green);line-height:1.2">${arNum(Number(e.my_score))}</div><div class="sub">من ${arNum(Number(e.my_total))}</div></div>` : '<span class="pill" style="flex:none">لسه محلتهوش</span>'}
-      </div></a>`).join('') : `<div class="panel"><div class="panel-bd" style="text-align:center;color:var(--muted);font-size:13px;line-height:2;padding:26px 16px">مفيش امتحانات متاحة دلوقتي.</div></div>`}
+      </div></a>`).join('') : `<div class="panel"><div class="panel-bd" style="text-align:center;color:var(--muted);font-size:13px;line-height:2;padding:26px 16px">مفيش امتحانات عامة دلوقتي. امتحانات كل كورس بتلاقيها جوه صفحة الكورس.</div></div>`}
   </div>`;
 }
 
 async function viewExam(id) {
   const s = api.session;
   if (!s) return `<div class="wrap">${lockedPanel('لازم تدخل الأول', 'سجّل دخولك الأول عشان تحل الامتحان.', `<a class="btn btn-p" href="#/login">دخول</a>`)}</div>`;
-  const [qs, list] = await Promise.all([api.examTake(id), api.exams()]);
-  const ex = list.find(e => e.id === id);
+  const [qs, ex] = await Promise.all([api.examTake(id), api.examGet(id)]);
   if (!ex) return `<div class="wrap">${lockedPanel('الامتحان مش موجود', 'يمكن المدرس شاله أو لسه مش ناشره.', `<a class="btn btn-p" href="#/exams">الامتحانات</a>`)}</div>`;
   const total = qs.reduce((t, q) => t + Number(q.marks), 0);
   return `<div class="wrap">
-    <a class="link" href="#/exams" style="display:inline-block;margin-bottom:12px">→ رجوع للامتحانات</a>
+    <a class="link" href="${ex.course_id ? '#/course/' + esc(ex.course_id) : '#/exams'}" style="display:inline-block;margin-bottom:12px">→ ${ex.course_id ? 'رجوع للكورس' : 'رجوع للامتحانات'}</a>
     <div class="examh"><h1 style="font-size:20px">${esc(ex.title)}</h1><span class="pill g">${arNum(qs.length)} سؤال · ${arNum(total)} درجة</span></div>
     ${ex.description ? `<p class="sub" style="margin-bottom:14px;line-height:2">${esc(ex.description)}</p>` : ''}
     ${ex.my_at ? `<div class="panel" style="margin-bottom:14px"><div class="panel-bd" style="font-size:12.5px;color:var(--muted);line-height:2">عندك محاولة قبل كده بدرجة <b style="color:var(--green)">${arNum(Number(ex.my_score))}</b> من ${arNum(Number(ex.my_total))}. لو سلّمت تاني، الدرجة الجديدة هي اللي بتتحسب.</div></div>` : ''}
@@ -2959,7 +3018,7 @@ async function viewExam(id) {
         ${(q.options || []).map((o, k) => `<label class="qopt"><input type="radio" name="q-${esc(q.id)}" value="${k}"><b>${arNum(k + 1)}</b><span>${esc(o)}</span></label>`).join('')}
       </div>`).join('')}
     </form>
-    <button class="btn btn-p btn-lg btn-block" style="margin-top:6px" data-act="exam-submit" data-id="${esc(ex.id)}" data-title="${esc(ex.title)}">${ic('checkCircle')} سلّم الامتحان</button>
+    <button class="btn btn-p btn-lg btn-block" style="margin-top:6px" data-act="exam-submit" data-id="${esc(ex.id)}" data-title="${esc(ex.title)}" data-course="${esc(ex.course_id || '')}">${ic('checkCircle')} سلّم الامتحان</button>
     <div style="font-size:11.5px;color:var(--muted2);text-align:center;margin-top:10px;line-height:2">بيتصحح لوحده أول ما تسلّم، ودرجتك بتظهرلك على طول.</div>
   </div>`;
 }
