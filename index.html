@@ -201,9 +201,9 @@ ul{margin:0; padding:0; list-style:none}
 .crumbs .sep{opacity:.4}
 .phead h1{font-size:clamp(24px,5.6vw,34px); margin-top:10px}
 .phead .dsc{color:var(--txt2); font-size:14px; margin-top:8px; max-width:70ch}
-.tabs{display:flex; gap:6px; padding:5px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.025); width:fit-content; max-width:100%; overflow:auto; scrollbar-width:none}
+.tabs{display:flex; flex-wrap:wrap; gap:6px; padding:5px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.025); width:100%; max-width:100%}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{padding:8px 15px; border-radius:9px; border:0; background:transparent; color:var(--muted); font-size:13.5px; font-weight:600; cursor:pointer; white-space:nowrap; transition:.15s}
+.tabs button{flex:1 1 auto; padding:8px 12px; border-radius:9px; border:0; background:transparent; color:var(--muted); font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; transition:.15s}
 .tabs button.on{background:var(--green); color:#04150D}
 
 /* ============ course page ============ */
@@ -373,6 +373,8 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .mini-cv .cv-gen .gl{font-size:15px}
 .mini-cv .cv-gen .tagline{display:none}
 .switch{display:inline-flex; align-items:center; gap:9px; cursor:pointer; font-size:13px; color:var(--txt2)}
+.field label.switch, .field .switch{display:inline-flex; align-items:center; gap:9px; margin-bottom:0; font-size:13px; font-weight:600; color:var(--txt2); cursor:pointer}
+.field label.switch .track, .field .switch .track{display:block}
 .switch input{display:none}
 .switch .track{width:42px; height:24px; border-radius:99px; background:rgba(255,255,255,.12); position:relative; transition:.2s; flex:none}
 .switch .track::after{content:""; position:absolute; top:3px; inset-inline-start:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:.2s}
@@ -495,6 +497,14 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .pwasheet-steps li{display:flex; gap:10px; font-size:13.5px; line-height:1.7; color:var(--txt2)}
 .pwasheet-steps .n{flex:none; width:22px; height:22px; margin-top:2px; border-radius:50%; background:var(--greenSoft); border:1px solid rgba(43,182,115,.35); color:var(--green2); font-size:11.5px; display:flex; align-items:center; justify-content:center}
 .pwasheet-steps b{color:var(--txt); font-weight:600}
+.qcard{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:rgba(255,255,255,.02)}
+.qcard .qt{font-size:13.5px;font-weight:600;line-height:1.85;margin-bottom:9px}
+.qcard .qm{font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.qopt{display:flex;gap:9px;align-items:center;font-size:13px;line-height:1.7;padding:9px 11px;border-radius:11px;border:1px solid var(--line);margin-bottom:7px;cursor:pointer}
+.qopt input{accent-color:#2BB673;width:17px;height:17px;flex:none}
+.qopt.ok{border-color:rgba(43,182,115,.55);background:rgba(43,182,115,.08)}
+.qopt b{width:20px;flex:none;text-align:center;color:var(--muted);font-weight:700;font-size:12px}
+.examh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -509,6 +519,7 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
       <a href="#/" data-nav="home">الرئيسية</a>
       <a href="#/grades" data-nav="grades">الصفوف</a>
       <a href="#/dashboard" data-nav="dash">كورساتي</a>
+      <a href="#/exams" data-nav="exams" id="navExams" hidden>الامتحانات</a>
       <a href="#/admin" data-nav="admin" id="navAdmin" hidden>لوحة التحكم</a>
     </nav>
     <div class="hdr-act" id="hdrAct"></div>
@@ -520,6 +531,7 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
     <a href="#/">الرئيسية</a>
     <a href="#/grades">الصفوف</a>
     <a href="#/dashboard">كورساتي</a>
+    <a href="#/exams" id="mnavExams" hidden>الامتحانات</a>
     <a href="#/admin" id="mnavAdmin" hidden>لوحة التحكم</a>
   </div>
 </header>
@@ -851,8 +863,16 @@ function demoSeed() {
     { user_id: 'u-student', course_id: 'c1', lesson_id: 'l3', completed: false, position_seconds: 312 },
     { user_id: 'u-student', course_id: 'c4', lesson_id: 'l14', completed: true, position_seconds: 0 }
   ];
+  const exams = [
+    { id: 'x1', course_id: 'c1', title: 'امتحان الوحدة الأولى', description: 'على الدرس الأول والتاني', duration_minutes: 20, is_published: true, sort: 1, created_at: '2026-12-01T10:00:00Z' }
+  ];
+  const exam_questions = [
+    { id: 'q1', exam_id: 'x1', qtext: 'ناتج ٢ + ٣ = ؟', options: ['٤', '٥', '٦', '٧'], correct: 1, marks: 2, sort: 1 },
+    { id: 'q2', exam_id: 'x1', qtext: 'المشتقة الأولى لـ س² هي؟', options: ['٢س', 'س', '٢', 'س² ÷ ٢'], correct: 0, marks: 3, sort: 2 }
+  ];
+  const exam_attempts = [];
   const settings = { payment_mode: 'trial' };
-  return { grades, courses, lessons, items, profiles, enrollments, progress, settings };
+  return { grades, courses, lessons, items, profiles, enrollments, progress, exams, exam_questions, exam_attempts, settings };
 }
 
 function loadScript(src) {
@@ -977,7 +997,7 @@ const api = {
         const its = this.demo.items.filter(i => i.lesson_id === l.id && i.is_published);
         const cnt = { files: 0, explain: 0, study: 0, books: 0 };
         its.forEach(i => { if (cnt[i.grp] != null) cnt[i.grp]++; });
-        return { lesson_id: l.id, title: l.title, sort: l.sort, ...cnt };
+        return { lesson_id: l.id, title: l.title, sort: l.sort, is_free: !!l.is_free, ...cnt };
       });
     }
     const { data, error } = await this.sb.rpc('course_outline', { p_course: courseId });
@@ -1036,10 +1056,154 @@ const api = {
     if (error) throw error;
   },
 
+  /* --- الامتحانات --- */
+  async exams() {
+    if (this.mode === 'demo') {
+      const uid = this.session && this.session.id;
+      return this.demo.exams.filter(e => e.is_published).map(e => {
+        const qs = this.demo.exam_questions.filter(q => q.exam_id === e.id);
+        const c = this.demo.courses.find(x => x.id === e.course_id);
+        const at = this.demo.exam_attempts.filter(a => a.exam_id === e.id && a.user_id === uid)
+          .sort((a, b) => String(b.submitted_at).localeCompare(String(a.submitted_at)))[0];
+        return {
+          id: e.id, title: e.title, description: e.description, course_id: e.course_id,
+          course_title: c ? c.title : '', duration_minutes: e.duration_minutes,
+          questions_count: qs.length, total_marks: qs.reduce((t, q) => t + Number(q.marks), 0),
+          my_score: at ? at.score : null, my_total: at ? at.total : null, my_at: at ? at.submitted_at : null
+        };
+      });
+    }
+    const { data, error } = await this.sb.rpc('exam_list');
+    if (error) throw error;
+    return data || [];
+  },
+  async examTake(examId) {
+    if (this.mode === 'demo') {
+      return this.demo.exam_questions.filter(q => q.exam_id === examId)
+        .sort((a, b) => a.sort - b.sort)
+        .map(q => ({ id: q.id, qtext: q.qtext, options: q.options, marks: q.marks, sort: q.sort }));
+    }
+    const { data, error } = await this.sb.rpc('exam_take', { p_exam: examId });
+    if (error) throw error;
+    return data || [];
+  },
+  async examSubmit(examId, answers) {
+    if (this.mode === 'demo') {
+      const qs = this.demo.exam_questions.filter(q => q.exam_id === examId);
+      let score = 0, total = 0;
+      qs.forEach(q => { total += Number(q.marks); if (Number(answers[q.id]) === Number(q.correct)) score += Number(q.marks); });
+      this.demo.exam_attempts.push({ id: 'a-' + Date.now(), exam_id: examId, user_id: this.session.id, answers, score, total, submitted_at: new Date().toISOString() });
+      return [{ score, total }];
+    }
+    const { data, error } = await this.sb.rpc('exam_submit', { p_exam: examId, p_answers: answers });
+    if (error) throw error;
+    return data || [];
+  },
+  async adminExams() {
+    if (this.mode === 'demo') {
+      return this.demo.exams.map(e => {
+        const qs = this.demo.exam_questions.filter(q => q.exam_id === e.id);
+        const at = this.demo.exam_attempts.filter(a => a.exam_id === e.id);
+        const c = this.demo.courses.find(x => x.id === e.course_id);
+        return {
+          id: e.id, title: e.title, description: e.description, course_id: e.course_id,
+          course_title: c ? c.title : '', duration_minutes: e.duration_minutes, is_published: e.is_published,
+          questions_count: qs.length, total_marks: qs.reduce((t, q) => t + Number(q.marks), 0),
+          attempts_count: at.length,
+          avg_score: at.length ? Math.round(at.reduce((t, a) => t + Number(a.score), 0) / at.length * 10) / 10 : 0
+        };
+      });
+    }
+    const { data, error } = await this.sb.rpc('admin_exams');
+    if (error) throw error;
+    return data || [];
+  },
+  async adminExamSave(e) {
+    if (this.mode === 'demo') {
+      if (e.id) { const x = this.demo.exams.find(v => v.id === e.id); Object.assign(x, e); return x.id; }
+      const id = 'x-' + Date.now();
+      this.demo.exams.unshift({ ...e, id, sort: 1, created_at: new Date().toISOString() });
+      return id;
+    }
+    const { data, error } = await this.sb.rpc('admin_exam_save', {
+      p_id: e.id || null, p_title: e.title, p_course: e.course_id || null,
+      p_desc: e.description || '', p_duration: Number(e.duration_minutes) || 0,
+      p_published: !!e.is_published
+    });
+    if (error) throw error;
+    return data;
+  },
+  async adminExamDel(id) {
+    if (this.mode === 'demo') { this.demo.exams = this.demo.exams.filter(x => x.id !== id); return; }
+    const { error } = await this.sb.rpc('admin_exam_del', { p_id: id });
+    if (error) throw error;
+  },
+  async adminQuestions(examId) {
+    if (this.mode === 'demo') {
+      return this.demo.exam_questions.filter(q => q.exam_id === examId).sort((a, b) => a.sort - b.sort);
+    }
+    const { data, error } = await this.sb.rpc('admin_questions', { p_exam: examId });
+    if (error) throw error;
+    return data || [];
+  },
+  async adminQuestionSave(q) {
+    if (this.mode === 'demo') {
+      if (q.id) { const x = this.demo.exam_questions.find(v => v.id === q.id); Object.assign(x, q); return x.id; }
+      const id = 'q-' + Date.now();
+      const sort = this.demo.exam_questions.filter(v => v.exam_id === q.exam_id).length + 1;
+      this.demo.exam_questions.push({ ...q, id, sort });
+      return id;
+    }
+    const { data, error } = await this.sb.rpc('admin_question_save', {
+      p_id: q.id || null, p_exam: q.exam_id, p_qtext: q.qtext,
+      p_options: q.options, p_correct: Number(q.correct) || 0, p_marks: Number(q.marks) || 1
+    });
+    if (error) throw error;
+    return data;
+  },
+  async adminQuestionDel(id) {
+    if (this.mode === 'demo') { this.demo.exam_questions = this.demo.exam_questions.filter(x => x.id !== id); return; }
+    const { error } = await this.sb.rpc('admin_question_del', { p_id: id });
+    if (error) throw error;
+  },
+  async adminExamResults(examId) {
+    if (this.mode === 'demo') {
+      return this.demo.exam_attempts.filter(a => a.exam_id === examId).map(a => {
+        const p = this.demo.profiles.find(x => x.id === a.user_id) || {};
+        return { student_name: p.full_name || '', phone: p.phone || '', score: a.score, total: a.total, submitted_at: a.submitted_at };
+      });
+    }
+    const { data, error } = await this.sb.rpc('admin_exam_results', { p_exam: examId });
+    if (error) throw error;
+    return data || [];
+  },
+  async studentProgress() {
+    if (this.mode === 'demo') {
+      return this.demo.profiles.filter(p => p.role === 'student').map(p => {
+        const en = this.demo.enrollments.filter(e => e.user_id === p.id);
+        const courseIds = en.map(e => e.course_id);
+        const total = this.demo.lessons.filter(l => courseIds.includes(l.course_id)).length;
+        const pr = this.demo.progress.filter(x => x.user_id === p.id);
+        const g = this.demo.grades.find(x => x.id === p.grade_id);
+        return {
+          student_id: p.id, full_name: p.full_name, phone: p.phone, guardian_phone: '',
+          grade_name: g ? g.name : '', courses_count: en.length, lessons_total: total,
+          lessons_done: pr.filter(x => x.completed).length,
+          last_active: pr.length ? '2026-12-07T20:00:00Z' : null, created_at: p.created_at || '2026-11-20'
+        };
+      });
+    }
+    const { data, error } = await this.sb.rpc('admin_student_progress');
+    if (error) throw error;
+    return data || [];
+  },
+
   /* --- حساب --- */
-  async signUp({ name, phone, password, grade_id }) {
+  async signUp({ name, phone, password, grade_id, guardian_phone }) {
     const p = normPhone(phone);
+    const gp = normPhone(guardian_phone || '');
     if (!/^01[0-9]{9}$/.test(p)) throw new Error('رقم الموبايل لازم يبدأ بـ 01 ويكون 11 رقم.');
+    if (!/^01[0-9]{9}$/.test(gp)) throw new Error('رقم ولي الأمر لازم يبدأ بـ 01 ويكون 11 رقم.');
     if (!name || name.trim().length < 3) throw new Error('اكتب اسمك بالكامل.');
     if (!password || password.length < 6) throw new Error('كلمة السر 6 حروف على الأقل.');
     if (this.mode === 'demo') {
@@ -1051,7 +1215,7 @@ const api = {
     }
     const { data, error } = await this.sb.auth.signUp({
       email: emailFor(p), password,
-      options: { data: { full_name: name.trim(), phone: p, grade_id: grade_id || null } }
+      options: { data: { full_name: name.trim(), phone: p, grade_id: grade_id || null, guardian_phone: gp } }
     });
     if (error) throw new Error(arAuthError(error.message));
     if (data.user && !data.session) {
@@ -1059,6 +1223,7 @@ const api = {
       if (e2) throw new Error('اتعمل الحساب، بس محتاج تأكيد. اتأكد إن Email Confirmations مقفولة في Supabase (شوف SETUP.md).');
     }
     await this.applyAuth((await this.sb.auth.getSession()).data.session);
+    try { await this.sb.rpc('set_guardian_phone', { p_phone: gp }); } catch (e) { }
     await this.startSession();
     this.startPoll();
     return this.session;
@@ -1263,7 +1428,7 @@ const api = {
       else { l.id = 'l' + uid(); this.demo.lessons.push(l); }
       this.demoPersist(); return l;
     }
-    const row = { course_id: l.course_id, title: l.title, sort: Number(l.sort) || 0 };
+    const row = { course_id: l.course_id, title: l.title, sort: Number(l.sort) || 0, is_free: !!l.is_free };
     const q = l.id ? this.sb.from('lessons').update(row).eq('id', l.id).select().single() : this.sb.from('lessons').insert(row).select().single();
     const { data, error } = await q; if (error) throw error; return data;
   },
@@ -1296,7 +1461,7 @@ const api = {
         return { ...p, courses_count: en.length, last: en.length ? en[en.length - 1].created_at : null };
       });
     }
-    const { data, error } = await this.sb.from('profiles').select('id,full_name,phone,grade_id,role,created_at,enrollments(count)').eq('role', 'student').order('created_at', { ascending: false });
+    const { data, error } = await this.sb.from('profiles').select('id,full_name,phone,guardian_phone,grade_id,role,created_at,enrollments(count)').eq('role', 'student').order('created_at', { ascending: false });
     if (error) throw error;
     return (data || []).map(p => ({ ...p, courses_count: p.enrollments && p.enrollments[0] ? p.enrollments[0].count : 0 }));
   },
@@ -1381,12 +1546,16 @@ function renderHeader() {
     el.innerHTML = `<a class="btn btn-g btn-sm" href="#/login">ادخل</a><a class="btn btn-p btn-sm" href="#/signup">اعمل حساب</a>`;
   }
   const admin = s && s.role === 'admin';
+  const student = !!s && !admin;
   $('#navAdmin').hidden = !admin;
   $('#mnavAdmin').hidden = !admin;
+  $('#navExams').hidden = !student;
+  $('#mnavExams').hidden = !student;
 }
 function setNav(path) {
-  const map = { '/': 'home', '/grades': 'grades', '/dashboard': 'dash', '/admin': 'admin' };
-  const key = path.startsWith('/grade/') || path.startsWith('/course/') || path.startsWith('/learn/') ? 'grades' : map[path];
+  const map = { '/': 'home', '/grades': 'grades', '/dashboard': 'dash', '/admin': 'admin', '/exams': 'exams' };
+  const key = path.startsWith('/exam/') ? 'exams'
+    : path.startsWith('/grade/') || path.startsWith('/course/') || path.startsWith('/learn/') ? 'grades' : map[path];
   $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === key));
   $('#mnav').classList.remove('open');
   $('#burger').setAttribute('aria-expanded', 'false');
@@ -1605,6 +1774,7 @@ async function viewCourse(id) {
   const c = await api.course(id);
   if (!c) return `<div class="wrap">${lockedPanel('الكورس مش موجود', 'يمكن اتحذف أو اللينك غلط.', `<a class="btn btn-p" href="#/grades">كل الكورسات</a>`)}</div>`;
   const outline = await api.outline(id);
+  const freeIds = outline.filter(l => l.is_free).map(l => l.lesson_id);
   const s = api.session;
   let enr = null, items = [], prog = [];
   if (s) {
@@ -1614,6 +1784,8 @@ async function viewCourse(id) {
       const ls = await api.lessons(id);
       items = await api.items(ls.map(l => l.id));
       prog = await api.myProgress();
+    } else if (freeIds.length) {
+      items = await api.items(freeIds);
     }
   }
   const active = !!(enr && enr.status === 'active');
@@ -1628,7 +1800,8 @@ async function viewCourse(id) {
   const accRows = outline.map((l, idx) => {
     const its = groups[l.lesson_id] || [];
     const counts = { files: l.files, explain: l.explain, study: l.study, books: l.books };
-    const body = active
+    const unlocked = active || !!l.is_free;
+    const body = unlocked
       ? GRP_ORDER.map(g => {
         const list = its.filter(i => i.grp === g);
         if (!list.length) return '';
@@ -1645,11 +1818,12 @@ async function viewCourse(id) {
       <div class="lrow-hd" data-act="acc">
         <span class="n">${arNum(idx + 1)}</span>
         <h4>${esc(l.title)}</h4>
-        ${active ? (doneIds.includes(l.lesson_id) ? `<span style="color:var(--green)">${ic('checkCircle')}</span>` : '') : `<span style="color:var(--muted2)">${ic('lock')}</span>`}
+        ${l.is_free ? `<span class="pill g" style="font-size:10.5px;padding:2px 8px">مجانية</span>` : ''}
+        ${unlocked ? (doneIds.includes(l.lesson_id) ? `<span style="color:var(--green)">${ic('checkCircle')}</span>` : '') : `<span style="color:var(--muted2)">${ic('lock')}</span>`}
         <span class="ch">${ic('chevron')}</span>
       </div>
       <div class="lrow-bd">${body || '<div style="color:var(--muted);font-size:13px;padding:6px 0">مفيش عناصر في الدرس ده لسه.</div>'}
-        ${active ? `<div style="margin-top:10px"><button class="btn btn-o btn-sm" data-act="open-lesson" data-course="${c.id}" data-lesson="${l.lesson_id}">${ic('play')} افتح الدرس</button></div>` : ''}
+        ${unlocked ? `<div style="margin-top:10px"><button class="btn btn-o btn-sm" data-act="open-lesson" data-course="${c.id}" data-lesson="${l.lesson_id}">${ic('play')} افتح الدرس</button></div>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -1709,11 +1883,12 @@ async function viewAuth(kind) {
     <div class="auth-card">
       <img class="lg" src="data:image/jpeg;base64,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" alt="الرائد">
       <h1>${isUp ? 'اعمل حساب جديد' : 'ادخل على حسابك'}</h1>
-      <p class="sb">${isUp ? 'برقم موبايلك بس — من غير إيميل.' : 'اكتب رقم الموبايل وكلمة السر.'}</p>
+      <p class="sb">${isUp ? 'برقم الطالب ورقم ولي الأمر — من غير إيميل.' : 'اكتب رقم الموبايل وكلمة السر.'}</p>
       <div id="authMsg"></div>
       <form data-form="${isUp ? 'signup' : 'login'}" novalidate>
         ${isUp ? `<div class="field"><label for="f-name">الاسم بالكامل</label><input class="input" id="f-name" name="name" placeholder="مثال: أحمد محمد" autocomplete="name"></div>` : ''}
-        <div class="field"><label for="f-phone">رقم الموبايل</label><input class="input" id="f-phone" name="phone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" autocomplete="tel" dir="ltr" style="text-align:right"></div>
+        <div class="field"><label for="f-phone">رقم موبايل الطالب</label><input class="input" id="f-phone" name="phone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" autocomplete="tel" dir="ltr" style="text-align:right"></div>
+        ${isUp ? `<div class="field"><label for="f-guardian">رقم ولي الأمر</label><input class="input" id="f-guardian" name="guardian_phone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right"></div>` : ''}
         <div class="field"><label for="f-pass">كلمة السر</label><input class="input" id="f-pass" name="password" type="password" placeholder="6 حروف على الأقل" autocomplete="${isUp ? 'new-password' : 'current-password'}"></div>
         ${isUp ? `<div class="field"><label for="f-grade">الصف الدراسي</label>
           <select class="input" id="f-grade" name="grade_id">${grades.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div>` : ''}
@@ -1811,14 +1986,15 @@ async function viewPlayer(courseId, lessonId, query) {
   if (!c) return `<div class="wrap">${lockedPanel('الكورس مش موجود', 'ارجع لكورساتك.', `<a class="btn btn-p" href="#/dashboard">كورساتي</a>`)}</div>`;
   const es = await api.myEnrollments();
   const enr = es.find(e => e.course_id === courseId);
-  if (!enr || enr.status !== 'active') {
-    return `<div class="wrap">${lockedPanel('الكورس مش مفتوح على حسابك', 'اشترك في الكورس الأول عشان تشوف الدروس.', `<a class="btn btn-p" href="#/course/${c.id}">صفحة الكورس</a>`)}</div>`;
-  }
+  const enrolled = !!(enr && enr.status === 'active');
   const [lessons, prog] = await Promise.all([api.lessons(courseId), api.myProgress()]);
-  const items = await api.items(lessons.map(l => l.id));
   if (!lessons.length) return `<div class="wrap">${lockedPanel('مفيش دروس لسه', 'المدرس لسه مضافش دروس للكورس ده.', `<a class="btn btn-p" href="#/dashboard">كورساتي</a>`)}</div>`;
   const idx = Math.max(0, lessons.findIndex(l => l.id === lessonId));
   const cur = lessons[idx];
+  if (!enrolled && !(cur && cur.is_free)) {
+    return `<div class="wrap">${lockedPanel('الكورس مش مفتوح على حسابك', 'اشترك في الكورس الأول عشان تشوف الدروس.', `<a class="btn btn-p" href="#/course/${c.id}">صفحة الكورس</a>`)}</div>`;
+  }
+  const items = await api.items(lessons.map(l => l.id));
   const curItems = items.filter(i => i.lesson_id === cur.id);
   const selId = query.get('i');
   const sel = curItems.find(i => i.id === selId) || curItems.find(i => i.kind === 'video') || curItems[0] || null;
@@ -1861,11 +2037,16 @@ async function viewPlayer(courseId, lessonId, query) {
         <div class="pl-tools">
           <button class="btn btn-g btn-sm" data-act="nav-lesson" data-course="${c.id}" data-lesson="${prevL ? prevL.id : ''}" ${prevL ? '' : 'disabled'}>السابق</button>
           <button class="btn btn-g btn-sm" data-act="nav-lesson" data-course="${c.id}" data-lesson="${nextL ? nextL.id : ''}" ${nextL ? '' : 'disabled'}>التالي</button>
-          <button class="btn ${prCur.completed ? 'btn-g' : 'btn-p'} btn-sm" data-act="complete" data-course="${c.id}" data-lesson="${cur.id}" data-done="${prCur.completed ? '1' : '0'}">
+          ${enrolled ? `<button class="btn ${prCur.completed ? 'btn-g' : 'btn-p'} btn-sm" data-act="complete" data-course="${c.id}" data-lesson="${cur.id}" data-done="${prCur.completed ? '1' : '0'}">
             ${ic('check')} ${prCur.completed ? 'إلغاء الإكمال' : 'علّم كمكتمل'}
-          </button>
+          </button>` : ''}
         </div>
       </div>
+      ${enrolled ? '' : `<div class="cont" style="margin-top:14px">
+        <div class="ic">${ic('lock')}</div>
+        <div class="tx"><small>دي حصة مجانية</small><b>اشترك عشان تفتح باقي دروس الكورس</b></div>
+        <a class="btn btn-p" href="#/course/${c.id}">اشترك</a>
+      </div>`}
       ${curItems.filter(i => i.kind === 'video').length > 1 ? `<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:14px">${curItems.filter(i => i.kind === 'video').map(chip).join('')}</div>` : ''}
       ${curItems.filter(i => i.kind !== 'video').length ? `<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">${curItems.filter(i => i.kind !== 'video').map(chip).join('')}</div>` : ''}
       ${resume > 5 && sel && sel.kind === 'video' ? `<div style="font-size:12px;color:var(--muted);margin-top:12px">${ic('clock')} هتكمل من عند ${arNum(Math.floor(resume / 60))} دقيقة ${arNum(Math.floor(resume % 60))} ثانية.</div>` : ''}
@@ -1894,8 +2075,9 @@ async function viewPlayer(courseId, lessonId, query) {
 }
 
 /* ---------- 16. لوحة التحكم ---------- */
-const ADM_TABS = [['overview', 'نظرة عامة'], ['grades', 'الصفوف'], ['courses', 'الكورسات'], ['lessons', 'الدروس'], ['students', 'الطلاب'], ['sales', 'الاشتراكات'], ['settings', 'الإعدادات']];
+const ADM_TABS = [['overview', 'نظرة عامة'], ['grades', 'الصفوف'], ['courses', 'الكورسات'], ['lessons', 'الدروس'], ['students', 'الطلاب'], ['follow', 'المتابعة'], ['exams', 'الامتحانات'], ['sales', 'الاشتراكات'], ['settings', 'الإعدادات']];
 let EDIT = { course: null, lesson: null, item: null };
+let EXAMRES = null;
 
 async function viewAdmin(tab, query) {
   const s = api.session;
@@ -2035,12 +2217,13 @@ async function viewAdmin(tab, query) {
     body = `<div class="panel">
       <div class="panel-hd"><h3>الطلاب (${arNum(students.length)})</h3></div>
       <div class="tbl-wrap"><table class="tbl">
-        <thead><tr><th>الطالب</th><th>الموبايل</th><th>الصف</th><th>كورسات</th><th>الجهاز الحالي</th><th></th></tr></thead>
+        <thead><tr><th>الطالب</th><th>الموبايل</th><th>ولي الأمر</th><th>الصف</th><th>كورسات</th><th>الجهاز الحالي</th><th></th></tr></thead>
         <tbody>${students.map(p => {
           const d = devMap[p.id];
           return `<tr>
           <td><div class="nm">${esc(p.full_name || '—')}</div><div class="sub">اتسجل ${esc(fmtDate(p.created_at))}</div></td>
           <td class="num sub" dir="ltr" style="text-align:right">${esc(p.phone || '—')}</td>
+          <td class="num sub" dir="ltr" style="text-align:right">${esc(p.guardian_phone || '—')}</td>
           <td class="sub">${esc(gradeShort(p.grade_id) || '—')}</td>
           <td class="num">${arNum(p.courses_count || 0)}</td>
           <td>${d ? `<div class="nm" style="font-size:12.5px">${ic('device')} ${esc(d.device_label || 'جهاز')}</div><div class="sub">آخر نشاط ${esc(agoText(d.last_seen))}</div>`
@@ -2050,12 +2233,81 @@ async function viewAdmin(tab, query) {
             ${d ? `<button class="btn btn-d btn-xs" data-act="kick" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}">${ic('logout')} اقفل الجلسة</button>` : ''}
           </div></td>
         </tr>`;
-        }).join('') || '<tr><td colspan="6" style="color:var(--muted)">لسه مفيش طلاب مسجلين.</td></tr>'}</tbody>
+        }).join('') || '<tr><td colspan="7" style="color:var(--muted)">لسه مفيش طلاب مسجلين.</td></tr>'}</tbody>
       </table></div>
       <div class="panel-bd" style="font-size:12.5px;color:var(--muted);line-height:2;border-top:1px solid var(--line)">
         كل حساب بيفتح على جهاز واحد بس. أول ما الطالب يدخل من جهاز تاني، الجهاز القديم بيتقفل لوحده.
         لو غيّر موبايله، اضغط <b style="color:var(--txt2)">اقفل الجلسة</b> وهو هيدخل من الجديد.
         وكلمة السر انت اللي بتغيّرها من هنا — مفيش شاشة للطالب يغيّر منها.
+      </div>
+    </div>`;
+  }
+
+  if (tab === 'follow') {
+    const rows = await api.studentProgress();
+    const stale = rows.filter(r => !r.lessons_done || !r.last_active || (Date.now() - new Date(r.last_active).getTime()) > 14 * 864e5);
+    const chip = (r) => {
+      if (!r.lessons_done) return '<span class="pill mut">لسه مبدأش</span>';
+      const days = r.last_active ? Math.floor((Date.now() - new Date(r.last_active).getTime()) / 864e5) : 999;
+      if (days >= 14) return '<span class="pill r">واقف</span>';
+      if (days >= 7) return '<span class="pill gold">بطيء</span>';
+      return '<span class="pill g">منتظم</span>';
+    };
+    const pct = (r) => r.lessons_total ? Math.round(r.lessons_done / r.lessons_total * 100) : 0;
+    body = `<div class="panel">
+      <div class="panel-hd"><h3>متابعة الطلبة (${arNum(rows.length)})</h3>
+        <span class="pill gold">${arNum(stale.length)} محتاج متابعة</span></div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>الطالب</th><th>ولي الأمر</th><th>التقدم</th><th>الحالة</th></tr></thead>
+        <tbody>${rows.map(r => {
+          const gp = String(r.guardian_phone || '').replace(/[^0-9]/g, '');
+          return `<tr>
+          <td><div class="nm">${esc(r.full_name || '—')}</div><div class="sub" dir="ltr" style="text-align:right">${esc(r.phone || '')}</div><div class="sub">${esc(r.grade_name || '—')}</div></td>
+          <td class="num sub" dir="ltr" style="text-align:right">${gp ? `<a class="link" href="tel:${esc(gp)}">${esc(gp)}</a>` : '—'}</td>
+          <td><div class="num" style="font-size:12.5px">${arNum(r.lessons_done)} من ${arNum(r.lessons_total)}</div>
+            <div class="bar" style="height:5px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden;min-width:64px"><span style="display:block;height:100%;width:${pct(r)}%;background:linear-gradient(90deg,#2BB673,#7BEBAF)"></span></div>
+            <div class="sub" style="margin-top:5px">${r.last_active ? esc(agoText(r.last_active)) : 'مفتحش حاجة'}</div></td>
+          <td>${chip(r)}</td></tr>`;
+        }).join('') || '<tr><td colspan="4" style="color:var(--muted)">لسه مفيش طلاب مسجلين.</td></tr>'}</tbody>
+      </table></div>
+      <div class="panel-bd" style="font-size:12.5px;color:var(--muted);line-height:2;border-top:1px solid var(--line)">
+        التقدم محسوب من الدروس اللي علّم عليها الطالب كمكتمل في الكورسات اللي مشترك فيها.
+        اللي مفتحش ولا درس أو آخر نشاط ليه من أكتر من أسبوعين بيتحسب "محتاج متابعة"، وتقدر تكلم ولي أمره من الرقم اللي جنبه.
+      </div>
+    </div>`;
+  }
+
+  if (tab === 'exams') {
+    const list = await api.adminExams();
+    body = `<div class="panel">
+      <div class="panel-hd"><h3>الامتحانات (${arNum(list.length)})</h3>
+        <button class="btn btn-p btn-sm" data-act="exam-new">${ic('plus')} امتحان جديد</button></div>
+      <div class="panel-bd" style="display:grid;gap:9px;padding-top:2px">
+        ${list.map(e => `<div class="card" style="padding:12px 13px">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+            <div style="min-width:0">
+              <div class="nm" style="font-size:14px">${esc(e.title)}</div>
+              <div class="sub" style="margin-top:4px">${esc(e.course_title || 'عام')} · ${e.duration_minutes ? arNum(e.duration_minutes) + ' دقيقة' : 'من غير وقت'}</div>
+            </div>
+            ${e.is_published ? '<span class="pill g" style="flex:none">ظاهر</span>' : '<span class="pill mut" style="flex:none">مخفي</span>'}
+          </div>
+          <div class="sub num" style="margin-top:9px;display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12.5px">
+            <span>${arNum(e.questions_count)} سؤال</span>
+            <span>${arNum(Number(e.total_marks) || 0)} درجة</span>
+            <span>سلّموا ${arNum(e.attempts_count)}</span>
+            <span>المتوسط ${e.attempts_count ? arNum(Number(e.avg_score) || 0) : '—'}</span>
+          </div>
+          <div class="acts" style="margin-top:11px;justify-content:flex-start;flex-wrap:wrap">
+            <button class="btn btn-o btn-xs" data-act="exam-qs" data-id="${esc(e.id)}" data-name="${esc(e.title)}">${ic('doc')} الأسئلة</button>
+            <button class="btn btn-o btn-xs" data-act="exam-res" data-id="${esc(e.id)}" data-name="${esc(e.title)}">${ic('chart')} النتايج</button>
+            <button class="btn btn-g btn-xs" data-act="exam-edit" data-id="${esc(e.id)}">${ic('edit')} تعديل</button>
+            <button class="btn btn-d btn-xs" data-act="exam-del" data-id="${esc(e.id)}" data-name="${esc(e.title)}">${ic('trash')}</button>
+          </div>
+        </div>`).join('') || '<div class="sub" style="padding:6px 0">لسه مفيش امتحانات. اضغط "امتحان جديد".</div>'}
+      </div>
+      <div class="panel-bd" style="font-size:12.5px;color:var(--muted);line-height:2;border-top:1px solid var(--line)">
+        الطالب بيحل الامتحان على المنصة، وبيتصحح لوحده أول ما يسلّم، ودرجته بتظهرله على طول.
+        الامتحان مش بيظهر للطلاب غير لما تحوّله لـ <b style="color:var(--txt2)">ظاهر</b> من التعديل.
       </div>
     </div>`;
   }
@@ -2199,6 +2451,11 @@ function lessonForm(l, courseId) {
       <input type="hidden" name="course_id" value="${esc(courseId)}">
       <div class="field"><label>اسم الدرس</label><input class="input" name="title" value="${esc(l.title)}" placeholder="مثال: الدرس الأول — النهايات والاتصال" required></div>
       <div class="field"><label>الترتيب</label><input class="input num" name="sort" type="number" min="1" value="${esc(l.sort || 1)}"></div>
+      <div class="field">
+        <label>الحصة دي مجانية؟</label>
+        <label class="switch" style="min-height:24px"><input type="checkbox" name="is_free" ${l.is_free ? 'checked' : ''}><span class="track"></span><span>أي طالب يفتحها من غير ما يشتري الكورس</span></label>
+        <div style="font-size:11.5px;color:var(--muted2);margin-top:7px;line-height:1.8">مناسبة لأول حصة تشويقية — بتظهر في صفحة الكورس وعليها علامة "مجانية".</div>
+      </div>
       <div class="mbox-ft"><button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button><button class="btn btn-p" type="submit">حفظ</button></div>
     </form>`);
 }
@@ -2385,6 +2642,46 @@ document.addEventListener('click', async (e) => {
       toast('الجلسة اتقفلت');
       render(); return;
     }
+    if (act === 'exam-new') { await examForm(null); return; }
+    if (act === 'exam-edit') {
+      const list = await api.adminExams();
+      const e = list.find(x => x.id === el.dataset.id);
+      if (e) await examForm(e);
+      return;
+    }
+    if (act === 'exam-qs') { await examQuestionsModal(el.dataset.id, el.dataset.name); return; }
+    if (act === 'exam-res') { await examResultsModal(el.dataset.id, el.dataset.name); return; }
+    if (act === 'exam-del') {
+      if (!confirm('تحذف امتحان "' + (el.dataset.name || '') + '" وكل أسئلته ونتايجه؟')) return;
+      await api.adminExamDel(el.dataset.id); toast('الامتحان اتحذف'); render(); return;
+    }
+    if (act === 'q-new') { questionForm(el.dataset.exam, el.dataset.name, null); return; }
+    if (act === 'q-edit') {
+      const qs = await api.adminQuestions(el.dataset.exam);
+      const q = qs.find(x => x.id === el.dataset.id);
+      if (q) questionForm(el.dataset.exam, el.dataset.name, q);
+      return;
+    }
+    if (act === 'q-del') {
+      if (!confirm('تحذف السؤال ده؟')) return;
+      await api.adminQuestionDel(el.dataset.id);
+      await examQuestionsModal(el.dataset.exam, el.dataset.name);
+      render(); return;
+    }
+    if (act === 'exam-submit') {
+      const f = document.getElementById('examForm');
+      if (!f) return;
+      const answers = {};
+      f.querySelectorAll('input[type="radio"]:checked').forEach(r => { answers[r.name.slice(2)] = Number(r.value); });
+      const qcount = f.querySelectorAll('.qcard').length;
+      if (Object.keys(answers).length < qcount && !confirm('فيه أسئلة مش جاوبت عليها. تسلّم كده؟')) return;
+      el.disabled = true;
+      const res = await api.examSubmit(el.dataset.id, answers);
+      const row = Array.isArray(res) ? res[0] : res;
+      EXAMRES = { id: el.dataset.id, title: el.dataset.title || '', score: Number(row.score), total: Number(row.total) };
+      toast('تم التسليم — درجتك ' + EXAMRES.score + ' من ' + EXAMRES.total);
+      go('/exams'); render(); return;
+    }
     if (act === 'kicked-login') {
       const k = $('#kicked'); if (k) k.remove();
       document.body.style.overflow = '';
@@ -2437,7 +2734,7 @@ document.addEventListener('submit', async (e) => {
   try {
     if (btn) { btn.disabled = true; }
     if (kind === 'signup') {
-      await api.signUp({ name: fd.name, phone: fd.phone, password: fd.password, grade_id: fd.grade_id });
+      await api.signUp({ name: fd.name, phone: fd.phone, password: fd.password, grade_id: fd.grade_id, guardian_phone: fd.guardian_phone });
       toast('أهلاً بيك في الرائد'); go('/dashboard'); render(); return;
     }
     if (kind === 'login') {
@@ -2459,13 +2756,33 @@ document.addEventListener('submit', async (e) => {
       await api.saveCourse(c); closeModal(); toast('الكورس اتحفظ'); render(); return;
     }
     if (kind === 'lesson') {
-      await api.saveLesson({ id: fd.id || null, course_id: fd.course_id, title: fd.title, sort: fd.sort });
+      await api.saveLesson({ id: fd.id || null, course_id: fd.course_id, title: fd.title, sort: fd.sort, is_free: !!fd.is_free });
       closeModal(); toast('الدرس اتحفظ'); render(); return;
     }
     if (kind === 'item') {
       await api.saveItem({ id: fd.id || null, lesson_id: fd.lesson_id, grp: fd.grp, kind: fd.kind, title: fd.title, url: fd.url, sort: fd.sort, is_published: !!fd.is_published });
       closeModal(); toast('العنصر اتحفظ');
       await itemsModal(fd.lesson_id);
+      render(); return;
+    }
+    if (kind === 'exam') {
+      const id = await api.adminExamSave({
+        id: fd.id || null, title: fd.title, course_id: fd.course_id || null,
+        description: fd.description || '', duration_minutes: Number(fd.duration_minutes) || 0,
+        is_published: !!fd.is_published
+      });
+      closeModal(); toast('الامتحان اتحفظ'); render();
+      if (!fd.id && id) await examQuestionsModal(id, fd.title);
+      return;
+    }
+    if (kind === 'question') {
+      const options = [fd.opt0, fd.opt1, fd.opt2, fd.opt3].map(v => String(v || '').trim());
+      if (options.filter(Boolean).length < 2) throw new Error('اكتب اختيارين على الأقل');
+      const correct = Number(fd.correct) || 0;
+      if (!options[correct]) throw new Error('الإجابة الصح لازم تكون اختيار مكتوب');
+      await api.adminQuestionSave({ id: fd.id || null, exam_id: fd.exam_id, qtext: fd.qtext, options, correct, marks: Number(fd.marks) || 1 });
+      toast('السؤال اتحفظ');
+      await examQuestionsModal(fd.exam_id, fd.exam_title || '');
       render(); return;
     }
     if (kind === 'settings') {
@@ -2477,6 +2794,134 @@ document.addEventListener('submit', async (e) => {
     if (btn) btn.disabled = false;
   }
 });
+
+/* ---------- 18b. الامتحانات — مودالات المدرس ---------- */
+async function examForm(e) {
+  const courses = await api.allCourses();
+  const x = e || { id: null, title: '', description: '', course_id: null, duration_minutes: 20, is_published: false };
+  openModal(`<div class="mbox-hd"><h3>${e ? 'تعديل الامتحان' : 'امتحان جديد'}</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
+    <form data-form="exam">
+      <input type="hidden" name="id" value="${esc(x.id || '')}">
+      <div class="field"><label>اسم الامتحان</label><input class="input" name="title" value="${esc(x.title || '')}" placeholder="مثال: امتحان الوحدة الأولى" required></div>
+      <div class="field"><label>الكورس</label>
+        <select class="input" name="course_id">
+          <option value="">من غير كورس (عام)</option>
+          ${courses.map(c => `<option value="${esc(c.id)}" ${x.course_id === c.id ? 'selected' : ''}>${esc(c.title)}</option>`).join('')}
+        </select></div>
+      <div class="field"><label>المدة بالدقايق</label><input class="input num" name="duration_minutes" type="number" min="0" value="${Number(x.duration_minutes) || 0}">
+        <div style="font-size:11.5px;color:var(--muted2);margin-top:7px;line-height:1.8">اكتب 0 لو الامتحان من غير وقت محدد.</div></div>
+      <div class="field"><label>وصف قصير (اختياري)</label><input class="input" name="description" value="${esc(x.description || '')}" placeholder="مثال: على الدرس الأول والتاني"></div>
+      <div class="field">
+        <label>ظاهر للطلاب؟</label>
+        <label class="switch" style="min-height:24px"><input type="checkbox" name="is_published" ${x.is_published ? 'checked' : ''}><span class="track"></span><span>أي طالب يقدر يفتحه ويحله</span></label>
+      </div>
+      <div class="mbox-ft"><button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button><button class="btn btn-p" type="submit">حفظ</button></div>
+    </form>`);
+}
+
+async function examQuestionsModal(examId, examTitle) {
+  const qs = await api.adminQuestions(examId);
+  const total = qs.reduce((t, q) => t + Number(q.marks), 0);
+  openModal(`<div class="mbox-hd"><h3>أسئلة: ${esc(examTitle || '')}</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
+    <div style="max-height:56vh;overflow:auto;margin-bottom:12px">
+      ${qs.length ? qs.map((q, i) => `<div class="qcard">
+        <div class="qm">سؤال ${arNum(i + 1)} · ${arNum(Number(q.marks))} درجة</div>
+        <div class="qt">${esc(q.qtext)}</div>
+        ${(q.options || []).map((o, k) => `<div class="qopt ${Number(q.correct) === k ? 'ok' : ''}"><b>${arNum(k + 1)}</b><span>${esc(o)}</span>${Number(q.correct) === k ? '<span style="margin-inline-start:auto;color:var(--green);font-size:11px;font-weight:700">الصح</span>' : ''}</div>`).join('')}
+        <div style="display:flex;gap:8px;margin-top:9px">
+          <button class="btn btn-g btn-xs" data-act="q-edit" data-id="${esc(q.id)}" data-exam="${esc(examId)}" data-name="${esc(examTitle || '')}">${ic('edit')} تعديل</button>
+          <button class="btn btn-d btn-xs" data-act="q-del" data-id="${esc(q.id)}" data-exam="${esc(examId)}" data-name="${esc(examTitle || '')}">${ic('trash')} حذف</button>
+        </div>
+      </div>`).join('') : '<p style="color:var(--muted);font-size:13px;line-height:2;padding:8px 0">لسه مفيش أسئلة. اضغط "سؤال جديد" وابدأ تضيف.</p>'}
+    </div>
+    <div class="mbox-ft">
+      <button class="btn btn-g" type="button" onclick="closeModal()">إغلاق</button>
+      <button class="btn btn-p" type="button" data-act="q-new" data-exam="${esc(examId)}" data-name="${esc(examTitle || '')}">${ic('plus')} سؤال جديد (${arNum(total)} درجة)</button>
+    </div>`);
+}
+
+function questionForm(examId, examTitle, q) {
+  const x = q || { id: null, qtext: '', options: ['', '', '', ''], correct: 0, marks: 1 };
+  const opts = (x.options || []).slice(0, 4);
+  while (opts.length < 4) opts.push('');
+  openModal(`<div class="mbox-hd"><h3>${q ? 'تعديل سؤال' : 'سؤال جديد'}</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
+    <form data-form="question">
+      <input type="hidden" name="id" value="${esc(x.id || '')}">
+      <input type="hidden" name="exam_id" value="${esc(examId)}">
+      <input type="hidden" name="exam_title" value="${esc(examTitle || '')}">
+      <div class="field"><label>نص السؤال</label><textarea class="input" name="qtext" rows="3" placeholder="اكتب السؤال هنا">${esc(x.qtext || '')}</textarea></div>
+      <div class="field"><label>الاختيارات</label>
+        ${[0, 1, 2, 3].map(i => `<input class="input" name="opt${i}" value="${esc(opts[i] || '')}" placeholder="الاختيار ${arNum(i + 1)}" style="margin-bottom:7px">`).join('')}
+        <div style="font-size:11.5px;color:var(--muted2);margin-top:2px;line-height:1.8">سيب اللي مش محتاجه فاضي — اختيارين على الأقل.</div>
+      </div>
+      <div class="field"><label>الإجابة الصح</label>
+        <select class="input" name="correct">${[0, 1, 2, 3].map(i => `<option value="${i}" ${Number(x.correct) === i ? 'selected' : ''}>الاختيار ${arNum(i + 1)}</option>`).join('')}</select></div>
+      <div class="field"><label>الدرجة</label><input class="input num" name="marks" type="number" min="1" step="0.5" value="${Number(x.marks) || 1}"></div>
+      <div class="mbox-ft"><button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button><button class="btn btn-p" type="submit">حفظ</button></div>
+    </form>`);
+}
+
+async function examResultsModal(examId, title) {
+  const rows = await api.adminExamResults(examId);
+  const avg = rows.length ? Math.round(rows.reduce((t, r) => t + Number(r.score), 0) / rows.length * 10) / 10 : 0;
+  openModal(`<div class="mbox-hd"><h3>نتايج: ${esc(title || '')}</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
+    <div style="max-height:58vh;overflow:auto">
+      <table class="tbl"><thead><tr><th>الطالب</th><th>الموبايل</th><th>الدرجة</th><th>التاريخ</th></tr></thead>
+      <tbody>${rows.map(r => `<tr>
+        <td class="nm">${esc(r.student_name || '—')}</td>
+        <td class="num sub" dir="ltr" style="text-align:right">${esc(r.phone || '')}</td>
+        <td class="num"><b>${arNum(Number(r.score))}</b> <span class="sub">من ${arNum(Number(r.total))}</span></td>
+        <td class="sub">${esc(fmtDate(r.submitted_at))}</td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted)">لسه محدش سلّم الامتحان.</td></tr>'}</tbody></table>
+    </div>
+    <div class="mbox-ft"><span class="sub" style="margin-inline-end:auto">${arNum(rows.length)} تسليم${rows.length ? ' · المتوسط ' + arNum(avg) : ''}</span><button class="btn btn-g" type="button" onclick="closeModal()">إغلاق</button></div>`);
+}
+
+/* ---------- 17b. الامتحانات — الطالب ---------- */
+async function viewExams() {
+  const s = api.session;
+  if (!s) return `<div class="wrap">${lockedPanel('لازم تدخل الأول', 'سجّل دخولك برقم موبايلك عشان تشوف امتحاناتك.', `<a class="btn btn-p" href="#/login">دخول</a> <a class="btn btn-g" href="#/signup">حساب جديد</a>`)}</div>`;
+  const list = await api.exams();
+  const banner = EXAMRES ? `<div class="panel" style="border-color:rgba(43,182,115,.45);margin-bottom:16px"><div class="panel-bd" style="text-align:center;padding:20px 16px">
+      <div style="font-size:12.5px;color:var(--muted)">درجتك في ${esc(EXAMRES.title || 'الامتحان')}</div>
+      <div class="num" style="font-size:38px;font-weight:800;color:var(--green);line-height:1.35">${arNum(EXAMRES.score)}<span style="font-size:15px;color:var(--muted);font-weight:600"> من ${arNum(EXAMRES.total)}</span></div>
+    </div></div>` : '';
+  return `<div class="wrap">
+    <div class="examh"><h1>الامتحانات</h1><span class="pill g">${arNum(list.length)} امتحان</span></div>
+    ${banner}
+    ${list.length ? list.map(e => `<a class="panel" href="#/exam/${e.id}" style="display:block;margin-bottom:12px">
+      <div class="panel-bd" style="display:flex;align-items:center;gap:14px">
+        <div style="flex:1;min-width:0">
+          <div class="nm" style="font-size:15px">${esc(e.title)}</div>
+          <div class="sub" style="margin-top:6px;line-height:1.8">${arNum(e.questions_count)} سؤال · ${arNum(Number(e.total_marks) || 0)} درجة${e.course_title ? ' · ' + esc(e.course_title) : ''}${e.duration_minutes ? ' · ' + arNum(e.duration_minutes) + ' دقيقة' : ''}</div>
+        </div>
+        ${e.my_at ? `<div style="text-align:center;flex:none"><div class="num" style="font-size:21px;font-weight:800;color:var(--green);line-height:1.2">${arNum(Number(e.my_score))}</div><div class="sub">من ${arNum(Number(e.my_total))}</div></div>` : '<span class="pill" style="flex:none">لسه محلتهوش</span>'}
+      </div></a>`).join('') : `<div class="panel"><div class="panel-bd" style="text-align:center;color:var(--muted);font-size:13px;line-height:2;padding:26px 16px">مفيش امتحانات متاحة دلوقتي.</div></div>`}
+  </div>`;
+}
+
+async function viewExam(id) {
+  const s = api.session;
+  if (!s) return `<div class="wrap">${lockedPanel('لازم تدخل الأول', 'سجّل دخولك الأول عشان تحل الامتحان.', `<a class="btn btn-p" href="#/login">دخول</a>`)}</div>`;
+  const [qs, list] = await Promise.all([api.examTake(id), api.exams()]);
+  const ex = list.find(e => e.id === id);
+  if (!ex) return `<div class="wrap">${lockedPanel('الامتحان مش موجود', 'يمكن المدرس شاله أو لسه مش ناشره.', `<a class="btn btn-p" href="#/exams">الامتحانات</a>`)}</div>`;
+  const total = qs.reduce((t, q) => t + Number(q.marks), 0);
+  return `<div class="wrap">
+    <a class="link" href="#/exams" style="display:inline-block;margin-bottom:12px">→ رجوع للامتحانات</a>
+    <div class="examh"><h1 style="font-size:20px">${esc(ex.title)}</h1><span class="pill g">${arNum(qs.length)} سؤال · ${arNum(total)} درجة</span></div>
+    ${ex.description ? `<p class="sub" style="margin-bottom:14px;line-height:2">${esc(ex.description)}</p>` : ''}
+    ${ex.my_at ? `<div class="panel" style="margin-bottom:14px"><div class="panel-bd" style="font-size:12.5px;color:var(--muted);line-height:2">عندك محاولة قبل كده بدرجة <b style="color:var(--green)">${arNum(Number(ex.my_score))}</b> من ${arNum(Number(ex.my_total))}. لو سلّمت تاني، الدرجة الجديدة هي اللي بتتحسب.</div></div>` : ''}
+    <form id="examForm" onsubmit="return false">
+      ${qs.map((q, i) => `<div class="qcard">
+        <div class="qm">سؤال ${arNum(i + 1)} · ${arNum(Number(q.marks))} درجة</div>
+        <div class="qt">${esc(q.qtext)}</div>
+        ${(q.options || []).map((o, k) => `<label class="qopt"><input type="radio" name="q-${esc(q.id)}" value="${k}"><b>${arNum(k + 1)}</b><span>${esc(o)}</span></label>`).join('')}
+      </div>`).join('')}
+    </form>
+    <button class="btn btn-p btn-lg btn-block" style="margin-top:6px" data-act="exam-submit" data-id="${esc(ex.id)}" data-title="${esc(ex.title)}">${ic('checkCircle')} سلّم الامتحان</button>
+    <div style="font-size:11.5px;color:var(--muted2);text-align:center;margin-top:10px;line-height:2">بيتصحح لوحده أول ما تسلّم، ودرجتك بتظهرلك على طول.</div>
+  </div>`;
+}
 
 /* ---------- 19. الراوتر ---------- */
 async function route() {
@@ -2493,6 +2938,8 @@ async function route() {
   else if (p0 === 'login') html = await viewAuth('login');
   else if (p0 === 'signup') html = await viewAuth('signup');
   else if (p0 === 'dashboard') html = await viewDashboard();
+  else if (p0 === 'exams') html = await viewExams();
+  else if (p0 === 'exam') html = await viewExam(parts[1]);
   else if (p0 === 'admin') html = await viewAdmin(parts[1], query);
   else html = `<div class="wrap">${lockedPanel('الصفحة مش موجودة', 'اللينك ده مش صح.', `<a class="btn btn-p" href="#/">الرئيسية</a>`)}</div>`;
 
