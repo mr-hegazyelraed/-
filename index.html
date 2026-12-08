@@ -1060,14 +1060,23 @@ const api = {
   async exams() {
     if (this.mode === 'demo') {
       const uid = this.session && this.session.id;
-      return this.demo.exams.filter(e => e.is_published).map(e => {
+      const gid = this.session && this.session.grade_id;
+      const myCourses = this.demo.enrollments.filter(en => en.user_id === uid).map(en => en.course_id);
+      const canSee = (e) => e.is_published && (
+        (e.course_id && myCourses.includes(e.course_id)) ||
+        (!e.course_id && e.grade_id && e.grade_id === gid) ||
+        (!e.course_id && !e.grade_id)
+      );
+      return this.demo.exams.filter(canSee).map(e => {
         const qs = this.demo.exam_questions.filter(q => q.exam_id === e.id);
         const c = this.demo.courses.find(x => x.id === e.course_id);
         const at = this.demo.exam_attempts.filter(a => a.exam_id === e.id && a.user_id === uid)
           .sort((a, b) => String(b.submitted_at).localeCompare(String(a.submitted_at)))[0];
         return {
           id: e.id, title: e.title, description: e.description, course_id: e.course_id,
-          course_title: c ? c.title : '', duration_minutes: e.duration_minutes,
+          course_title: c ? c.title : '', grade_id: e.grade_id || null,
+          grade_name: (this.demo.grades.find(g => g.id === e.grade_id) || {}).name || '',
+          duration_minutes: e.duration_minutes,
           questions_count: qs.length, total_marks: qs.reduce((t, q) => t + Number(q.marks), 0),
           my_score: at ? at.score : null, my_total: at ? at.total : null, my_at: at ? at.submitted_at : null
         };
@@ -1107,7 +1116,9 @@ const api = {
         const c = this.demo.courses.find(x => x.id === e.course_id);
         return {
           id: e.id, title: e.title, description: e.description, course_id: e.course_id,
-          course_title: c ? c.title : '', duration_minutes: e.duration_minutes, is_published: e.is_published,
+          course_title: c ? c.title : '', grade_id: e.grade_id || null,
+          grade_name: (this.demo.grades.find(g => g.id === e.grade_id) || {}).name || '',
+          duration_minutes: e.duration_minutes, is_published: e.is_published,
           questions_count: qs.length, total_marks: qs.reduce((t, q) => t + Number(q.marks), 0),
           attempts_count: at.length,
           avg_score: at.length ? Math.round(at.reduce((t, a) => t + Number(a.score), 0) / at.length * 10) / 10 : 0
@@ -1127,6 +1138,7 @@ const api = {
     }
     const { data, error } = await this.sb.rpc('admin_exam_save', {
       p_id: e.id || null, p_title: e.title, p_course: e.course_id || null,
+      p_grade: e.grade_id || null,
       p_desc: e.description || '', p_duration: Number(e.duration_minutes) || 0,
       p_published: !!e.is_published
     });
@@ -2287,7 +2299,7 @@ async function viewAdmin(tab, query) {
           <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
             <div style="min-width:0">
               <div class="nm" style="font-size:14px">${esc(e.title)}</div>
-              <div class="sub" style="margin-top:4px">${esc(e.course_title || 'عام')} · ${e.duration_minutes ? arNum(e.duration_minutes) + ' دقيقة' : 'من غير وقت'}</div>
+              <div class="sub" style="margin-top:4px">${esc(examAudienceLabel(e))} · ${e.duration_minutes ? arNum(e.duration_minutes) + ' دقيقة' : 'من غير وقت'}</div>
             </div>
             ${e.is_published ? '<span class="pill g" style="flex:none">ظاهر</span>' : '<span class="pill mut" style="flex:none">مخفي</span>'}
           </div>
@@ -2766,8 +2778,13 @@ document.addEventListener('submit', async (e) => {
       render(); return;
     }
     if (kind === 'exam') {
+      const aud = fd.audience || 'all';
+      if (aud === 'course' && !fd.course_id) throw new Error('اختار الكورس الأول');
+      if (aud === 'grade' && !fd.grade_id) throw new Error('اختار الصف الأول');
       const id = await api.adminExamSave({
-        id: fd.id || null, title: fd.title, course_id: fd.course_id || null,
+        id: fd.id || null, title: fd.title,
+        course_id: aud === 'course' ? (fd.course_id || null) : null,
+        grade_id: aud === 'grade' ? (fd.grade_id || null) : null,
         description: fd.description || '', duration_minutes: Number(fd.duration_minutes) || 0,
         is_published: !!fd.is_published
       });
@@ -2796,16 +2813,40 @@ document.addEventListener('submit', async (e) => {
 });
 
 /* ---------- 18b. الامتحانات — مودالات المدرس ---------- */
+function examAudienceLabel(e) {
+  if (e.course_id) return 'كورس: ' + (e.course_title || '—');
+  if (e.grade_id) return 'صف: ' + (e.grade_name || '—');
+  return 'كل المنصة';
+}
+
+function examAudience(v) {
+  var g = document.getElementById('fld-grade');
+  var c = document.getElementById('fld-course');
+  if (g) g.style.display = (v === 'grade') ? '' : 'none';
+  if (c) c.style.display = (v === 'course') ? '' : 'none';
+}
+
 async function examForm(e) {
   const courses = await api.allCourses();
-  const x = e || { id: null, title: '', description: '', course_id: null, duration_minutes: 20, is_published: false };
+  const grades = await api.grades();
+  const x = e || { id: null, title: '', description: '', course_id: null, grade_id: null, duration_minutes: 20, is_published: false };
+  const aud = x.course_id ? 'course' : (x.grade_id ? 'grade' : 'all');
   openModal(`<div class="mbox-hd"><h3>${e ? 'تعديل الامتحان' : 'امتحان جديد'}</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
     <form data-form="exam">
       <input type="hidden" name="id" value="${esc(x.id || '')}">
       <div class="field"><label>اسم الامتحان</label><input class="input" name="title" value="${esc(x.title || '')}" placeholder="مثال: امتحان الوحدة الأولى" required></div>
-      <div class="field"><label>الكورس</label>
+      <div class="field"><label>مين يشوف الامتحان؟</label>
+        <select class="input" name="audience" onchange="examAudience(this.value)">
+          <option value="all" ${aud === 'all' ? 'selected' : ''}>كل طلبة المنصة</option>
+          <option value="grade" ${aud === 'grade' ? 'selected' : ''}>طلبة صف معين</option>
+          <option value="course" ${aud === 'course' ? 'selected' : ''}>المشتركين في كورس معين</option>
+        </select></div>
+      <div class="field" id="fld-grade" style="display:${aud === 'grade' ? '' : 'none'}"><label>الصف</label>
+        <select class="input" name="grade_id">
+          ${grades.map(g => `<option value="${esc(g.id)}" ${x.grade_id === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
+        </select></div>
+      <div class="field" id="fld-course" style="display:${aud === 'course' ? '' : 'none'}"><label>الكورس</label>
         <select class="input" name="course_id">
-          <option value="">من غير كورس (عام)</option>
           ${courses.map(c => `<option value="${esc(c.id)}" ${x.course_id === c.id ? 'selected' : ''}>${esc(c.title)}</option>`).join('')}
         </select></div>
       <div class="field"><label>المدة بالدقايق</label><input class="input num" name="duration_minutes" type="number" min="0" value="${Number(x.duration_minutes) || 0}">
@@ -2892,7 +2933,7 @@ async function viewExams() {
       <div class="panel-bd" style="display:flex;align-items:center;gap:14px">
         <div style="flex:1;min-width:0">
           <div class="nm" style="font-size:15px">${esc(e.title)}</div>
-          <div class="sub" style="margin-top:6px;line-height:1.8">${arNum(e.questions_count)} سؤال · ${arNum(Number(e.total_marks) || 0)} درجة${e.course_title ? ' · ' + esc(e.course_title) : ''}${e.duration_minutes ? ' · ' + arNum(e.duration_minutes) + ' دقيقة' : ''}</div>
+          <div class="sub" style="margin-top:6px;line-height:1.8">${arNum(e.questions_count)} سؤال · ${arNum(Number(e.total_marks) || 0)} درجة${e.course_title ? ' · ' + esc(e.course_title) : (e.grade_name ? ' · ' + esc(e.grade_name) : '')}${e.duration_minutes ? ' · ' + arNum(e.duration_minutes) + ' دقيقة' : ''}</div>
         </div>
         ${e.my_at ? `<div style="text-align:center;flex:none"><div class="num" style="font-size:21px;font-weight:800;color:var(--green);line-height:1.2">${arNum(Number(e.my_score))}</div><div class="sub">من ${arNum(Number(e.my_total))}</div></div>` : '<span class="pill" style="flex:none">لسه محلتهوش</span>'}
       </div></a>`).join('') : `<div class="panel"><div class="panel-bd" style="text-align:center;color:var(--muted);font-size:13px;line-height:2;padding:26px 16px">مفيش امتحانات متاحة دلوقتي.</div></div>`}
