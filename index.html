@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-09-ak-->
+<!--BUILD:2026-12-09-al-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -254,7 +254,7 @@ ul{margin:0; padding:0; list-style:none}
 .grp-t .add{margin-inline-start:auto}
 .grp-t svg{width:13px; height:13px; color:var(--muted2)}
 .grp-t .cnt{color:var(--muted2); font-weight:500}
-.items{display:grid; gap:5px}
+.items{display:grid; grid-template-columns:minmax(0,1fr); gap:5px}
 .item{display:flex; align-items:center; gap:9px; padding:9px 10px; border-radius:10px; border:1px solid var(--line); background:var(--card2); font-size:13.5px; color:var(--txt); transition:.15s}
 .item:hover{background:rgba(var(--ink),0.057); border-color:var(--line)}
 .item .ic{width:26px; height:26px; flex:none; display:grid; place-items:center; border-radius:8px; background:rgba(var(--ink),0.057); color:var(--txt2)}
@@ -354,8 +354,9 @@ ul{margin:0; padding:0; list-style:none}
 @media (max-width:620px){ .vmenu{gap:0; padding:5px} .vmenu button{padding:6px 10px} }
 /* مشغل جوجل درايف بيحط شريط التحكم بتاعه تحت الفيديو، فالمربع لازم يبقى أطول
    من 16/9 وإلا الشريط بيتقص */
-.stage.drive{aspect-ratio:3/2; min-height:280px}
-@media (max-width:620px){ .stage.drive{aspect-ratio:auto; height:56vh} }
+/* مشغل درايف: الفيديو 16/9 + شريط تحكم 56px + هامش 16px تحته (مقيس من المشغل نفسه) */
+.stage.drive{width:100%; height:auto; box-sizing:border-box; padding-bottom:calc(56.25% + 72px); min-height:300px}
+.stage.drive iframe{position:absolute; inset:0; width:100%; height:100%}
 @media (hover:none){ .vvol{display:none} }
 @media (max-width:520px){ .vctl{gap:4px; padding:10px 8px calc(8px + env(safe-area-inset-bottom,0px))} .vbtn{width:34px; height:34px} .vbtn svg{width:18px; height:18px} .vtime{font-size:10.5px} }
 .pl-bar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:14px}
@@ -1681,6 +1682,15 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 }
 [data-brand="f"] .btn-p:hover,[data-brand="f"][data-theme="dark"] .btn-p:hover{
   background:linear-gradient(180deg,#8B5CF6,#6D28D9); transform:translateY(-1px);
+}
+/* مساحات اللمس: على الموبايل والتابلت كل زرار/حقل 40px على الأقل */
+@media (max-width:820px), (pointer:coarse){
+  .btn-sm,.btn-xs{min-height:42px; min-width:40px; padding-top:8px; padding-bottom:8px}
+  .vbtn{width:42px; height:42px}
+  .tab,.chip,.tabs button{min-height:42px}
+  input:not([type=radio]):not([type=checkbox]),select,textarea{min-height:40px}
+  input[type=radio],input[type=checkbox],.qopt input{width:22px; height:22px}
+  .qopt{min-height:44px; cursor:pointer}
 }
 </style>
 <script>try{var _t=localStorage.getItem('raed_theme');document.documentElement.setAttribute('data-theme',_t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
@@ -6552,7 +6562,7 @@ window.addEventListener('hashchange', () => { render(); });
 /* ============ تحديث النسخة: كشف نسخة جديدة + شريط تحديث ============ */
 (function () {
   /* الختم اللي فوق في أول الملف هو المصدر — والثابت ده احتياطي بس */
-  var BUILD = '2026-12-09-ak';
+  var BUILD = '2026-12-09-al';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
