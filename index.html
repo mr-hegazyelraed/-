@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-09-ag2-->
+<!--BUILD:2026-12-09-ak-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -331,6 +331,33 @@ ul{margin:0; padding:0; list-style:none}
 .stage .ph .ic{width:60px; height:60px; border-radius:50%; background:rgba(var(--accentRgb),.12); border:1px solid rgba(var(--accentRgb),.35); color:var(--green2); display:grid; place-items:center; margin:0 auto 12px}
 .stage .ph b{display:block; font-size:15px; color:#F6EFE4}
 .stage .ph small{color:rgba(246,239,228,.62); font-size:12.5px}
+.stage video{object-fit:contain; background:#000}
+.stage:fullscreen,.stage:-webkit-full-screen{aspect-ratio:auto; width:100vw; height:100vh; border-radius:0; border:0}
+.vctl{position:absolute; inset-inline:0; bottom:0; display:flex; align-items:center; gap:6px; padding:12px 10px calc(10px + env(safe-area-inset-bottom,0px)); background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,.45) 58%,rgba(0,0,0,0)); direction:rtl; z-index:3; transition:opacity .22s ease; max-width:100%}
+.vctl.hide{opacity:0; pointer-events:none}
+.vbtn{flex:none; width:38px; height:38px; border:0; border-radius:10px; background:transparent; color:#fff; display:grid; place-items:center; cursor:pointer; font:600 12px/1 "Segoe UI",Tahoma,sans-serif; padding:0; -webkit-tap-highlight-color:transparent}
+.vbtn:hover,.vbtn:focus-visible{background:rgba(255,255,255,.16)}
+.vbtn svg{width:20px; height:20px; display:block}
+.vtime{flex:none; color:#fff; font:600 11.5px/1 "Segoe UI",Tahoma,sans-serif; direction:ltr; unicode-bidi:isolate; font-variant-numeric:tabular-nums; white-space:nowrap; text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.vseek{flex:1 1 auto; min-width:36px; height:28px; display:flex; align-items:center; cursor:pointer; touch-action:none; direction:ltr}
+.vseek .vtrack{position:relative; width:100%; height:5px; border-radius:99px; background:rgba(255,255,255,.3)}
+.vseek .vfill{position:absolute; left:0; top:0; bottom:0; width:0; border-radius:99px; background:var(--green2)}
+.vseek .vknob{position:absolute; left:0; top:50%; width:13px; height:13px; border-radius:50%; background:#fff; transform:translate(-50%,-50%); box-shadow:0 1px 4px rgba(0,0,0,.55); pointer-events:none}
+.vvol{flex:none; display:flex; align-items:center; width:0; overflow:hidden; transition:width .18s ease}
+.vvol.on{width:78px}
+.vvol input{width:72px; accent-color:#fff; cursor:pointer}
+.vmenu{position:absolute; bottom:calc(100% + 2px); inset-inline-start:6px; background:rgba(24,12,12,.97); border:1px solid rgba(255,255,255,.18); border-radius:12px; padding:6px; display:flex; flex-direction:column; gap:2px; z-index:5; min-width:92px; box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.vmenu button{background:transparent; border:0; color:#fff; font:600 12.5px/1 Tahoma,sans-serif; padding:9px 12px; border-radius:8px; cursor:pointer; text-align:start}
+.vmenu button:hover{background:rgba(255,255,255,.14)}
+.vmenu button.on{background:rgba(var(--accentRgb),.45)}
+.vmenu[hidden]{display:none}
+@media (max-width:620px){ .vmenu{gap:0; padding:5px} .vmenu button{padding:6px 10px} }
+/* مشغل جوجل درايف بيحط شريط التحكم بتاعه تحت الفيديو، فالمربع لازم يبقى أطول
+   من 16/9 وإلا الشريط بيتقص */
+.stage.drive{aspect-ratio:3/2; min-height:280px}
+@media (max-width:620px){ .stage.drive{aspect-ratio:auto; height:56vh} }
+@media (hover:none){ .vvol{display:none} }
+@media (max-width:520px){ .vctl{gap:4px; padding:10px 8px calc(8px + env(safe-area-inset-bottom,0px))} .vbtn{width:34px; height:34px} .vbtn svg{width:18px; height:18px} .vtime{font-size:10.5px} }
 .pl-bar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:14px}
 .pl-bar .ttl{flex:1; min-width:200px}
 .pl-bar .ttl small{font-size:11.5px; color:var(--green2); font-weight:600}
@@ -1903,7 +1930,12 @@ const ICONS = {
   spark: '<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>',
   home: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/>',
   key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 4l3 3M14 7l3 3"/>',
-  device: '<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/>'
+  device: '<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/>',
+  pause: '<path d="M9 5v14M15 5v14"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  shrink: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  volume: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>',
+  mute: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/>'
 };
 const ic = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 
@@ -2294,6 +2326,29 @@ const api = {
     if (this.mode === 'demo') return this.demo.items.filter(i => lessonIds.includes(i.lesson_id) && i.is_published).sort((a, b) => a.sort - b.sort);
     const { data, error } = await this.sb.from('lesson_items').select('*').in('lesson_id', lessonIds).eq('is_published', true).order('sort');
     if (error) throw error; return data || [];
+  },
+  async vdoOtp(videoId) {
+    const fail = 'مش قادرين نشغل الفيديو دلوقتي. جرّب تحديث الصفحة بعد شوية.';
+    if (this.mode === 'demo') return { error: 'الفيديو ده محتاج اتصال بقاعدة البيانات، والوضع التجريبي مش متصل.' };
+    if (this.mode !== 'live' || !this.sb || !this.sb.functions) return { error: fail };
+    try {
+      const { data, error } = await this.sb.functions.invoke('vdo-otp', { body: { videoId: videoId } });
+      if (error) {
+        let msg = fail;
+        try {
+          const res = error.context;
+          if (res && typeof res.json === 'function') {
+            const b = await res.json();
+            if (b && b.error) msg = b.error;
+          }
+        } catch (e2) { }
+        return { error: msg };
+      }
+      if (!data || !data.otp || !data.playbackInfo) return { error: fail };
+      return { otp: data.otp, playbackInfo: data.playbackInfo };
+    } catch (e3) {
+      return { error: fail };
+    }
   },
   async myEnrollments() {
     if (!this.session) return [];
@@ -3864,11 +3919,188 @@ async function viewAccount() {
 function embedInfo(url) {
   if (!url) return null;
   const yt = String(url).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/);
-  if (yt) return { type: 'yt', id: yt[1], src: 'https://www.youtube-nocookie.com/embed/' + yt[1] + '?rel=0&modestbranding=1&playsinline=1' };
+  if (yt) return { type: 'yt', id: yt[1], src: 'https://www.youtube-nocookie.com/embed/' + yt[1] + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1' };
   const dr = String(url).match(/drive\.google\.com\/file\/d\/([\w-]{10,})/);
   if (dr) return { type: 'drive', id: dr[1], src: 'https://drive.google.com/file/d/' + dr[1] + '/preview' };
+  const vd = String(url).match(/^\s*vdocipher:\s*([\w-]{5,64})\s*$/i);
+  if (vd) return { type: 'vdoc', id: vd[1], src: '' };
+  if (/player\.vdocipher\.com/i.test(url)) {
+    const vm = String(url).match(/[?&]video=([\w-]{5,64})/);
+    if (vm) return { type: 'vdoc', id: vm[1], src: '' };
+    return { type: 'vdocurl', src: url };
+  }
   if (/\.(mp4|webm|ogv|m4v)(\?|#|$)/i.test(url)) return { type: 'mp4', src: url };
   return { type: 'link', src: url };
+}
+
+/* لو يوتيوب رفض يشغّل الفيديو جوه المنصة (خطأ 153 أو الفيديو مانع الـ embed) */
+const YT_BLOCKED = 'الفيديو ده مش بيسمح بالتشغيل جوه المنصة، افتحه على يوتيوب';
+window.addEventListener('message', function (e) {
+  if (!/^https:\/\/(www\.)?youtube(-nocookie)?\.com$/.test(String(e.origin))) return;
+  let d = e.data;
+  if (typeof d === 'string') { try { d = JSON.parse(d); } catch (_) { return; } }
+  if (!d || d.event !== 'onError') return;
+  const fr = document.querySelector('.stage iframe[data-yt]');
+  const st = fr && fr.closest('.stage');
+  if (!st) return;
+  const id = fr.getAttribute('data-yt');
+  st.innerHTML = `<div class="ph"><div><div class="ic">${ic('video')}</div><b>${YT_BLOCKED}</b>` +
+    `<div style="margin-top:14px"><a class="btn btn-p" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${ic('external')} فتح في يوتيوب</a></div></div></div>`;
+});
+
+/* ---------- 15.2 أدوات التحكم في فيديو الملف المباشر ---------- */
+function vidBoot(v) {
+  const st = v.closest('.stage');
+  const bar = st && st.querySelector('[data-vctl]');
+  if (!bar) return;
+  const q = (sel) => bar.querySelector(sel);
+  const btnPlay = q('[data-vact="play"]');
+  const btnMute = q('[data-vact="mute"]');
+  const btnFs = q('[data-vact="fs"]');
+  const btnSpeed = q('[data-vspeedbtn]');
+  const menu = q('[data-vmenu]');
+  const timeEl = q('[data-vtime]');
+  const seek = q('[data-vseek]');
+  const fill = q('[data-vfill]');
+  const knob = q('[data-vknob]');
+  const volWrap = q('[data-vvol]');
+  const range = q('[data-vrange]');
+  const IC_PLAY = ic('play'), IC_PAUSE = ic('pause');
+  const pad = (n) => (n < 10 ? '0' + n : String(n));
+  const fmt = (t) => {
+    if (!isFinite(t) || t < 0) t = 0;
+    t = Math.floor(t);
+    const m = Math.floor(t / 60), sec = t % 60, h = Math.floor(m / 60);
+    return h > 0 ? h + ':' + pad(m % 60) + ':' + pad(sec) : m + ':' + pad(sec);
+  };
+  const paintPlay = () => {
+    const playing = !v.paused && !v.ended;
+    btnPlay.innerHTML = playing ? IC_PAUSE : IC_PLAY;
+    btnPlay.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
+  };
+  const paintTime = () => {
+    timeEl.textContent = fmt(v.currentTime) + ' / ' + fmt(v.duration);
+    const pct = v.duration ? (v.currentTime / v.duration) * 100 : 0;
+    fill.style.width = pct + '%';
+    knob.style.left = pct + '%';
+    seek.setAttribute('aria-valuenow', String(Math.round(pct)));
+  };
+  const paintVol = () => {
+    const off = v.muted || v.volume === 0;
+    btnMute.innerHTML = off ? ic('mute') : ic('volume');
+    btnMute.setAttribute('aria-label', off ? 'تشغيل الصوت' : 'كتم الصوت');
+    if (range) range.value = off ? 0 : String(v.volume);
+  };
+
+  let hideT = null;
+  const showBar = () => {
+    bar.classList.remove('hide');
+    clearTimeout(hideT);
+    if (!v.paused && (!menu || menu.hidden)) {
+      hideT = setTimeout(() => { bar.classList.add('hide'); }, 3000);
+    }
+  };
+  st.addEventListener('pointermove', showBar);
+  st.addEventListener('pointerdown', showBar);
+  st.addEventListener('touchstart', showBar, { passive: true });
+
+  v.addEventListener('play', () => { paintPlay(); showBar(); });
+  v.addEventListener('pause', () => { paintPlay(); bar.classList.remove('hide'); clearTimeout(hideT); });
+  v.addEventListener('ended', () => { paintPlay(); bar.classList.remove('hide'); clearTimeout(hideT); });
+  v.addEventListener('timeupdate', paintTime);
+  v.addEventListener('loadedmetadata', paintTime);
+  v.addEventListener('durationchange', paintTime);
+  v.addEventListener('volumechange', paintVol);
+
+  btnPlay.addEventListener('click', () => {
+    if (v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => { }); }
+    else v.pause();
+  });
+  btnMute.addEventListener('click', () => {
+    v.muted = !v.muted;
+    if (!v.muted && v.volume === 0) v.volume = 1;
+  });
+  if (range) {
+    range.addEventListener('input', () => {
+      const val = Number(range.value);
+      v.volume = val;
+      v.muted = val === 0;
+    });
+  }
+  if (volWrap && window.matchMedia && window.matchMedia('(hover:hover)').matches) {
+    btnMute.addEventListener('mouseenter', () => volWrap.classList.add('on'));
+    volWrap.addEventListener('mouseleave', () => volWrap.classList.remove('on'));
+  }
+
+  let dragging = false;
+  const seekTo = (ev) => {
+    const r = seek.getBoundingClientRect();
+    if (!r.width) return;
+    const x = Math.min(Math.max(ev.clientX - r.left, 0), r.width);
+    const pct = x / r.width;
+    if (v.duration) v.currentTime = pct * v.duration;
+    fill.style.width = (pct * 100) + '%';
+    knob.style.left = (pct * 100) + '%';
+    timeEl.textContent = fmt(v.duration * pct) + ' / ' + fmt(v.duration);
+  };
+  seek.addEventListener('pointerdown', (ev) => {
+    dragging = true;
+    try { seek.setPointerCapture(ev.pointerId); } catch (e) { }
+    seekTo(ev); showBar();
+  });
+  seek.addEventListener('pointermove', (ev) => { if (dragging) seekTo(ev); });
+  const endDrag = (ev) => {
+    dragging = false;
+    try { seek.releasePointerCapture(ev.pointerId); } catch (e) { }
+  };
+  seek.addEventListener('pointerup', endDrag);
+  seek.addEventListener('pointercancel', () => { dragging = false; });
+
+  const rates = menu ? Array.prototype.slice.call(menu.querySelectorAll('[data-vrate]')) : [];
+  const setRate = (r) => {
+    v.playbackRate = r;
+    btnSpeed.textContent = (r === 1 ? '1' : String(r)) + '×';
+    rates.forEach((b) => b.classList.toggle('on', Number(b.dataset.vrate) === r));
+  };
+  btnSpeed.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    menu.hidden = !menu.hidden;
+    if (!menu.hidden) { bar.classList.remove('hide'); clearTimeout(hideT); }
+  });
+  rates.forEach((b) => b.addEventListener('click', () => {
+    setRate(Number(b.dataset.vrate));
+    menu.hidden = true;
+    showBar();
+  }));
+  document.addEventListener('click', (ev) => {
+    if (menu && !menu.hidden && !bar.contains(ev.target)) menu.hidden = true;
+  });
+
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  btnFs.addEventListener('click', () => {
+    if (fsEl()) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) exit.call(document);
+      return;
+    }
+    const req = st.requestFullscreen || st.webkitRequestFullscreen;
+    if (req) {
+      const pr = req.call(st);
+      if (pr && pr.catch) pr.catch(() => { });
+      return;
+    }
+    if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+  });
+  if (!window.__vidFsHook) {
+    window.__vidFsHook = true;
+    document.addEventListener('fullscreenchange', () => {
+      const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const bs = document.querySelectorAll('.stage [data-vact="fs"]');
+      for (let i = 0; i < bs.length; i++) bs[i].innerHTML = on ? ic('shrink') : ic('full');
+    });
+  }
+
+  paintPlay(); paintTime(); paintVol();
 }
 
 async function viewPlayer(courseId, lessonId, query) {
@@ -3918,9 +4150,36 @@ async function viewPlayer(courseId, lessonId, query) {
   } else if (sel.kind === 'video') {
     const info = embedInfo(sel.url);
     if (info && info.type === 'yt') {
-      stage = `<iframe src="${info.src}${resume > 5 ? '&start=' + Math.floor(resume) : ''}" title="${esc(sel.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`;
+      stage = `<iframe src="${info.src}${resume > 5 ? '&start=' + Math.floor(resume) : ''}" title="${esc(sel.title)}" data-yt="${info.id}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`;
+    } else if (info && info.type === 'vdoc') {
+      const vdR = await api.vdoOtp(info.id);
+      if (vdR && vdR.otp && vdR.playbackInfo) {
+        stage = `<iframe src="https://player.vdocipher.com/v2/?otp=${encodeURIComponent(vdR.otp)}&playbackInfo=${encodeURIComponent(vdR.playbackInfo)}" title="${esc(sel.title)}" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+      } else {
+        stage = `<div class="ph"><div><div class="ic">${ic('lock')}</div><b>${esc((vdR && vdR.error) || 'مش قادرين نشغل الفيديو دلوقتي. جرّب تحديث الصفحة بعد شوية.')}</b></div></div>`;
+      }
+    } else if (info && info.type === 'drive') {
+      stage = `<iframe src="${info.src}" title="${esc(sel.title)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+    } else if (info && info.type === 'vdocurl') {
+      stage = `<iframe src="${esc(info.src)}" title="${esc(sel.title)}" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
     } else if (info && info.type === 'mp4') {
-      stage = `<video id="vid" controls playsinline preload="metadata" poster="${posterFor(sel.title)}" data-course="${c.id}" data-lesson="${cur.id}" data-resume="${Math.floor(resume)}" src="${esc(info.src)}"></video>`;
+      stage = `<video id="vid" playsinline preload="metadata" poster="${posterFor(sel.title)}" data-course="${c.id}" data-lesson="${cur.id}" data-resume="${Math.floor(resume)}" src="${esc(info.src)}"></video>
+        <div class="vctl" data-vctl>
+          <button type="button" class="vbtn" data-vact="play" aria-label="تشغيل">${ic('play')}</button>
+          <span class="vtime" data-vtime>0:00 / 0:00</span>
+          <div class="vseek" data-vseek role="slider" aria-label="شريط التقدم" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="vtrack"><div class="vfill" data-vfill></div><div class="vknob" data-vknob></div></div></div>
+          <button type="button" class="vbtn" data-vact="mute" aria-label="كتم الصوت">${ic('volume')}</button>
+          <div class="vvol" data-vvol><input type="range" min="0" max="1" step="0.05" value="1" aria-label="مستوى الصوت" data-vrange></div>
+          <button type="button" class="vbtn" data-vact="speed" aria-label="سرعة التشغيل" data-vspeedbtn>1×</button>
+          <button type="button" class="vbtn" data-vact="fs" aria-label="ملء الشاشة">${ic('full')}</button>
+          <div class="vmenu" data-vmenu hidden>
+            <button type="button" data-vrate="0.75">0.75×</button>
+            <button type="button" data-vrate="1" class="on">1×</button>
+            <button type="button" data-vrate="1.25">1.25×</button>
+            <button type="button" data-vrate="1.5">1.5×</button>
+            <button type="button" data-vrate="2">2×</button>
+          </div>
+        </div>`;
     } else if (info) {
       stage = `<iframe src="${info.src}" title="${esc(sel.title)}" allowfullscreen loading="lazy"></iframe>`;
     }
@@ -3933,6 +4192,8 @@ async function viewPlayer(courseId, lessonId, query) {
     stage = `<div class="ph"><div><div class="ic">${ic(ok ? 'doc' : 'lock')}</div><b>${esc(sel.title)}</b>
       ${ok ? `<div style="margin-top:14px"><a class="btn btn-p" href="${et}">${ic('doc')} ادخل الامتحان</a></div>` : ''}</div></div>`;
   }
+
+  const drvInfo = (sel && sel.kind === 'video' && sel.url) ? embedInfo(sel.url) : null;
 
   const contentRow = (i) => {
     const on = !!(sel && sel.id === i.id);
@@ -3971,7 +4232,7 @@ async function viewPlayer(courseId, lessonId, query) {
   return `<div class="wrap player">
     <div>
       <div class="crumbs" style="margin-bottom:10px"><a href="#/dashboard">كورساتي</a><span class="sep">/</span><a href="#/course/${c.id}">${esc(c.title)}</a><span class="sep">/</span><span>الدرس ${arNum(idx + 1)}</span></div>
-      ${stage ? `<div class="stage">${stage}</div>` : ''}
+      ${stage ? `<div class="stage${(drvInfo && drvInfo.type === 'drive') ? ' drive' : ''}">${stage}</div>` : ''}
       <div class="pl-bar">
         <div class="ttl">
           <small>الدرس ${arNum(idx + 1)} من ${arNum(lessons.length)}${prCur.completed ? ' · مكتمل' : ''}</small>
@@ -6111,6 +6372,7 @@ async function render() {
       v.addEventListener('ended', () => {
         api.saveProgress(v.dataset.course, v.dataset.lesson, { completed: true, position_seconds: 0 }).catch(() => { });
       });
+      vidBoot(v);
     }
     examTimerBoot();
   } catch (err) {
@@ -6290,7 +6552,7 @@ window.addEventListener('hashchange', () => { render(); });
 /* ============ تحديث النسخة: كشف نسخة جديدة + شريط تحديث ============ */
 (function () {
   /* الختم اللي فوق في أول الملف هو المصدر — والثابت ده احتياطي بس */
-  var BUILD = '2026-12-09-ag2';
+  var BUILD = '2026-12-09-ak';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
