@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-09-p-->
+<!--BUILD:2026-12-09-q-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -1120,6 +1120,14 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .thread-hd .tt em{font-style:normal; font-size:11.5px; color:var(--muted)}
 .thread-body{font-size:13.5px; color:var(--txt2); line-height:2; margin-top:12px; white-space:pre-wrap}
 .reply{display:flex; gap:10px; padding:11px 12px; border-radius:12px; background:var(--page); border:1px solid var(--line)}
+.rp-m{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.rp-n{font-size:12px; font-weight:700; color:var(--txt)}
+.rp-s,.rp-a{font-size:10.5px; color:var(--muted2)}
+.reply.teacher{background:var(--tint); border-color:var(--line3)}
+.reply.teacher .tav{background:linear-gradient(180deg,var(--accentL),var(--accent)); color:var(--onAccent)}
+.reply.teacher .tav svg{width:15px; height:15px}
+.af-rep.teacher{background:var(--tint); border-color:var(--line3)}
+[data-theme="dark"] .reply.teacher,[data-theme="dark"] .af-rep.teacher{background:rgba(255,255,255,.055); border-color:var(--line2)}
 .reply .tt{flex:1; min-width:0}
 .reply em{font-style:normal; font-size:11px; color:var(--gold); font-weight:700}
 .reply p{font-size:13px; color:var(--txt2); line-height:1.9; margin-top:3px}
@@ -1153,6 +1161,19 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .sug-row b{font-size:12px; color:var(--maroon)}
 .sug-row p{font-size:12.5px; color:var(--txt2); line-height:1.8; margin-top:3px}
 .sug-row em{font-style:normal; font-size:10.5px; color:var(--muted2)}
+.sug-meta{display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:11px; color:var(--muted)}
+.sug-badge{font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--tint); color:var(--accentInk); border:1px solid var(--line2)}
+.sug-reply{margin-top:9px; padding:9px 11px; border-radius:10px; background:var(--tint); border:1px solid var(--line2)}
+.sug-reply b{display:block; font-size:11px; color:var(--accentInk); margin-bottom:3px}
+.sug-reply p{font-size:12.5px; color:var(--txt); line-height:1.85; white-space:pre-wrap; margin:0}
+.arep{display:flex; flex-direction:column; gap:7px; margin-top:9px}
+.arep textarea{width:100%; min-height:62px; resize:vertical; padding:9px 11px; border-radius:10px;
+  border:1px solid var(--line2); background:var(--card); color:var(--txt); font-family:inherit; font-size:12.5px; line-height:1.8}
+.arep textarea:focus{outline:none; border-color:var(--accent)}
+.arep-row{display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+[data-theme="dark"] .sug-reply{background:rgba(255,255,255,.05); border-color:var(--line2)}
+[data-theme="dark"] .sug-reply b{color:var(--accent2)}
+[data-theme="dark"] .sug-badge{background:rgba(255,255,255,.06); color:var(--accent2)}
 
 @media (max-width:900px){ .kinds{grid-template-columns:1fr} }
 
@@ -2864,6 +2885,7 @@ function drawerKey(path) {
   if (path.startsWith('/mistakes') || path.startsWith('/practice')) return 'mistakes';
   if (path.startsWith('/suggestions')) return 'sugg';
   if (path.startsWith('/account')) return 'account';
+  if (path.startsWith('/admin/suggestions')) return 'sugg';
   if (path.startsWith('/admin/forum')) return 'forum';
   if (path.startsWith('/admin')) return 'admin';
   if (path === '/login') return 'login';
@@ -2877,6 +2899,7 @@ function drawerItems(key) {
   if (s && s.role === 'admin') list = [
     { k: 'admin', h: '#/admin', t: 'لوحة التحكم', i: 'grid' },
     { k: 'forum', h: '#/admin/forum', t: 'المنتدى', i: 'users' },
+    { k: 'sugg', h: '#/admin/suggestions', t: 'المقترحات', i: 'spark' },
     { k: 'home', h: '#/', t: 'الرئيسية', i: 'home' },
     { k: 'courses', h: '#/grades', t: 'الكورسات', i: 'book' }
   ];
@@ -3797,14 +3820,15 @@ async function admForumThread(id, students, allCourses) {
     </div>
   </div>
   <div class="panel" style="margin-top:14px">
-    <div class="panel-hd"><h3>الردود (${arNum(reps.length)})</h3></div>
+    <div class="panel-hd"><h3>الردود (${arNum(reps.length)})</h3>
+      <button class="btn btn-p btn-xs" data-act="af-reply-focus" style="margin-inline-start:auto">${ic('arrow')} ارد على الموضوع</button>
+    </div>
     <div class="af-reps">
       ${reps.length ? reps.map(r => {
         const rw = who(r);
-        return `<div class="af-rep">
+        return `<div class="af-rep${r.is_teacher ? ' teacher' : ''}">
           <div class="af-hd">
-            <b>${esc(rw.name)}</b>
-            ${rw.phone ? `<span class="sub" dir="ltr">${esc(rw.phone)}</span>` : ''}
+            ${r.is_teacher ? `<span class="pill g">${ic('crown')} مدرس</span>` : `<b>${esc(rw.name)}</b>${rw.phone ? `<span class="sub" dir="ltr">${esc(rw.phone)}</span>` : ''}`}
             <span class="sub">${esc(socAgo(r.created_at))}</span>
             <button class="btn btn-d btn-xs" style="margin-inline-start:auto" data-act="af-rep-del" data-id="${esc(r.id)}">${ic('trash')} حذف</button>
           </div>
@@ -3812,13 +3836,50 @@ async function admForumThread(id, students, allCourses) {
         </div>`;
       }).join('') : '<div style="font-size:12.5px;color:var(--muted)">مفيش ردود على الموضوع ده لسه.</div>'}
     </div>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <div class="panel-hd"><h3>ردّك</h3><span class="sub">بيتنشر باسم «مدرس»</span></div>
+    <div class="panel-bd">
+      <textarea id="fr-body" rows="3" placeholder="اكتب ردك للطالب" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font-family:inherit;font-size:13px;line-height:1.8;resize:vertical"></textarea>
+      <button class="btn btn-p" style="margin-top:10px" data-act="forum-reply" data-id="${esc(t.id)}">${ic('arrow')} ابعت الرد</button>
+    </div>
   </div>`;
 }
 
 /* ---------- 16. لوحة التحكم ---------- */
-const ADM_TABS = [['overview', 'نظرة عامة'], ['grades', 'الصفوف'], ['courses', 'الكورسات'], ['lessons', 'الدروس'], ['students', 'الطلاب'], ['forum', 'المنتدى'], ['follow', 'المتابعة'], ['exams', 'الامتحانات'], ['sales', 'الاشتراكات'], ['settings', 'الإعدادات']];
+const ADM_TABS = [['overview', 'نظرة عامة'], ['grades', 'الصفوف'], ['courses', 'الكورسات'], ['lessons', 'الدروس'], ['students', 'الطلاب'], ['forum', 'المنتدى'], ['suggestions', 'المقترحات'], ['follow', 'المتابعة'], ['exams', 'الامتحانات'], ['sales', 'الاشتراكات'], ['settings', 'الإعدادات']];
 let EDIT = { course: null, lesson: null, item: null };
 let EXAMRES = null;
+
+async function admSuggestions() {
+  const list = await social.suggestions();
+  const open = list.filter(x => x.status !== 'done').length;
+  const rows = list.map(x => {
+    const k = (SUG_KINDS.find(v => v[0] === x.kind) || [0, 'رسالة'])[1];
+    const st = x.status === 'done' ? 'اتنفذت' : x.status === 'seen' ? 'اتقرأت' : 'جديدة';
+    return `<div class="sug-row">
+      <div class="sug-meta">
+        <b style="font-size:12.5px;color:var(--txt)">${esc(x.author_name || 'طالب')}</b>
+        ${x.phone ? `<span dir="ltr">${esc(x.phone)}</span>` : ''}
+        <span class="sug-badge">${esc(k)}</span>
+        <span class="sug-badge">${esc(st)}</span>
+        <span>${esc(socAgo(x.created_at))}</span>
+      </div>
+      <p>${esc(x.body)}</p>
+      <div class="arep">
+        <textarea data-rep="${esc(x.id)}" placeholder="اكتب ردك للطالب">${esc(x.admin_note || '')}</textarea>
+        <div class="arep-row">
+          <button class="btn btn-p btn-xs" data-act="sug-reply" data-id="${esc(x.id)}">${ic('arrow')} ${x.admin_note ? 'تحديث الرد' : 'ابعت الرد'}</button>
+          <button class="btn btn-g btn-xs" data-act="sug-status" data-id="${esc(x.id)}" data-v="${x.status === 'done' ? 'seen' : 'done'}">${x.status === 'done' ? 'رجّعها مفتوحة' : 'تم التنفيذ'}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  return `<div class="panel">
+    <div class="panel-hd"><h3>مقترحات الطلبة (${arNum(list.length)})</h3><span class="sub">${arNum(open)} لسه مفتوحة</span></div>
+    <div class="thread-list">${list.length ? rows : '<div class="empty2"><div>مفيش مقترحات لسه.</div></div>'}</div>
+  </div>`;
+}
 
 async function viewAdmin(tab, query, sub) {
   const s = api.session;
@@ -4086,6 +4147,10 @@ async function viewAdmin(tab, query, sub) {
     body = sub ? await admForumThread(sub, students, allCourses) : await admForumList(students, allCourses);
   }
 
+  if (tab === 'suggestions') {
+    body = await admSuggestions();
+  }
+
   return `<div class="wrap adm">${head}${body}</div>`;
 }
 
@@ -4248,14 +4313,17 @@ const social = {
         ],
         replies: [
           { id: 'r1', thread_id: 't-demo-1', user_id: 'u-other', author_name: 'محمود سيد', body: 'لو السؤال بيسأل عن معدل تغير لحظي يبقى تفاضل، ولو بيجمع مساحات أو بيديك مشتقة وبيطلب الدالة يبقى تكامل.', created_at: new Date(Date.now() - 3600e3 * 4).toISOString() },
-          { id: 'r2', thread_id: 't-demo-2', user_id: 'u-student', author_name: 'طالب تجريبي', body: 'جرب تضرب في المرافق لو فيها جذر، أو تقسم على أعلى أس في المقام.', created_at: new Date(Date.now() - 3600e3 * 20).toISOString() }
+          { id: 'r2', thread_id: 't-demo-2', user_id: 'u-student', author_name: 'طالب تجريبي', body: 'جرب تضرب في المرافق لو فيها جذر، أو تقسم على أعلى أس في المقام.', created_at: new Date(Date.now() - 3600e3 * 20).toISOString() },
+          { id: 'r3', thread_id: 't-demo-1', user_id: 'u-admin', author_name: 'أ. حجازي الرائد', body: 'سؤال مهم. القاعدة: لو المسألة بتطلب معدل تغير في لحظة معينة يبقى تفاضل، ولو بتجمع مساحات أو بترجع لك الدالة من المشتقة يبقى تكامل. جرب تحدد المطلوب الأول قبل ما تبدأ.', is_teacher: true, created_at: new Date(Date.now() - 3600e3 * 2).toISOString() }
         ],
         qbank: [],
         mistakes: [
           { id: 'm-demo-1', user_id: 'u-student', exam_id: 'x1', exam_title: 'امتحان الوحدة الأولى', question_id: 'q-demo-1', qtext: 'مشتقة الدالة f(x) = x² + 3x هي:', options: ['2x + 3', 'x + 3', '2x', 'x² + 3'], chosen: 1, correct: 0, marks: 2, resolved: false, created_at: new Date(Date.now() - 3600e3 * 30).toISOString() }
         ],
         suggestions: [
-          { id: 's-demo-1', user_id: 'u-student', author_name: 'طالب تجريبي', kind: 'suggestion', body: 'يا ريت تنزل مذكرة مختصرة لكل درس قبل الامتحان.', status: 'seen', created_at: new Date(Date.now() - 3600e3 * 50).toISOString() }
+          { id: 's-demo-1', user_id: 'u-student', author_name: 'إبراهيم عبد الراضي', phone: '01015482545', kind: 'suggestion', body: 'يا ريت تنزل مذكرة مختصرة لكل درس قبل الامتحان.', status: 'seen', admin_note: 'فكرة كويسة، هبدأ أنزل مذكرة مختصرة مع كل وحدة من الأسبوع الجاي.', created_at: new Date(Date.now() - 3600e3 * 50).toISOString() },
+          { id: 's-demo-2', user_id: 'u-other', author_name: 'محمود سيد', phone: '01111111111', kind: 'content', body: 'فيديو الدرس التالت في التفاضل الصوت فيه واطي شوية.', status: 'new', admin_note: null, created_at: new Date(Date.now() - 3600e3 * 26).toISOString() },
+          { id: 's-demo-3', user_id: 'u-other2', author_name: 'سارة أحمد', phone: '01222222222', kind: 'technical', body: 'لما بدخل من الموبايل بلاقي المشكلة في تحميل الامتحان، بيفضل يحمّل ومش بيفتح.', status: 'new', admin_note: null, created_at: new Date(Date.now() - 3600e3 * 9).toISOString() }
         ]
       };
       try { localStorage.setItem(SOC_KEY, JSON.stringify(d)); } catch (e) { }
@@ -4312,10 +4380,10 @@ const social = {
     const s = api.session;
     if (api.mode === 'demo') {
       const d = this._demoGet();
-      d.replies.push({ id: 'r-' + Date.now(), thread_id: threadId, user_id: s.id, author_name: s.name, body, created_at: new Date().toISOString() });
+      d.replies.push({ id: 'r-' + Date.now(), thread_id: threadId, user_id: s.id, author_name: s.name, body, is_teacher: !!(s && s.role === 'admin'), created_at: new Date().toISOString() });
       this._demoSet(d); return 'ok';
     }
-    const { error } = await api.sb.from('forum_replies').insert({ thread_id: threadId, user_id: s.id, author_name: s.name, body, is_teacher: false });
+    const { error } = await api.sb.from('forum_replies').insert({ thread_id: threadId, user_id: s.id, author_name: s.name, body, is_teacher: !!(s && s.role === 'admin') });
     if (error) throw error; return 'ok';
   },
 
@@ -4385,9 +4453,41 @@ const social = {
   },
 
   async suggestions() {
-    if (api.mode === 'demo') return this._demoGet().suggestions.slice().reverse();
-    const { data, error } = await api.sb.from('suggestions').select('*').order('created_at', { ascending: false }).limit(50);
+    const s = api.session, isAdmin = !!(s && s.role === 'admin');
+    if (api.mode === 'demo') {
+      const all = this._demoGet().suggestions.slice().reverse();
+      return isAdmin ? all : all.filter(x => s && x.user_id === s.id);
+    }
+    let q = api.sb.from('suggestions').select('*').order('created_at', { ascending: false }).limit(isAdmin ? 200 : 50);
+    if (!isAdmin && s) q = q.eq('user_id', s.id);
+    const { data, error } = await q;
     if (error) throw error; return data || [];
+  },
+
+  async replySuggestion(id, note, status) {
+    const s = api.session;
+    if (!s || s.role !== 'admin') throw new Error('الرد متاح للمدرس بس.');
+    if (api.mode === 'demo') {
+      const d = this._demoGet(); const x = d.suggestions.find(y => y.id === id);
+      if (x) { x.admin_note = note; if (status) x.status = status; }
+      this._demoSet(d); return 'ok';
+    }
+    const patch = { admin_note: note };
+    if (status) patch.status = status;
+    const { error } = await api.sb.from('suggestions').update(patch).eq('id', id);
+    if (error) throw error; return 'ok';
+  },
+
+  async markSuggestion(id, status) {
+    const s = api.session;
+    if (!s || s.role !== 'admin') throw new Error('التعديل متاح للمدرس بس.');
+    if (api.mode === 'demo') {
+      const d = this._demoGet(); const x = d.suggestions.find(y => y.id === id);
+      if (x) x.status = status;
+      this._demoSet(d); return 'ok';
+    }
+    const { error } = await api.sb.from('suggestions').update({ status }).eq('id', id);
+    if (error) throw error; return 'ok';
   },
 
   async sendSuggestion(kind, body) {
@@ -4481,10 +4581,10 @@ async function viewThread(id) {
     </section>
     <div class="dcard-hd" style="margin:4px 0 0"><div><div class="k">الردود</div><h3>${arNum(d.replies.length)} رد</h3></div></div>
     <div class="thread-list">
-      ${d.replies.map(r => `<div class="reply">
-        <span class="tav sm">${esc(initials(r.author_name || 'طالب'))}</span>
+      ${d.replies.map(r => `<div class="reply${r.is_teacher ? ' teacher' : ''}">
+        <span class="tav sm">${r.is_teacher ? ic('crown') : esc(initials(r.author_name || 'طالب'))}</span>
         <div class="tt">
-          <div class="rp-m"><span class="rp-n">${esc(r.author_name || 'طالب')}</span>${r.is_teacher ? '<span class="rp-t">المدرس</span>' : ''}<span class="rp-s">·</span><span class="rp-a">${socAgo(r.created_at)}</span></div>
+          <div class="rp-m">${r.is_teacher ? `<span class="pill g">${ic('crown')} مدرس</span>` : `<span class="rp-n">${esc(r.author_name || 'طالب')}</span>`}<span class="rp-a">${socAgo(r.created_at)}</span></div>
           <p>${esc(r.body)}</p>
         </div>
       </div>`).join('') || `<div class="empty2"><div>مفيش ردود لسه.</div></div>`}
@@ -4583,6 +4683,7 @@ async function viewSuggestions() {
             <b>${esc((SUG_KINDS.find(k => k[0] === x.kind) || [0, 'رسالة'])[1])}</b>
             <p>${esc(x.body)}</p>
             <em>${esc(SUG_STATUS[x.status] || x.status)} · ${socAgo(x.created_at)}</em>
+            ${x.admin_note ? `<div class="sug-reply"><b>رد الإدارة</b><p>${esc(x.admin_note)}</p></div>` : ''}
           </div>`).join('') : `<div class="empty2"><div>مفيش رسائل لسه.</div></div>`}
         </div>
       </section>
@@ -4695,6 +4796,11 @@ document.addEventListener('click', async (e) => {
       catch (err) { toast(err.message || 'مش عارف أرد دلوقتي'); el.disabled = false; }
       return;
     }
+    if (act === 'af-reply-focus') {
+      const ta = $('#fr-body');
+      if (ta) { ta.scrollIntoView({ behavior: 'smooth', block: 'center' }); ta.focus(); }
+      return;
+    }
     if (act === 'af-pin') {
       const id = el.dataset.id, on = el.dataset.pin === '1';
       el.disabled = true;
@@ -4753,6 +4859,22 @@ document.addEventListener('click', async (e) => {
       el.disabled = true;
       try { await social.sendSuggestion(kind, body); toast('وصلت رسالتك، شكرًا ليك'); render(); }
       catch (err) { toast(err.message || 'مش عارف أبعت دلوقتي'); el.disabled = false; }
+      return;
+    }
+    if (act === 'sug-reply') {
+      const id = el.dataset.id;
+      const ta = document.querySelector('[data-rep="' + id + '"]');
+      const note = (ta && ta.value || '').trim();
+      if (note.length < 2) { toast('اكتب الرد الأول'); return; }
+      el.disabled = true;
+      try { await social.replySuggestion(id, note, 'seen'); toast('الرد اتحفظ'); render(); }
+      catch (err) { toast(err.message || 'مش عارف أحفظ الرد'); el.disabled = false; }
+      return;
+    }
+    if (act === 'sug-status') {
+      el.disabled = true;
+      try { await social.markSuggestion(el.dataset.id, el.dataset.v); toast('تمام'); render(); }
+      catch (err) { toast(err.message || 'مش عارف أحدّث'); el.disabled = false; }
       return;
     }
     if (act === 'pq-count') {
@@ -5528,7 +5650,7 @@ window.addEventListener('hashchange', () => { render(); });
 /* ============ تحديث النسخة: كشف نسخة جديدة + شريط تحديث ============ */
 (function () {
   /* الختم اللي فوق في أول الملف هو المصدر — والثابت ده احتياطي بس */
-  var BUILD = '2026-12-09-p';
+  var BUILD = '2026-12-09-q';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
