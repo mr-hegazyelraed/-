@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-09-q-->
+<!--BUILD:2026-12-09-ag2-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -249,6 +249,7 @@ ul{margin:0; padding:0; list-style:none}
 .lrow-bd{display:none; padding:0 14px 14px}
 .lrow.open .lrow-bd{display:block}
 .grp{margin-top:10px}
+.grp-sub{font-size:11px; font-weight:600; color:var(--muted2); margin:10px 0 6px; padding-inline-start:2px}
 .grp-t{display:flex; align-items:center; gap:7px; font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:7px}
 .grp-t .add{margin-inline-start:auto}
 .grp-t svg{width:13px; height:13px; color:var(--muted2)}
@@ -265,6 +266,29 @@ ul{margin:0; padding:0; list-style:none}
 .item .lk{color:var(--muted2); display:flex; align-items:center; gap:4px; font-size:11px}
 .item .lk svg{width:12px; height:12px}
 .item.locked{opacity:.62; cursor:not-allowed}
+.acr{border:1px solid var(--line); border-radius:12px; background:var(--card2); overflow:hidden; transition:background .15s,border-color .15s}
+.acr-hd{display:flex; align-items:center; gap:9px; padding:10px 12px; cursor:pointer}
+.acr-hd .t{flex:1; min-width:0; font-size:13.5px; color:var(--txt); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.acr-hd .ic{width:26px; height:26px; flex:none; display:grid; place-items:center; border-radius:8px; background:rgba(var(--ink),.06); color:var(--txt2)}
+.acr-hd .ic svg{width:14px; height:14px}
+.acr.video .ic{background:rgba(var(--accentRgb),.14); color:var(--green2)}
+.acr.pdf .ic{background:rgba(107,168,240,.13); color:#3C82D6}
+.acr.exam .ic{background:rgba(var(--accent2Rgb),.14); color:var(--gold)}
+.acr .ck{display:none; width:15px; height:15px; flex:none; color:#059669}
+.acr .ck svg{width:15px; height:15px}
+.acr.done .ck{display:inline-flex}
+.acr-ch{width:16px; height:16px; flex:none; color:var(--muted2); transition:transform .18s}
+.acr-ch svg{width:16px; height:16px}
+.acr.open{background:linear-gradient(180deg,var(--brand2),var(--brand3)); border-color:var(--brandLine); box-shadow:0 12px 24px -18px rgba(var(--brandRgb),.75)}
+.acr.open .acr-hd .t{color:var(--onBrand); font-weight:700}
+.acr.open .acr-hd .ic{background:rgba(255,255,255,.16); color:var(--onBrand)}
+.acr.open .ck{color:#7BEBAF}
+.acr.open .acr-ch{transform:rotate(180deg); color:var(--onBrand)}
+.acr.open .pill.g{background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.28); color:var(--onBrand)}
+.acr.open .acr-bd .btn{background:rgba(255,255,255,.15); border-color:rgba(255,255,255,.34); color:var(--onBrand); box-shadow:none}
+.acr.open .acr-bd .btn:hover{background:rgba(255,255,255,.24)}
+.acr-bd{display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:0 12px 12px}
+.acr.open .acr-bd{padding-top:2px}
 .item.locked:hover{background:rgba(var(--ink),0.025); border-color:transparent}
 .item.done .t{color:var(--muted)}
 .item .done-ic{color:var(--green); display:flex}
@@ -300,13 +324,13 @@ ul{margin:0; padding:0; list-style:none}
 .cont .tx b{display:block; font-size:15px; margin-top:2px}
 
 /* ============ player ============ */
-.player{display:grid; gap:16px; padding:14px 0 40px}
+.player{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; padding:14px 0 40px}
 .stage{border-radius:18px; overflow:hidden; border:1px solid var(--line2); background:#000; position:relative; aspect-ratio:16/9}
 .stage iframe,.stage video{width:100%; height:100%; border:0; display:block; background:#000}
 .stage .ph{position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:20px; background:radial-gradient(circle at 50% 40%,rgba(var(--accentRgb),.1),transparent 70%)}
 .stage .ph .ic{width:60px; height:60px; border-radius:50%; background:rgba(var(--accentRgb),.12); border:1px solid rgba(var(--accentRgb),.35); color:var(--green2); display:grid; place-items:center; margin:0 auto 12px}
-.stage .ph b{display:block; font-size:15px}
-.stage .ph small{color:var(--muted); font-size:12.5px}
+.stage .ph b{display:block; font-size:15px; color:#F6EFE4}
+.stage .ph small{color:rgba(246,239,228,.62); font-size:12.5px}
 .pl-bar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:14px}
 .pl-bar .ttl{flex:1; min-width:200px}
 .pl-bar .ttl small{font-size:11.5px; color:var(--green2); font-weight:600}
@@ -524,6 +548,50 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .qopt.ok{border-color:rgba(var(--accentRgb),.55);background:rgba(var(--accentRgb),.08)}
 .qopt b{width:20px;flex:none;text-align:center;color:var(--muted);font-weight:700;font-size:12px}
 .examh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.examcd{position:static}
+.examcd-row{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:4px}
+.examcd-lbl{font-size:13px; font-weight:600; color:var(--muted); line-height:1.6}
+.examcd-num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  font-size:24px; font-weight:800; letter-spacing:.06em; line-height:1; color:var(--txt);
+  font-variant-numeric:tabular-nums}
+@media (min-width:640px){ .examcd-num{font-size:26px} }
+.examcd-track{width:100%; height:8px; border-radius:999px; background:#E5E7EB; overflow:hidden; margin-bottom:14px}
+.examcd-fill{height:100%; border-radius:999px; background:#059669; transition:width 1s linear}
+.examcd.w-amber .examcd-num{color:#D97706}
+.examcd.w-amber .examcd-fill{background:#F59E0B}
+.examcd.w-red .examcd-num{color:#DC2626}
+.examcd.w-red .examcd-fill{background:#EF4444}
+[data-theme="dark"] .examcd-track{background:#374151}
+.examcard{max-width:672px; margin-inline:auto; padding:16px; border-radius:10px;
+  border:1px solid var(--line); background:var(--card); box-shadow:0 1px 3px rgba(var(--ink),.07)}
+.examstats{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-bottom:14px}
+.examstat{background:rgba(var(--ink),.045); border-radius:12px; padding:9px 6px; text-align:center}
+.examstat-l{font-size:10px; font-weight:600; color:var(--muted); margin-bottom:2px; line-height:1.5}
+.examstat-v{font-size:20px; font-weight:800; line-height:1.25; color:var(--txt); font-variant-numeric:tabular-nums}
+.examstat-v.st-done{color:#059669}
+.examstat-v.st-todo{color:#EA580C}
+.examnav{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-bottom:14px}
+.examnav .qnav{border:1px solid var(--line2); background:rgba(var(--ink),.03); border-radius:10px;
+  padding:8px 0; font-size:13px; font-weight:700; color:var(--txt2); cursor:pointer; text-align:center}
+.examnav .qnav.done{border-color:rgba(5,150,105,.4); background:rgba(5,150,105,.12); color:#059669}
+@media (max-width:639px){
+  .examcard{padding:12px}
+  .examcd-row{gap:8px}
+  .examstat{padding:8px 5px}
+  .examstat-l{font-size:9.5px}
+  .examstat-v{font-size:18px}
+  .player .item{padding:8px 9px; gap:8px}
+  .player .item .t{white-space:normal; overflow:visible; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.45}
+  .player .grp-t{flex-wrap:wrap}
+  .player .pl-bar{align-items:stretch}
+  .player .pl-bar .ttl{flex:1 1 100%; min-width:0}
+  .player .pl-tools{width:100%}
+  .player .pl-tools .btn{flex:1}
+}
+@media (min-width:640px){
+  .examstats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .examnav{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 
 /* ============ الوضع الداكن ============ */
 [data-theme="dark"]{
@@ -1602,7 +1670,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
       <a href="#/" data-nav="home">الرئيسية</a>
       <a href="#/grades" data-nav="grades">الصفوف</a>
       <a href="#/dashboard" data-nav="dash" id="navDash" hidden>كورساتي</a>
-      <a href="#/exams" data-nav="exams" id="navExams" hidden>الامتحانات</a>
       <a href="#/account" data-nav="account" id="navAccount" hidden>حسابي</a>
       <a href="#/admin" data-nav="admin" id="navAdmin" hidden>لوحة التحكم</a>
     </nav>
@@ -1708,12 +1775,23 @@ window.SOCIAL_LINKS = [
 
 /* ---------- 1. الإعدادات ---------- */
 const CONFIG = {
+  DEMO_FORCE: false,   // true = ?demo= شغال على أي دومين (بعد ما تخلص تجاربك رجّعها false)
   SUPABASE_URL: 'https://ntrcrgxxplygpjyjatku.supabase.co',            // مثال: https://xxxxx.supabase.co
   SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im50cmNyZ3h4cGx5Z3BqeWphdGt1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Njk4MDQsImV4cCI6MjExMjI0NTgwNH0.usZrSReHZDZc5ik_jV4zLDO0UQTi44tjLdBA3w4p6wk'        // مفتاح anon public من Project Settings > API
 };
 
 const QS = new URLSearchParams(location.search);
-const DEMO = QS.has('demo');
+// ?demo= مفتوح على اللوكال هوست بس، أو لو حطيت raed_demo_ok في المتصفح، أو لو CONFIG.DEMO_FORCE = true
+function demoAllowed() {
+  if (CONFIG.DEMO_FORCE) return true;
+  try {
+    const h = location.hostname;
+    if (h === 'localhost' || h === '127.0.0.1' || h === '' || location.protocol === 'file:') return true;
+    if (localStorage.getItem('raed_demo_ok') === '1') return true;
+  } catch (e) { }
+  return false;
+}
+const DEMO = QS.has('demo') && demoAllowed();
 const DEMO_ROLE = DEMO ? (QS.get('demo') === 'admin' ? 'admin' : 'student') : null;
 const EMAIL_DOMAIN = '@students.alraed.app';   // الإيميل الداخلي المبني من رقم الموبايل
 const TRIAL_TEXT = '';   // فاضي = مفيش شريط فوق
@@ -1727,7 +1805,10 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (n) => Number(n || 0).toLocaleString('ar-EG', { maximumFractionDigits: 0 });
 const uid = () => 'x' + Math.random().toString(36).slice(2, 10);
-const normPhone = (p) => String(p || '').replace(/[^\d+]/g, '').replace(/^\+?20/, '0');
+const AR2EN = (v) => String(v == null ? '' : v)
+  .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+  .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
+const normPhone = (p) => AR2EN(p).replace(/[^\d+]/g, '').replace(/^\+?20/, '0');
 const emailFor = (phone) => normPhone(phone).replace(/^0/, '') + EMAIL_DOMAIN;
 const PHONE_RE = /^01[0125][0-9]{8}$/;              // مصري: 11 رقم ويبدأ بـ 010 / 011 / 012 / 015
 const PHONE_MSG = 'يوجد خطأ في رقم الهاتف.';
@@ -1778,10 +1859,13 @@ function agoText(iso) {
 // كلمة سر مؤقتة سهلة تتكتب وتتبعت على واتساب
 function genPassword() {
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ', N = '23456789';
-  const pick = (s) => s[Math.floor(Math.random() * s.length)];
+  const bytes = new Uint8Array(12);
+  if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
   let p = '';
-  for (let i = 0; i < 4; i++) p += pick(A) + pick(N);
-  return p.slice(0, 4) + '-' + p.slice(4);
+  for (let i = 0; i < 6; i++) p += A[bytes[i] % A.length];
+  for (let i = 6; i < 12; i++) p += N[bytes[i] % N.length];
+  return p.slice(0, 4) + '-' + p.slice(4, 8) + '-' + p.slice(8);
 }
 
 const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -1828,7 +1912,8 @@ const GRP_META = {
   files:   { label: 'ملفات',     icon: 'file' },
   explain: { label: 'الشرح',     icon: 'video' },
   study:   { label: 'المذاكرة',  icon: 'book' },
-  books:   { label: 'حل الكتب',  icon: 'doc' }
+  books:   { label: 'حل الكتب',  icon: 'doc' },
+  quiz:    { label: 'كويز',      icon: 'doc' }
 };
 const KIND_LABEL = { video: 'فيديو', pdf: 'ملف PDF', exam: 'امتحان' };
 const TRACK_LABEL = { general: 'عام', azhar: 'أزهر', both: 'عام وأزهر' };
@@ -1987,12 +2072,17 @@ function demoSeed() {
     { user_id: 'u-student', course_id: 'c1', lesson_id: 'l3', completed: false, position_seconds: 312 },
     { user_id: 'u-student', course_id: 'c4', lesson_id: 'l14', completed: true, position_seconds: 0 }
   ];
+  courses.find(c => c.id === 'c2').is_public = true;   // كورس عام للتجربة: مفتوح لأي حساب
   const exams = [
-    { id: 'x1', course_id: 'c1', title: 'امتحان الوحدة الأولى', description: 'على الدرس الأول والتاني', duration_minutes: 20, is_published: true, sort: 1, created_at: '2026-12-01T10:00:00Z' }
+    { id: 'x1', course_id: 'c1', title: 'امتحان الوحدة الأولى', description: 'على الدرس الأول والتاني', duration_minutes: 20, is_published: true, sort: 1, created_at: '2026-12-01T10:00:00Z' },
+    { id: 'x2', course_id: 'c2', title: 'الامتحان العام', description: 'مفتوح لأي طالب عنده حساب على المنصة', duration_minutes: 15, is_published: true, sort: 1, created_at: '2026-12-08T10:00:00Z' }
   ];
+  exams.find(v => v.id === 'x2').lesson_id = (lessons.find(l => l.course_id === 'c2') || {}).id || null;
   const exam_questions = [
     { id: 'q1', exam_id: 'x1', qtext: 'ناتج ٢ + ٣ = ؟', options: ['٤', '٥', '٦', '٧'], correct: 1, marks: 2, sort: 1 },
-    { id: 'q2', exam_id: 'x1', qtext: 'المشتقة الأولى لـ س² هي؟', options: ['٢س', 'س', '٢', 'س² ÷ ٢'], correct: 0, marks: 3, sort: 2 }
+    { id: 'q2', exam_id: 'x1', qtext: 'المشتقة الأولى لـ س² هي؟', options: ['٢س', 'س', '٢', 'س² ÷ ٢'], correct: 0, marks: 3, sort: 2 },
+    { id: 'q3', exam_id: 'x2', qtext: 'عدد حدود مفكوك (س + ١)⁴ هو؟', options: ['٤', '٥', '٦', '٧'], correct: 1, marks: 2, sort: 1 },
+    { id: 'q4', exam_id: 'x2', qtext: 'قيمة |٢ + ٣ت| تساوي؟', options: ['٥', 'جذر ١٣', '١', '١٣'], correct: 1, marks: 3, sort: 2 }
   ];
   const exam_attempts = [];
   const settings = { payment_mode: 'trial' };
@@ -2047,10 +2137,15 @@ const api = {
     const { data } = await this.sb.auth.getSession();
     await this.applyAuth(data && data.session);
     if (this.session) await this.startSession();
-    this.sb.auth.onAuthStateChange(async (_e, s) => {
-      const changed = (s && s.user ? s.user.id : null) !== (this.session && this.session.id);
-      await this.applyAuth(s);
-      if (changed && !this.kicked) render();
+    this.sb.auth.onAuthStateChange((_e, s) => {
+      // supabase-js بتحذّر من await جوه الكولباك: ممكن يعمل deadlock مع تجديد التوكن
+      setTimeout(async () => {
+        try {
+          const changed = (s && s.user ? s.user.id : null) !== (this.session && this.session.id);
+          await this.applyAuth(s);
+          if (changed && !this.kicked) render();
+        } catch (e) { console.warn('auth-change', e && e.message); }
+      }, 0);
     });
   },
   // بيسأل قاعدة البيانات: الحساب ده لسه موجود في جدول profiles؟
@@ -2070,7 +2165,12 @@ const api = {
   // الحارس: بيتنادى مع كل تنقل في المنصة، وبيسأل: الحساب لسه موجود؟
   async ensureActive() {
     if (this.mode !== 'live' || !this.session) return true;
-    if (this._signupUid && this._signupUid === this.session.id) return true;
+    if (this._signupUid && this._signupUid === this.session.id) {
+      // بعد التسجيل مباشرة الصف ممكن يكون لسه بيتكتب — بنستنى ثواني وبعدها الحارس بيرجع يشتغل
+      if (!this._signupAt) this._signupAt = Date.now();
+      if (Date.now() - this._signupAt < 20000) return true;
+      this._signupUid = null;
+    }
     const now = Date.now();
     if (this._activeAt && now - this._activeAt < 1500) return true;
     this._activeAt = now;
@@ -2157,7 +2257,10 @@ const api = {
   },
   async course(id) {
     if (this.mode === 'demo') return this.demo.courses.find(c => c.id === id) || null;
-    const { data, error } = await this.sb.from('courses').select('*').eq('id', id).maybeSingle();
+    const isAdmin = !!(api.session && api.session.role === 'admin');
+    let q = this.sb.from('courses').select('*').eq('id', id);
+    if (!isAdmin) q = q.eq('is_published', true);   // الكورس المخفي ميتفتحش باللينك للطالب
+    const { data, error } = await q.maybeSingle();
     if (error) throw error; return data;
   },
   async outline(courseId) {
@@ -2180,6 +2283,12 @@ const api = {
     const { data, error } = await this.sb.from('lessons').select('*').eq('course_id', courseId).order('sort');
     if (error) throw error; return data || [];
   },
+  async adminItems(lessonIds) {
+    // نسخة الأدمن: من غير فلتر is_published عشان يقدر يرجّع ينشر عنصر مخفي
+    if (this.mode === 'demo') return this.demo.items.filter(i => lessonIds.includes(i.lesson_id)).sort((a, b) => a.sort - b.sort);
+    const { data, error } = await this.sb.from('lesson_items').select('*').in('lesson_id', lessonIds).order('sort');
+    if (error) throw error; return data || [];
+  },
   async items(lessonIds) {
     if (!lessonIds.length) return [];
     if (this.mode === 'demo') return this.demo.items.filter(i => lessonIds.includes(i.lesson_id) && i.is_published).sort((a, b) => a.sort - b.sort);
@@ -2189,7 +2298,7 @@ const api = {
   async myEnrollments() {
     if (!this.session) return [];
     if (this.mode === 'demo') return this.demo.enrollments.filter(e => e.user_id === this.session.id);
-    const { data, error } = await this.sb.from('enrollments').select('id,course_id,status,source,created_at').eq('user_id', this.session.id);
+    const { data, error } = await this.sb.from('enrollments').select('*').eq('user_id', this.session.id);
     if (error) throw error; return data || [];
   },
   async myProgress() {
@@ -2201,11 +2310,18 @@ const api = {
   async purchase(courseId) {
     if (!this.session) throw new Error('سجّل دخول الأول.');
     if (this.mode === 'demo') {
-      if (!this.demo.enrollments.some(e => e.user_id === this.session.id && e.course_id === courseId)) {
-        this.demo.enrollments.push({ id: uid(), user_id: this.session.id, course_id: courseId, status: this.demo.settings.payment_mode === 'manual' ? 'pending' : 'active', source: 'trial', created_at: new Date().toISOString().slice(0, 10) });
+      const st = this.demo.settings.payment_mode === 'manual' ? 'pending' : 'active';
+      const src = st === 'active' ? 'trial' : 'purchase';
+      const ex = this.demo.enrollments.find(e => e.user_id === this.session.id && e.course_id === courseId);
+      if (ex) {
+        // طلب معلّق أو اشتراك ساري ⇒ موجود. المنتهي بيتجدّد.
+        if (ex.status === 'pending' || enrActive(ex)) return 'exists';
+        ex.status = st; ex.source = src; ex.expires_at = null; ex.created_at = new Date().toISOString().slice(0, 10);
+      } else {
+        this.demo.enrollments.push({ id: uid(), user_id: this.session.id, course_id: courseId, status: st, source: src, created_at: new Date().toISOString().slice(0, 10) });
       }
       this.demoPersist();
-      return this.demo.settings.payment_mode === 'manual' ? 'pending' : 'active';
+      return st;
     }
     const { data, error } = await this.sb.rpc('purchase_course', { p_course: courseId });
     if (error) throw error;
@@ -2233,10 +2349,8 @@ const api = {
       const uid = this.session && this.session.id;
       const gid = this.session && this.session.grade_id;
       const myCourses = this.demo.enrollments.filter(en => en.user_id === uid).map(en => en.course_id);
-      const canSee = (e) => e.is_published && !e.course_id && (
-        (e.grade_id && e.grade_id === gid) ||
-        !e.grade_id
-      );
+      const isPub = (id) => !!(this.demo.courses.find(x => x.id === id) || {}).is_public;
+      const canSee = (e) => e.is_published && !!e.course_id && (myCourses.includes(e.course_id) || isPub(e.course_id));
       return this.demo.exams.filter(canSee).map(e => {
         const qs = this.demo.exam_questions.filter(q => q.exam_id === e.id);
         const c = this.demo.courses.find(x => x.id === e.course_id);
@@ -2265,6 +2379,7 @@ const api = {
           .sort((a, b) => String(b.submitted_at).localeCompare(String(a.submitted_at)))[0];
         return {
           id: e.id, title: e.title, description: e.description, duration_minutes: e.duration_minutes,
+          lesson_id: e.lesson_id || null,
           questions_count: qs.length, total_marks: qs.reduce((t, q) => t + Number(q.marks), 0),
           my_score: at ? at.score : null, my_total: at ? at.total : null, my_at: at ? at.submitted_at : null
         };
@@ -2273,8 +2388,42 @@ const api = {
     try {
       const { data, error } = await this.sb.rpc('course_exams', { p_course: courseId });
       if (error) return [];
-      return data || [];
+      const rows = data || [];
+      // الدرس اللي الامتحان جواه: course_exams مش بترجّعه، بنجيبه من جدول exams
+      try {
+        const map = await this.examLessons(courseId);
+        rows.forEach(r => { const m = map[String(r.id)]; r.lesson_id = m ? m.lesson_id : null; });
+      } catch (e) { }
+      return rows;
     } catch (e) { return []; }
+  },
+  async examLessons(courseId) {
+    // { examId: { lesson_id, lesson_title } } — أو null لو الامتحان مش جوه درس
+    if (this.mode === 'demo') {
+      const m = {};
+      this.demo.exams.forEach(e => {
+        if (courseId && e.course_id !== courseId) return;
+        const l = this.demo.lessons.find(x => x.id === e.lesson_id);
+        m[e.id] = e.lesson_id ? { lesson_id: e.lesson_id, lesson_title: l ? l.title : '' } : null;
+      });
+      return m;
+    }
+    let q = this.sb.from('exams').select('id,lesson_id,lessons(title)');
+    if (courseId) q = q.eq('course_id', courseId);
+    let { data, error } = await q;
+    if (error) {
+      // لو الـ join مع lessons وقع (PostgREST لسه مش شايف العلاقة) بنقرا lesson_id لوحده
+      let q2 = this.sb.from('exams').select('id,lesson_id');
+      if (courseId) q2 = q2.eq('course_id', courseId);
+      const r2 = await q2;
+      data = r2.data; error = r2.error;
+    }
+    if (error) return {};
+    const m = {};
+    (data || []).forEach(e => {
+      m[e.id] = e.lesson_id ? { lesson_id: e.lesson_id, lesson_title: (e.lessons && e.lessons.title) || '' } : null;
+    });
+    return m;
   },
   async examGet(id) {
     if (this.mode === 'demo') {
@@ -2283,9 +2432,7 @@ const api = {
       const myCourses = this.demo.enrollments.filter(en => en.user_id === uid).map(en => en.course_id);
       const e = this.demo.exams.find(x => x.id === id);
       if (!e || !e.is_published) return null;
-      const ok = (e.course_id && myCourses.includes(e.course_id))
-        || (!e.course_id && e.grade_id && e.grade_id === gid)
-        || (!e.course_id && !e.grade_id);
+      const ok = !!(e.course_id && (myCourses.includes(e.course_id) || (this.demo.courses.find(x => x.id === e.course_id) || {}).is_public));
       if (!ok) return null;
       const qs = this.demo.exam_questions.filter(q => q.exam_id === e.id);
       const c = this.demo.courses.find(x => x.id === e.course_id);
@@ -2363,6 +2510,14 @@ const api = {
       p_published: !!e.is_published
     });
     if (error) throw error;
+    // الدرس اللي الامتحان جواه: admin_exam_save مش بتاخده، فبنكتبه على الجدول مباشرة
+    const targetId = data || e.id;
+    if (targetId && e.lesson_id !== undefined) {
+      try {
+        const { error: e2 } = await this.sb.from('exams').update({ lesson_id: e.lesson_id || null }).eq('id', targetId);
+        if (e2) console.warn('exam lesson_id', e2.message);
+      } catch (err) { console.warn('exam lesson_id', err && err.message); }
+    }
     return data;
   },
   async adminExamDel(id) {
@@ -2456,8 +2611,14 @@ const api = {
       if (e2) throw new Error('اتعمل الحساب، بس محتاج تأكيد.');
     }
     this._signupUid = (data.user && data.user.id) || null;
+    this._signupAt = Date.now();
     await this.applyAuth((await this.sb.auth.getSession()).data.session);
-    try { await this.sb.rpc('set_guardian_phone', { p_phone: gp }); } catch (e) { }
+    try {
+      const gpRes = await this.sb.rpc('set_guardian_phone', { p_phone: gp });
+      if (gpRes && gpRes.error) console.warn('set_guardian_phone', gpRes.error.message);
+    } catch (e) { console.warn('set_guardian_phone', e && e.message); }
+    // حساب جديد = جهاز جديد، من غير ما ناخد توكن قديم متسجّل على نفس المتصفح
+    this.clearSess(); this.sessToken = null; this.kicked = false;
     await this.startSession();
     this.startPoll();
     return this.session;
@@ -2485,6 +2646,8 @@ const api = {
       this.clearSess();
       throw new Error('الحساب ده مش موجود أو غير مسجل');
     }
+    // دخول بكلمة السر = جهاز جديد. بنبطّل أي توكن قديم على المتصفح ده عشان الحساب ميقفلش على نفسه
+    this.clearSess(); this.sessToken = null; this.kicked = false;
     await this.startSession();
     this.startPoll();
     return this.session;
@@ -2525,7 +2688,7 @@ const api = {
     const saved = this.readSess();
     if (saved && saved.uid === uid && saved.token) {
       const ok = await this.checkSession(saved.token);
-      if (ok) { this.sessToken = saved.token; return; }
+      if (ok !== false) { this.sessToken = saved.token; return; }   // null = مش عارفين، منقفلش
       this.kicked = true;   // الجهاز ده كان مفتوح، وحد فتح الحساب من مكان تاني
       return;
     }
@@ -2539,6 +2702,7 @@ const api = {
   },
 
   // هل التوكن ده لسه هو الشغّال على الحساب؟
+  // بيرجع true (التوكن هو الشغّال) أو false (اتلغى) أو null (مش عارفين: شبكة أو صلاحيات)
   async checkSession(tok) {
     if (!tok) return false;
     if (this.mode === 'demo') {
@@ -2547,9 +2711,14 @@ const api = {
     }
     try {
       const { data, error } = await this.sb.rpc('session_check', { p_token: tok });
-      if (error) return true;   // الدالة مش مركّبة لسه؟ منقفلش الحساب على الناس
+      if (error) {
+        const msg = String(error.message || '') + ' ' + String(error.code || '');
+        if (/PGRST202|Could not find|not find the function|schema cache|does not exist/i.test(msg)) return true;
+        console.warn('session_check', error.message || msg);
+        return null;   // مش هنطرد حد بسبب خطأ شبكة أو صلاحيات
+      }
       return data === true;
-    } catch (e) { return true; }
+    } catch (e) { console.warn('session_check', e && e.message); return null; }
   },
 
   startPoll() {
@@ -2564,7 +2733,7 @@ const api = {
     if (!this.session || !this.sessToken || this.kicked) return;
     if (!(await this.ensureActive())) { await this.expireAccount(); return; }
     const ok = await this.checkSession(this.sessToken);
-    if (!ok) await this.kickOut();
+    if (ok === false) await this.kickOut();
   },
 
   async kickOut() {
@@ -2587,6 +2756,7 @@ const api = {
       this.demoPersist(); return g;
     }
     const row = { name: g.name, sort: Number(g.sort) || 0 };
+    if (!g.id) row.slug = 'g-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
     const q = g.id ? this.sb.from('grades').update(row).eq('id', g.id).select().single()
                    : this.sb.from('grades').insert(row).select().single();
     const { data, error } = await q; if (error) throw error; return data;
@@ -2653,7 +2823,7 @@ const api = {
       else { c.id = 'c' + (this.demo.courses.length + 1) + uid().slice(0, 3); this.demo.courses.push(c); }
       this.demoPersist(); return c;
     }
-    const row = { grade_id: c.grade_id, track: c.track, title: c.title, description: c.description || '', cover_url: c.cover_url || null, price: Number(c.price) || 0, old_price: c.old_price ? Number(c.old_price) : null, starts_on: c.starts_on || null, ends_on: c.ends_on || null, is_published: !!c.is_published, sort: Number(c.sort) || 0 };
+    const row = { grade_id: c.grade_id, track: c.track, title: c.title, description: c.description || '', cover_url: c.cover_url || null, price: Number(c.price) || 0, old_price: c.old_price ? Number(c.old_price) : null, starts_on: c.starts_on || null, ends_on: c.ends_on || null, is_published: !!c.is_published, is_public: !!c.is_public, sort: Number(c.sort) || 0 };
     const q = c.id ? this.sb.from('courses').update(row).eq('id', c.id).select().single() : this.sb.from('courses').insert(row).select().single();
     const { data, error } = await q; if (error) throw error; return data;
   },
@@ -2691,7 +2861,7 @@ const api = {
       else { it.id = 'i' + uid(); this.demo.items.push(it); }
       this.demoPersist(); return it;
     }
-    const row = { lesson_id: it.lesson_id, grp: it.grp, kind: it.kind, title: it.title, url: it.url, sort: Number(it.sort) || 0, is_published: !!it.is_published };
+    const row = { lesson_id: it.lesson_id, grp: it.grp, kind: it.kind, title: it.title, url: it.url, exam_id: it.exam_id || null, sort: Number(it.sort) || 0, is_published: !!it.is_published };
     const q = it.id ? this.sb.from('lesson_items').update(row).eq('id', it.id).select().single() : this.sb.from('lesson_items').insert(row).select().single();
     const { data, error } = await q; if (error) throw error; return data;
   },
@@ -2719,16 +2889,92 @@ const api = {
     if (error) throw error;
     return (data || []).map(p => ({ ...p, courses_count: p.enrollments && p.enrollments[0] ? p.enrollments[0].count : 0 }));
   },
-  async purchases() {
+  async purchases(opts) {
+    const o = opts || {};
+    const lim = Math.max(1, Math.min(500, Number(o.limit) || 200));
     if (this.mode === 'demo') {
       return this.demo.enrollments.map(e => ({
-        id: e.id, created_at: e.created_at, status: e.status, source: e.source,
+        id: e.id, created_at: e.created_at, status: e.status, source: e.source, expires_at: e.expires_at || null,
         course: this.demo.courses.find(c => c.id === e.course_id),
         student: this.demo.profiles.find(p => p.id === e.user_id)
-      }));
+      })).filter(x => !o.status || x.status === o.status).slice(0, lim);
     }
-    const { data, error } = await this.sb.from('enrollments').select('id,status,source,created_at,course:courses(id,title,price),student:profiles(id,full_name,phone)').order('created_at', { ascending: false }).limit(200);
+    let q = this.sb.from('enrollments')
+      .select('*,course:courses(id,title,price),student:profiles(id,full_name,phone)')
+      .order('created_at', { ascending: false }).limit(lim);
+    if (o.status) q = q.eq('status', o.status);
+    const { data, error } = await q;
     if (error) throw error; return data || [];
+  },
+
+  // الإيراد + عدد الاشتراكات المفتوحة، من غير سقف الصفحات (دالة SQL لو مركّبة)
+  async revenue() {
+    if (this.mode === 'demo') {
+      const live = this.demo.enrollments.filter(e => enrActive(e));
+      const revenue = live.filter(e => e.source !== 'trial').reduce((a, e) => {
+        const c = this.demo.courses.find(x => x.id === e.course_id);
+        return a + Number((c && c.price) || 0);
+      }, 0);
+      return { revenue: revenue, open: live.length, pending: this.demo.enrollments.filter(e => e.status === 'pending').length };
+    }
+    const { data, error } = await this.sb.rpc('raed_stats');
+    if (error) {
+      const m = String(error.message || '') + ' ' + String(error.code || '');
+      if (!/PGRST202|Could not find|not find the function/i.test(m)) throw error;
+      // الدالة مش مركّبة لسه: نحسب من كل الاشتراكات السارية (بدون سقف 200)
+      const r2 = await this.sb.from('enrollments').select('status,source,expires_at,course:courses(price)').eq('status', 'active');
+      if (r2.error) throw r2.error;
+      const live = (r2.data || []).filter(e => enrActive(e));
+      return {
+        revenue: live.filter(e => e.source !== 'trial').reduce((a, e) => a + Number((e.course && e.course.price) || 0), 0),
+        open: live.length, pending: null
+      };
+    }
+    const r = Array.isArray(data) ? data[0] : data;
+    return { revenue: Number((r && r.revenue) || 0), open: Number((r && r.open_count) || 0), pending: Number((r && r.pending_count) || 0) };
+  },
+
+  async setEnrollmentStatus(id, status) {
+    if (this.mode === 'demo') {
+      const en = this.demo.enrollments.find(x => x.id === id);
+      if (!en) throw new Error('الاشتراك مش موجود');
+      en.status = status; this.demoPersist(); return 'ok';
+    }
+    const { data, error } = await this.sb.from('enrollments').update({ status }).eq('id', id).select();
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('مش قادر أعدّل الاشتراك — الصلاحية مرفوضة');
+    return 'ok';
+  },
+
+  async setEnrollmentExpiry(id, dateStr) {
+    if (this.mode === 'demo') {
+      const en = this.demo.enrollments.find(x => x.id === id);
+      if (!en) throw new Error('الاشتراك مش موجود');
+      en.expires_at = dateStr || null; this.demoPersist(); return 'ok';
+    }
+    const { data, error } = await this.sb.from('enrollments').update({ expires_at: dateStr || null }).eq('id', id).select();
+    if (error) {
+      const m = String(error.message || '') + ' ' + String(error.code || '');
+      if (/42703|expires_at/i.test(m)) throw new Error('عمود expires_at مش موجود — شغّل ملف الـ SQL الأول');
+      throw error;
+    }
+    if (!data || !data.length) throw new Error('مش قادر أعدّل المدة — الصلاحية مرفوضة');
+    return 'ok';
+  },
+
+  async adminGrant(userId, courseId) {
+    if (this.mode === 'demo') {
+      if (this.demo.enrollments.some(e => e.user_id === userId && e.course_id === courseId)) return 'exists';
+      this.demo.enrollments.push({ id: uid(), user_id: userId, course_id: courseId, status: 'active', source: 'manual', created_at: new Date().toISOString().slice(0, 10) });
+      this.demoPersist(); return 'ok';
+    }
+    const { data, error } = await this.sb.rpc('admin_grant_course', { p_student: userId, p_course: courseId });
+    if (error) {
+      const m = String(error.message || '') + ' ' + String(error.code || '');
+      if (/PGRST202|Could not find|not find the function/i.test(m)) throw new Error('دالة admin_grant_course مش مركّبة — شغّل ملف الـ SQL الأول');
+      throw error;
+    }
+    return data || 'ok';
   },
   async getSettings() {
     if (this.mode === 'demo') return { ...this.demo.settings };
@@ -2834,15 +3080,16 @@ function toggleTheme() {
   toast(next === 'dark' ? 'الوضع الداكن اتفعّل' : 'الوضع الفاتح اتفعّل', 'ok');
 }
 
-function shell(inner, active) {
+function shell(inner, active, bare) {
   const s = api.session;
   if (!s || s.role === 'admin') return inner;
+  // صفحات من غير سايدبار (صفحة الامتحان) — كارت في النص بس
+  if (bare) return `<div class="smain">${inner}</div><a class="bank-fab" href="#/qbank" aria-label="البنك بتاعي" title="البنك بتاعي">${ic('doc')}<span>البنك بتاعي</span></a>`;
   const logoEl = $('.brand-logo');
   const logo = logoEl ? logoEl.src : '';
   const items = [
     { k: 'home', h: '#/dashboard', t: 'الرئيسية', i: 'home' },
     { k: 'courses', h: '#/grades', t: 'الكورسات', i: 'book' },
-    { k: 'exams', h: '#/exams', t: 'الامتحانات', i: 'checkCircle' },
     { k: 'forum', h: '#/forum', t: 'المنتدى', i: 'users' },
     { k: 'qbank', h: '#/qbank', t: 'البنك بتاعي', i: 'doc' },
     { k: 'mistakes', h: '#/mistakes', t: 'مراجعة أخطائي', i: 'alert' },
@@ -2879,7 +3126,7 @@ const socIc = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 function drawerKey(path) {
   if (path === '/dashboard') return 'home';
   if (path.startsWith('/grades') || path.startsWith('/grade/') || path.startsWith('/course/') || path.startsWith('/learn/')) return 'courses';
-  if (path.startsWith('/exams') || path.startsWith('/exam/')) return 'exams';
+  if (path.startsWith('/exams') || path.startsWith('/exam/')) return 'courses';
   if (path.startsWith('/forum') || path.startsWith('/thread/')) return 'forum';
   if (path.startsWith('/qbank')) return 'qbank';
   if (path.startsWith('/mistakes') || path.startsWith('/practice')) return 'mistakes';
@@ -2912,7 +3159,6 @@ function drawerItems(key) {
   else list = [
     { k: 'home', h: '#/dashboard', t: 'الرئيسية', i: 'home' },
     { k: 'courses', h: '#/grades', t: 'الكورسات', i: 'book' },
-    { k: 'exams', h: '#/exams', t: 'الامتحانات', i: 'checkCircle' },
     { k: 'forum', h: '#/forum', t: 'المنتدى', i: 'users' },
     { k: 'qbank', h: '#/qbank', t: 'البنك بتاعي', i: 'doc' },
     { k: 'mistakes', h: '#/mistakes', t: 'مراجعة أخطائي', i: 'alert' },
@@ -2978,15 +3224,14 @@ function renderHeader() {
   const student = !!s && !admin;
   const setH = (id, show) => { const n = $('#' + id); if (n) n.hidden = !show; };
   setH('navAdmin', admin);
-  setH('navExams', student);
   setH('navAccount', student);
-  setH('navDash', !admin);
-  setH('ftrDash', !admin);
+  setH('navDash', student);
+  setH('ftrDash', student);
   document.body.classList.toggle('is-auth', !!s);
 }
 function setNav(path) {
-  const map = { '/': 'home', '/grades': 'grades', '/dashboard': 'dash', '/admin': 'admin', '/exams': 'exams', '/account': 'account' };
-  const key = path.startsWith('/exam/') ? 'exams'
+  const map = { '/': 'home', '/grades': 'grades', '/dashboard': 'dash', '/admin': 'admin', '/account': 'account' };
+  const key = path.startsWith('/exam/') ? 'courses'
     : path.startsWith('/grade/') || path.startsWith('/course/') || path.startsWith('/learn/') ? 'grades' : map[path];
   $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === key));
   renderDrawer(drawerKey(path));
@@ -2995,12 +3240,12 @@ function setNav(path) {
 
 /* ---------- 8. مكوّنات مشتركة ---------- */
 function courseCard(c, opts = {}) {
-  const d = disc(c), owned = !!opts.owned;
+  const d = disc(c), owned = !!opts.owned, pub = !!c.is_public;
   const nLessons = c.lessons_count != null ? c.lessons_count : null;
   const pct = opts.percent;
   return `<a class="ccard" href="#/course/${c.id}">
     <div class="cv">${coverHtml(c)}
-      ${d ? `<span class="off">خصم ${arNum(d)}%</span>` : ''}
+      ${(d && !pub) ? `<span class="off">خصم ${arNum(d)}%</span>` : ''}
       <span class="trk">${esc(TRACK_LABEL[c.track] || 'عام')}</span>
     </div>
     <div class="bd">
@@ -3008,14 +3253,15 @@ function courseCard(c, opts = {}) {
       <div class="meta">
         <span>${ic('grid')} ${esc(gradeShort(c.grade_id))}</span>
         ${nLessons != null ? `<span>${ic('video')} ${arNum(nLessons)} درس</span>` : ''}
+        ${pub ? `<span class="pill g">متاح للكل</span>` : ''}
       </div>
       ${pct != null ? `<div class="pg"><div class="bar"><span style="width:${pct}%"></span></div><em>${arNum(pct)}%</em></div>` : ''}
       <div class="foot">
-        <div class="price"><b>${money(c.price)}<i>ج.م</i></b>${d ? `<s>${money(c.old_price)}</s>` : ''}</div>
+        ${pub ? `<div class="price"><b>مفتوح<i>للكل</i></b></div>` : `<div class="price"><b>${money(c.price)}<i>ج.م</i></b>${d ? `<s>${money(c.old_price)}</s>` : ''}</div>`}
       </div>
       <div class="cc-btns">
-        <span class="btn ${owned ? 'btn-p' : 'btn-p'} btn-sm">${owned ? 'ادخل الكورس' : 'اشترك في الكورس !'}</span>
-        ${owned ? '' : `<span class="btn btn-g btn-sm">التفاصيل</span>`}
+        <span class="btn btn-p btn-sm">${(owned || pub) ? 'ادخل الكورس' : 'اشترك في الكورس !'}</span>
+        ${(owned || pub) ? '' : `<span class="btn btn-g btn-sm">التفاصيل</span>`}
       </div>
     </div>
   </a>`;
@@ -3054,13 +3300,12 @@ async function viewHome() {
   const feat = courses.slice(0, 6);
   const s = api.session;
 
-  let enrolled = [], prog = [], exams = [];
+  let enrolled = [], prog = [];
   if (s) {
     try { enrolled = await api.myEnrollments(); } catch (e) { }
     try { prog = await api.myProgress(); } catch (e) { }
-    try { exams = await api.exams(); } catch (e) { }
   }
-  const activeEnr = enrolled.filter(e => e.status === 'active');
+  const activeEnr = enrolled.filter(enrActive);
   const ownedIds = activeEnr.map(e => e.course_id);
 
   /* الكورس اللي الطالب واقف فيه دلوقتي */
@@ -3078,12 +3323,13 @@ async function viewHome() {
     if (!cur || (row.touched && !cur.touched) || (!cur.touched && row.percent > cur.percent)) cur = row;
   }
 
-  /* أقرب امتحان لسه ما اتعملش — من امتحانات المنصة ومن كورسه الحالي */
-  const pool = exams.slice();
-  if (cur) {
+  /* أقرب امتحان لسه ما اتعملش — من امتحانات كورساته */
+  const pool = [];
+  for (const en of activeEnr) {
     try {
-      const ce = await api.courseExams(cur.c.id);
-      ce.forEach(x => { if (!pool.some(y => y.id === x.id)) pool.push(Object.assign({}, x, { course_title: cur.c.title })); });
+      const ce = await api.courseExams(en.course_id);
+      const ec = courses.find(x => x.id === en.course_id) || {};
+      ce.forEach(x => { if (!pool.some(y => y.id === x.id)) pool.push(Object.assign({}, x, { course_title: ec.title || '' })); });
     } catch (e) { }
   }
   const todoExams = pool.filter(e => e.my_score === null || e.my_score === undefined);
@@ -3135,7 +3381,7 @@ async function viewHome() {
       ` : `
         <h3>مفيش امتحان مستني</h3>
         <div class="hempty">${doneExams ? 'خلصت ' + arNum(doneExams) + ' امتحان.' : 'لسه مفيش امتحان متاح.'}</div>
-        <div class="hact"><a class="btn btn-g" href="#/exams">${ic('checkCircle')} كل الامتحانات</a></div>
+        <div class="hact"><a class="btn btn-g" href="#/grades">${ic('book')} شوف الكورسات</a></div>
       `}
     </section>`;
 
@@ -3240,7 +3486,7 @@ async function viewGrade(id, query) {
   const list = track === 'all' ? all : all.filter(c => c.track === track || c.track === 'both');
   const s = api.session;
   let ownedIds = [];
-  if (s) { try { ownedIds = (await api.myEnrollments()).filter(e => e.status === 'active').map(e => e.course_id); } catch (e) { } }
+  if (s) { try { ownedIds = (await api.myEnrollments()).filter(enrActive).map(e => e.course_id); } catch (e) { } }
 
   return `<div class="wrap">
     <div class="phead">
@@ -3258,27 +3504,69 @@ async function viewGrade(id, query) {
 }
 
 /* ---------- 12. صفحة الكورس ---------- */
+function examItemRow(e) {
+  return `<div class="item" style="cursor:default">
+        <span class="ic">${ic('doc')}</span>
+        <span class="t">${esc(e.title)} <small style="color:var(--muted)">${arNum(e.questions_count)} سؤال · ${arNum(Number(e.total_marks) || 0)} درجة${e.duration_minutes ? ' · ' + arNum(e.duration_minutes) + ' دقيقة' : ''}</small></span>
+        ${e.my_at ? `<span class="pill g" style="flex:none">درجتك ${arNum(Number(e.my_score))} من ${arNum(Number(e.my_total))}</span>` : ''}
+        <a class="btn btn-p btn-xs" style="flex:none" href="#/exam/${e.id}">ادخل الامتحان</a>
+      </div>`;
+}
+function examGroup(list) {
+  return `<div class="grp"><div class="grp-t">${ic('doc')} الامتحانات <span class="cnt">${arNum(list.length)}</span></div>
+          <div class="items">${list.map(examItemRow).join('')}</div></div>`;
+}
+
 async function viewCourse(id) {
   const c = await api.course(id);
   if (!c) return `<div class="wrap">${lockedPanel('الكورس مش موجود', 'يمكن اتحذف أو اللينك غلط.', `<a class="btn btn-p" href="#/grades">كل الكورسات</a>`)}</div>`;
-  const outline = await api.outline(id);
-  const freeIds = outline.filter(l => l.is_free).map(l => l.lesson_id);
   const s = api.session;
+  const pub = !!c.is_public;
+  const isAdm = !!(s && s.role === 'admin');   // المدرس/الأدمن بيشوف كورسه كامل
+  let outline = await api.outline(id);
+  if (pub && s && !outline.length) {
+    // كورس عام: لو ملخص الدروس رجع فاضي، بنبنيه من الدروس نفسها
+    const ls0 = await api.lessons(id);
+    const its0 = await api.items(ls0.map(l => l.id));
+    outline = ls0.map(l => {
+      const mine = its0.filter(i => i.lesson_id === l.id);
+      const cnt = { files: 0, explain: 0, study: 0, books: 0 };
+      mine.forEach(i => { if (cnt[i.grp] != null) cnt[i.grp]++; });
+      return { lesson_id: l.id, title: l.title, sort: l.sort, is_free: !!l.is_free, ...cnt };
+    });
+  }
+  const freeIds = outline.filter(l => l.is_free).map(l => l.lesson_id);
   let enr = null, items = [], prog = [];
   if (s) {
     const es = await api.myEnrollments();
     enr = es.find(e => e.course_id === id) || null;
-    if (enr && enr.status === 'active') {
+    if (enr && enrActive(enr)) {
+      const ls = await api.lessons(id);
+      items = await api.items(ls.map(l => l.id));
+      prog = await api.myProgress();
+    } else if (pub) {
+      const ls = await api.lessons(id);
+      items = await api.items(ls.map(l => l.id));
+      prog = await api.myProgress();
+    } else if (isAdm) {
       const ls = await api.lessons(id);
       items = await api.items(ls.map(l => l.id));
       prog = await api.myProgress();
     } else if (freeIds.length) {
       items = await api.items(freeIds);
     }
+  } else if (freeIds.length) {
+    // زائر: الدروس المجانية هي اللي بتبيع الكورس، لازم يشوف محتواها
+    try { items = await api.items(freeIds); } catch (e) { }
   }
-  const active = !!(enr && enr.status === 'active');
-  const cExams = active ? await api.courseExams(id) : [];
+  const active = enrActive(enr);
+  const access = active || pub || isAdm;
+  const cExams = access ? await api.courseExams(id) : [];
+  const exByLesson = {};
+  cExams.forEach(e => { if (e.lesson_id) (exByLesson[e.lesson_id] = exByLesson[e.lesson_id] || []).push(e); });
+  const looseExams = cExams.filter(e => !e.lesson_id);
   const pending = !!(enr && enr.status === 'pending');
+  const ended = !!(enr && enr.status === 'active' && enrEnded(enr));
   const d = disc(c);
   const nLessons = outline.length;
   const doneIds = prog.filter(p => p.completed).map(p => p.lesson_id);
@@ -3289,7 +3577,8 @@ async function viewCourse(id) {
   const accRows = outline.map((l, idx) => {
     const its = groups[l.lesson_id] || [];
     const counts = { files: l.files, explain: l.explain, study: l.study, books: l.books };
-    const unlocked = active || !!l.is_free;
+    const unlocked = access || !!l.is_free;
+    const exList = unlocked ? (exByLesson[l.lesson_id] || []) : [];
     const body = unlocked
       ? GRP_ORDER.map(g => {
         const list = its.filter(i => i.grp === g);
@@ -3298,9 +3587,9 @@ async function viewCourse(id) {
           <div class="items">${list.map(i => `<div class="item ${i.kind}" data-act="item" data-kind="${i.kind}" data-url="${esc(i.url || '')}" data-course="${c.id}" data-lesson="${l.lesson_id}" data-title="${esc(i.title)}">
             <span class="ic">${ic(i.kind === 'video' ? 'play' : i.kind === 'pdf' ? 'file' : 'doc')}</span>
             <span class="t">${esc(i.title)}</span>
-            <span class="lk">${i.kind === 'video' ? ic('play') : ic('external')}</span>
+            <span class="lk" style="flex:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:700;color:var(--txt2);background:var(--card)">${i.kind === 'video' ? ic('play') : ic('external')}<span>${i.kind === 'video' ? 'مشاهدة' : 'فتح'}</span></span>
           </div>`).join('')}</div></div>`;
-      }).join('')
+      }).join('') + (exList.length ? examGroup(exList) : '')
       : `<div class="gchips">${GRP_ORDER.map(g => `<div class="gchip">${ic(GRP_META[g].icon)} ${GRP_META[g].label}<b>${arNum(counts[g] || 0)}</b></div>`).join('')}</div>`;
 
     return `<div class="lrow ${idx === 0 ? 'open' : ''}" data-acc>
@@ -3317,12 +3606,22 @@ async function viewCourse(id) {
     </div>`;
   }).join('');
 
+  const examRows = looseExams.length ? `<div class="lrow open" data-acc>
+      <div class="lrow-hd" data-act="acc">
+        <span class="n">${arNum(nLessons + 1)}</span>
+        <h4>امتحانات الكورس</h4>
+        <span class="pill g" style="font-size:10.5px;padding:2px 8px">${arNum(looseExams.length)}</span>
+        <span class="ch">${ic('chevron')}</span>
+      </div>
+      <div class="lrow-bd"><div class="items">${looseExams.map(examItemRow).join('')}</div></div>
+    </div>` : '';
+
   return `<div class="wrap cpage">
     <div class="cmain">
       <div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span><a href="#/grade/${c.grade_id}">${esc(gradeName(c.grade_id))}</a><span class="sep">/</span><span>${esc(c.title)}</span></div>
       <div class="chero" style="margin-top:12px">${coverHtml(c)}
         <div class="shade"></div>
-        <div class="on"><span class="pill g">${esc(TRACK_LABEL[c.track] || 'عام')}</span><span class="pill">${arNum(nLessons)} درس</span>${active ? '<span class="pill g">مشترك</span>' : ''}</div>
+        <div class="on"><span class="pill g">${esc(TRACK_LABEL[c.track] || 'عام')}</span><span class="pill">${arNum(nLessons)} درس</span>${active ? '<span class="pill g">مشترك</span>' : (pub ? '<span class="pill g">متاح للكل</span>' : '')}</div>
       </div>
       <h1 class="ctitle">${esc(c.title)}</h1>
       <div class="cfacts">
@@ -3334,35 +3633,33 @@ async function viewCourse(id) {
       ${c.description ? `<p class="prose">${esc(c.description)}</p>` : ''}
 
       <div class="sec-hd" style="margin-top:26px"><div><div class="kicker">المحتوى</div><h2 style="font-size:19px">دروس الكورس</h2></div></div>
-      <div class="lessons">${accRows || '<div class="empty">مفيش دروس مضافة لسه.</div>'}</div>
+      <div class="lessons">${accRows || '<div class="empty">مفيش دروس مضافة لسه.</div>'}${examRows}</div>
 
       ${(EXAMRES && cExams.some(e => e.id === EXAMRES.id)) ? `<div class="panel" style="border-color:rgba(43,182,115,.45);margin-top:22px"><div class="panel-bd" style="text-align:center;padding:20px 16px">
         <div style="font-size:12.5px;color:var(--muted)">درجتك في ${esc(EXAMRES.title || 'الامتحان')}</div>
         <div class="num" style="font-size:38px;font-weight:800;color:var(--green);line-height:1.35">${arNum(EXAMRES.score)}<span style="font-size:15px;color:var(--muted);font-weight:600"> من ${arNum(EXAMRES.total)}</span></div>
       </div></div>` : ''}
-      ${cExams.length ? `<div class="sec-hd" style="margin-top:26px"><div><div class="kicker">الامتحانات</div><h2 style="font-size:19px">امتحانات الكورس</h2></div></div>
-      <div class="lessons">${cExams.map(e => `<a class="panel" href="#/exam/${e.id}" style="display:block;margin-bottom:10px">
-        <div class="panel-bd" style="display:flex;align-items:center;gap:14px">
-          <div style="flex:1;min-width:0">
-            <div class="nm" style="font-size:15px">${esc(e.title)}</div>
-            <div class="sub" style="margin-top:6px;line-height:1.8">${arNum(e.questions_count)} سؤال · ${arNum(Number(e.total_marks) || 0)} درجة${e.duration_minutes ? ' · ' + arNum(e.duration_minutes) + ' دقيقة' : ''}</div>
-          </div>
-          ${e.my_at ? `<div style="text-align:center;flex:none"><div class="num" style="font-size:21px;font-weight:800;color:var(--green);line-height:1.2">${arNum(Number(e.my_score))}</div><div class="sub">من ${arNum(Number(e.my_total))}</div></div>` : '<span class="pill" style="flex:none">لسه محلتهوش</span>'}
-        </div></a>`).join('')}</div>` : ''}
     </div>
 
     <aside>
       <div class="buy">
-        ${active ? `<div class="owned">${ic('checkCircle')} الكورس مفتوح على حسابك</div>` : ''}
+        ${pub ? `<div class="owned" style="background:rgba(43,182,115,.08);border-color:rgba(43,182,115,.35);color:var(--green)">${ic('checkCircle')} متاح للكل — مفيش اشتراك مطلوب</div>` : ''}
+        ${(active && !pub) ? `<div class="owned">${ic('checkCircle')} الكورس مفتوح على حسابك</div>` : ''}
         ${pending ? `<div class="owned" style="background:rgba(228,193,115,.09);border-color:rgba(228,193,115,.35);color:var(--gold)">${ic('clock')} طلبك مستني موافقة المدرس</div>` : ''}
-        <div class="lbl">سعر الكورس</div>
+        ${ended ? `<div class="owned" style="background:rgba(196,84,84,.08);border-color:rgba(196,84,84,.35);color:#c45454">${ic('clock')} مدة اشتراكك خلصت</div>` : ''}
+        ${pub ? `<div class="lbl">الوصول</div>
+        <div class="pr"><b>مفتوح</b></div>` : `<div class="lbl">سعر الكورس</div>
         <div class="pr"><b>${money(c.price)}<i>ج.م</i></b></div>
-        ${d ? `<div class="prsub"><s>${money(c.old_price)} ج.م</s><span class="save">وفّر ${arNum(d)}%</span></div>` : ''}
-        ${active
+        ${d ? `<div class="prsub"><s>${money(c.old_price)} ج.م</s><span class="save">وفّر ${arNum(d)}%</span></div>` : ''}`}
+        ${pub
+          ? `<a class="btn btn-p btn-lg btn-block" href="#/learn/${c.id}">ادخل الكورس ${ic('arrow')}</a>`
+          : active
           ? `<a class="btn btn-p btn-lg btn-block" href="#/learn/${c.id}">ادخل الكورس ${ic('arrow')}</a>`
           : pending
             ? `<button class="btn btn-g btn-lg btn-block" disabled>مستني الموافقة</button>`
-            : `<button class="btn btn-p btn-lg btn-block" data-act="buy" data-id="${c.id}">اشترك الآن ${ic('arrow')}</button>`}
+            : ended
+              ? `<button class="btn btn-p btn-lg btn-block" data-act="buy" data-id="${c.id}">اطلب تجديد ${ic('arrow')}</button>`
+              : `<button class="btn btn-p btn-lg btn-block" data-act="buy" data-id="${c.id}">اشترك الآن ${ic('arrow')}</button>`}
       </div>
     </aside>
   </div>`;
@@ -3401,7 +3698,7 @@ async function viewDashboard() {
 
   const [enr, prog, grades, all] = await Promise.all([api.myEnrollments(), api.myProgress(), api.grades(), api.courses()]);
   S.grades = grades;
-  const activeEnr = enr.filter(e => e.status === 'active');
+  const activeEnr = enr.filter(enrActive);
   const courses = [];
   for (const e of activeEnr) {
     const c = await api.course(e.course_id);
@@ -3508,8 +3805,9 @@ async function viewAccount() {
   try { enr = await api.myEnrollments(); } catch (e) { }
   try { prog = await api.myProgress(); } catch (e) { }
   try { grades = await api.grades(); } catch (e) { }
-  const active = enr.filter(e => e.status === 'active');
-  const done = prog.filter(p => p.completed).length;
+  const active = enr.filter(enrActive);
+  const ownedIds = active.map(e => e.course_id);
+  const done = prog.filter(p => p.completed && ownedIds.includes(p.course_id)).length;
   const g = grades.find(x => x.id === s.grade_id);
   const dark = curTheme() === 'dark';
   let totalLessons = 0, nextLesson = null;
@@ -3580,22 +3878,39 @@ async function viewPlayer(courseId, lessonId, query) {
   if (!c) return `<div class="wrap">${lockedPanel('الكورس مش موجود', 'ارجع لكورساتك.', `<a class="btn btn-p" href="#/dashboard">كورساتي</a>`)}</div>`;
   const es = await api.myEnrollments();
   const enr = es.find(e => e.course_id === courseId);
-  const enrolled = !!(enr && enr.status === 'active');
+  const ended = !!(enr && enr.status === 'active' && enrEnded(enr));
+  const enrolled = enrActive(enr);
+  const pub = !!c.is_public;
+  const isAdm = !!(s && s.role === 'admin');   // المدرس/الأدمن بيشوف كورسه كامل
+  const open = enrolled || pub || isAdm;
   const [lessons, prog] = await Promise.all([api.lessons(courseId), api.myProgress()]);
   if (!lessons.length) return `<div class="wrap">${lockedPanel('مفيش دروس لسه', 'المدرس لسه مضافش دروس للكورس ده.', `<a class="btn btn-p" href="#/dashboard">كورساتي</a>`)}</div>`;
   const idx = Math.max(0, lessons.findIndex(l => l.id === lessonId));
   const cur = lessons[idx];
-  if (!enrolled && !(cur && cur.is_free)) {
+  if (!open && !(cur && cur.is_free)) {
+    if (ended) {
+      return `<div class="wrap">${lockedPanel('مدة اشتراكك خلصت', 'الاشتراك خلص في ' + fmtDate(enr.expires_at) + '. كلّم المدرس لو محتاج تمديد.', `<a class="btn btn-p" href="#/course/${c.id}">صفحة الكورس</a>`)}</div>`;
+    }
+    if (enr && enr.status === 'pending') {
+      return `<div class="wrap">${lockedPanel('طلبك مستني موافقة المدرس', 'الاشتراك هيتفتح أول ما المدرس يوافق على طلبك.', `<a class="btn btn-p" href="#/course/${c.id}">صفحة الكورس</a>`)}</div>`;
+    }
     return `<div class="wrap">${lockedPanel('الكورس مش مفتوح على حسابك', 'اشترك في الكورس الأول عشان تشوف الدروس.', `<a class="btn btn-p" href="#/course/${c.id}">صفحة الكورس</a>`)}</div>`;
   }
   const items = await api.items(lessons.map(l => l.id));
   const curItems = items.filter(i => i.lesson_id === cur.id);
   const selId = query.get('i');
   const sel = curItems.find(i => i.id === selId) || curItems.find(i => i.kind === 'video') || curItems[0] || null;
-  const doneIds = prog.filter(p => p.completed).map(p => p.lesson_id);
+  const doneIds = prog.filter(p => p.completed && p.course_id === courseId).map(p => p.lesson_id);
   const prCur = prog.find(p => p.lesson_id === cur.id) || {};
   const nextL = lessons[idx + 1], prevL = lessons[idx - 1];
   const resume = Number(prCur.position_seconds || 0);
+
+  // امتحانات الكورس — لباج الدرجة على عنصر الكويز ولحالة الوصول
+  const canExam = !!(enrolled || pub || isAdm);
+  const cExams = canExam ? await api.courseExams(courseId) : [];
+  const exMap = {};
+  cExams.forEach(e => { exMap[String(e.id)] = e; });
+  const examTarget = (i) => (i && i.exam_id) ? '#/exam/' + i.exam_id : '';
 
   let stage = '';
   if (!sel) {
@@ -3613,16 +3928,50 @@ async function viewPlayer(courseId, lessonId, query) {
     stage = `<div class="ph"><div><div class="ic">${ic('file')}</div><b>${esc(sel.title)}</b>
       <div style="margin-top:14px"><a class="btn btn-p" href="${esc(sel.url)}" target="_blank" rel="noopener">${ic('external')} افتح الملف</a></div></div></div>`;
   } else {
-    stage = `<div class="ph"><div><div class="ic">${ic('doc')}</div><b>امتحان</b><small>الامتحانات لسه مش متفعّلة في النسخة دي.</small></div></div>`;
+    const et = examTarget(sel);
+    const ok = !!(et && canExam);
+    stage = `<div class="ph"><div><div class="ic">${ic(ok ? 'doc' : 'lock')}</div><b>${esc(sel.title)}</b>
+      ${ok ? `<div style="margin-top:14px"><a class="btn btn-p" href="${et}">${ic('doc')} ادخل الامتحان</a></div>` : ''}</div></div>`;
   }
 
-  const chip = (i) => `<button class="btn ${sel && sel.id === i.id ? 'btn-o' : 'btn-g'} btn-sm" data-act="pick-item" data-course="${c.id}" data-lesson="${cur.id}" data-item="${i.id}">
-    ${ic(i.kind === 'video' ? 'play' : 'file')} ${esc(i.title)}</button>`;
+  const contentRow = (i) => {
+    const on = !!(sel && sel.id === i.id);
+    const cls = i.kind === 'video' ? 'video' : i.kind === 'pdf' ? 'pdf' : 'exam';
+    const icon = i.kind === 'video' ? 'play' : i.kind === 'pdf' ? 'file' : 'doc';
+    const ex = cls === 'exam' ? exMap[String(i.exam_id || '')] : null;
+    const solved = !!(ex && ex.my_at);
+    const done = cls === 'exam' ? solved : !!prCur.completed;
+    let bd = '';
+    if (i.kind === 'video') {
+      bd = `<button class="btn btn-p btn-sm" data-act="pick-item" data-course="${c.id}" data-lesson="${cur.id}" data-item="${i.id}">${ic('play')} شغّل</button>`;
+    } else if (i.kind === 'pdf') {
+      bd = i.url ? `<a class="btn btn-p btn-sm" href="${esc(i.url)}" target="_blank" rel="noopener">${ic('external')} افتح الملف</a>` : '';
+    } else {
+      const t = examTarget(i);
+      bd = (t && canExam)
+        ? `<a class="btn btn-p btn-sm" href="${t}">${ic('doc')} ادخل الامتحان</a>`
+        : `<span style="color:var(--muted2);font-size:12.5px;display:inline-flex;align-items:center;gap:6px">${ic('lock')} الامتحان جوه كورس مش مفتوح على حسابك</span>`;
+    }
+    const badge = solved ? `<span class="pill g" style="flex:none;font-size:10.5px;padding:2px 8px">درجتك ${arNum(Number(ex.my_score))} من ${arNum(Number(ex.my_total))}</span>` : '';
+    return `<div class="acr ${cls}${on ? ' open' : ''}${done ? ' done' : ''}">
+      <div class="acr-hd" data-act="pick-item" data-course="${c.id}" data-lesson="${cur.id}" data-item="${i.id}">
+        <span class="ic">${ic(icon)}</span>
+        <span class="t">${esc(i.title)}</span>
+        ${badge}
+        <span class="ck">${ic('check')}</span>
+        <span class="acr-ch">${ic('chevron')}</span>
+      </div>
+      ${on ? `<div class="acr-bd">${bd}</div>` : ''}
+    </div>`;
+  };
+  const contentBlock = curItems.length ? `<div class="grp" style="margin-top:16px">
+    <div class="grp-t">${ic('grid')} محتوى الدرس <span class="cnt">${arNum(curItems.length)}</span></div>
+    <div class="items">${curItems.map(contentRow).join('')}</div></div>` : '';
 
   return `<div class="wrap player">
     <div>
       <div class="crumbs" style="margin-bottom:10px"><a href="#/dashboard">كورساتي</a><span class="sep">/</span><a href="#/course/${c.id}">${esc(c.title)}</a><span class="sep">/</span><span>الدرس ${arNum(idx + 1)}</span></div>
-      <div class="stage">${stage}</div>
+      ${stage ? `<div class="stage">${stage}</div>` : ''}
       <div class="pl-bar">
         <div class="ttl">
           <small>الدرس ${arNum(idx + 1)} من ${arNum(lessons.length)}${prCur.completed ? ' · مكتمل' : ''}</small>
@@ -3636,13 +3985,12 @@ async function viewPlayer(courseId, lessonId, query) {
           </button>` : ''}
         </div>
       </div>
-      ${enrolled ? '' : `<div class="cont" style="margin-top:14px">
+      ${(enrolled || isAdm) ? '' : `<div class="cont" style="margin-top:14px">
         <div class="ic">${ic('lock')}</div>
         <div class="tx"><small>دي حصة مجانية</small><b>اشترك عشان تفتح باقي دروس الكورس</b></div>
         <a class="btn btn-p" href="#/course/${c.id}">اشترك</a>
       </div>`}
-      ${curItems.filter(i => i.kind === 'video').length > 1 ? `<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:14px">${curItems.filter(i => i.kind === 'video').map(chip).join('')}</div>` : ''}
-      ${curItems.filter(i => i.kind !== 'video').length ? `<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">${curItems.filter(i => i.kind !== 'video').map(chip).join('')}</div>` : ''}
+      ${contentBlock}
       ${resume > 5 && sel && sel.kind === 'video' ? `<div style="font-size:12px;color:var(--muted);margin-top:12px">${ic('clock')} هتكمل من عند ${arNum(Math.floor(resume / 60))} دقيقة ${arNum(Math.floor(resume % 60))} ثانية.</div>` : ''}
     </div>
     <aside class="side">
@@ -3900,7 +4248,10 @@ async function viewAdmin(tab, query, sub) {
   let body = '';
   if (tab === 'overview') {
     const sales = await api.purchases();
-    const revenue = sales.filter(x => x.status === 'active' && x.course).reduce((a, x) => a + Number(x.course.price || 0), 0);
+    // الإيراد وعدد الاشتراكات المفتوحة من استعلام مخصوص (من غير سقف 200 صف)
+    const stats = await api.revenue().catch(() => null);
+    const revenue = stats ? stats.revenue : 0;
+    const openCount = stats ? stats.open : 0;
     const lessonsAll = [];
     for (const c of allCourses) { try { lessonsAll.push(...await api.lessons(c.id)); } catch (e) { } }
     body = `
@@ -3908,7 +4259,7 @@ async function viewAdmin(tab, query, sub) {
         <div class="st"><small>كورسات</small><b class="num">${arNum(allCourses.length)}</b></div>
         <div class="st"><small>دروس</small><b class="num">${arNum(lessonsAll.length)}</b></div>
         <div class="st"><small>طلاب</small><b class="num">${arNum(students.length)}</b></div>
-        <div class="st"><small>اشتراكات مفتوحة</small><b class="num">${arNum(sales.filter(x => x.status === 'active').length)}</b></div>
+        <div class="st"><small>اشتراكات مفتوحة</small><b class="num">${arNum(openCount)}</b></div>
       </div>
       <div class="panel">
         <div class="panel-hd"><h3>آخر الاشتراكات</h3><a class="link" href="#/admin/sales">الكل</a></div>
@@ -3962,7 +4313,7 @@ async function viewAdmin(tab, query, sub) {
           <td class="sub">${esc(gradeShort(c.grade_id))}</td>
           <td><span class="pill ${c.track === 'azhar' ? 'gold' : 'g'}">${esc(TRACK_LABEL[c.track] || 'عام')}</span></td>
           <td class="num">${money(c.price)} <span class="sub">ج.م</span></td>
-          <td>${c.is_published ? '<span class="pill g">منزّل</span>' : '<span class="pill mut">مخفي</span>'}</td>
+          <td>${c.is_published ? '<span class="pill g">منزّل</span>' : '<span class="pill mut">مخفي</span>'}${c.is_public ? ' <span class="pill gold">متاح للكل</span>' : ''}</td>
           <td><div class="acts">
             <button class="btn btn-g btn-xs" data-act="course-edit" data-id="${c.id}">${ic('edit')}</button>
             <button class="btn btn-d btn-xs" data-act="course-del" data-id="${c.id}">${ic('trash')}</button>
@@ -3976,7 +4327,7 @@ async function viewAdmin(tab, query, sub) {
     const selC = query.get('c') || (allCourses[0] && allCourses[0].id);
     const c = allCourses.find(x => x.id === selC);
     const lessons = c ? await api.lessons(c.id) : [];
-    const items = c ? await api.items(lessons.map(l => l.id)) : [];
+    const items = c ? await api.adminItems(lessons.map(l => l.id)) : [];
     body = `<div class="panel">
       <div class="panel-hd">
         <h3>دروس الكورس</h3>
@@ -4066,6 +4417,8 @@ async function viewAdmin(tab, query, sub) {
 
   if (tab === 'exams') {
     const list = await api.adminExams();
+    let lmap = {};
+    try { lmap = await api.examLessons(); } catch (e) { lmap = {}; }
     body = `<div class="panel">
       <div class="panel-hd"><h3>الامتحانات (${arNum(list.length)})</h3>
         <button class="btn btn-p btn-sm" data-act="exam-new">${ic('plus')} امتحان جديد</button></div>
@@ -4076,7 +4429,7 @@ async function viewAdmin(tab, query, sub) {
               <div class="nm" style="font-size:14px">${esc(e.title)}</div>
               <div class="sub" style="margin-top:4px">${esc(examAudienceLabel(e))} · ${e.duration_minutes ? arNum(e.duration_minutes) + ' دقيقة' : 'من غير وقت'}</div>
             </div>
-            ${e.is_published ? '<span class="pill g" style="flex:none">ظاهر</span>' : '<span class="pill mut" style="flex:none">مخفي</span>'}
+            <div style="display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end">${e.is_published ? '<span class="pill g">ظاهر</span>' : '<span class="pill mut">مخفي</span>'}${e.course_id ? '' : '<span class="pill red">مش مربوط بكورس</span>'}${(lmap[e.id] && lmap[e.id].lesson_title) ? `<span class="pill">${esc(lmap[e.id].lesson_title)}</span>` : ''}</div>
           </div>
           <div class="sub num" style="margin-top:9px;display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12.5px">
             <span>${arNum(e.questions_count)} سؤال</span>
@@ -4096,26 +4449,49 @@ async function viewAdmin(tab, query, sub) {
   }
 
   if (tab === 'sales') {
-    const sales = await api.purchases();
+    const f = (query && query.get('f')) || 'all';
+    const lim = Math.max(100, Math.min(500, Number(query && query.get('n')) || 100));
+    const sales = await api.purchases({ status: f === 'all' ? null : f, limit: lim });
+    const FILTERS = [['all', 'الكل'], ['pending', 'مستني موافقة'], ['active', 'مفتوح'], ['rejected', 'مرفوض'], ['revoked', 'مسحوب']];
+    const acts = (x) => {
+      const out = [];
+      if (x.status === 'pending') {
+        out.push(`<button class="btn btn-p btn-xs" data-act="activate" data-id="${x.id}">تفعيل</button>`);
+        out.push(`<button class="btn btn-d btn-xs" data-act="enr-reject" data-id="${x.id}">رفض</button>`);
+      } else if (x.status === 'active') {
+        out.push(`<button class="btn btn-g btn-xs" data-act="enr-expiry" data-id="${x.id}" data-cur="${esc((x.expires_at || '').slice(0, 10))}">المدة</button>`);
+        out.push(`<button class="btn btn-d btn-xs" data-act="enr-revoke" data-id="${x.id}">سحب التفعيل</button>`);
+      } else if (x.status === 'revoked' || x.status === 'rejected') {
+        out.push(`<button class="btn btn-p btn-xs" data-act="activate" data-id="${x.id}">رجّعه</button>`);
+      }
+      return out.join('');
+    };
     body = `<div class="panel">
-      <div class="panel-hd"><h3>الاشتراكات (${arNum(sales.length)})</h3></div>
+      <div class="panel-hd"><h3>الاشتراكات (${arNum(sales.length)}${sales.length >= lim ? '+' : ''})</h3>
+        <button class="btn btn-p btn-sm" data-act="grant-new">${ic('plus')} ضيف طالب لكورس</button>
+      </div>
+      <div class="chips" style="padding:0 14px 12px">
+        ${FILTERS.map(([k, l]) => `<a class="chip${f === k ? ' on' : ''}" href="#/admin/sales?f=${k}&n=${lim}">${l}</a>`).join('')}
+      </div>
       <div class="tbl-wrap"><table class="tbl">
-        <thead><tr><th>الطالب</th><th>الكورس</th><th>السعر</th><th>الحالة</th><th>التاريخ</th><th></th></tr></thead>
+        <thead><tr><th>الطالب</th><th>الكورس</th><th>السعر</th><th>الحالة</th><th>التاريخ</th><th>المدة</th><th></th></tr></thead>
         <tbody>${sales.map(x => `<tr>
           <td><div class="nm">${esc((x.student && x.student.full_name) || '—')}</div><div class="sub">${esc((x.student && x.student.phone) || '')}</div></td>
           <td>${esc((x.course && x.course.title) || '—')}</td>
           <td class="num">${money(x.course && x.course.price)}</td>
           <td>${statusPill(x.status)}</td>
           <td class="sub">${esc(fmtDate(x.created_at))}</td>
-          <td><div class="acts">${x.status === 'pending' ? `<button class="btn btn-p btn-xs" data-act="activate" data-id="${x.id}">تفعيل</button>` : ''}</div></td>
-        </tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted)">لسه مفيش اشتراكات.</td></tr>'}</tbody>
+          <td class="sub">${x.expires_at ? (enrEnded(x) ? `<span class="pill red">خلصت</span>` : esc(fmtDate(x.expires_at))) : 'مفتوح'}</td>
+          <td><div class="acts">${acts(x)}</div></td>
+        </tr>`).join('') || '<tr><td colspan="7" style="color:var(--muted)">لسه مفيش اشتراكات.</td></tr>'}</tbody>
       </table></div>
+      ${sales.length >= lim ? `<div style="padding:12px;text-align:center"><a class="btn btn-g btn-sm" href="#/admin/sales?f=${f}&n=${lim + 100}">عرض المزيد</a></div>` : ''}
     </div>`;
   }
 
   if (tab === 'settings') {
     const st = await api.getSettings();
-    const manual = st.payment_mode === 'manual';
+    const manual = (st.payment_mode || 'manual') === 'manual';   // الإعداد الناقص = موافقة يدوية، زي السيرفر
     body = `<div class="panel">
       <div class="panel-hd"><h3>طريقة فتح الكورسات</h3></div>
       <div class="panel-bd">
@@ -4137,8 +4513,7 @@ async function viewAdmin(tab, query, sub) {
       <div class="panel-hd"><h3>معلومات المنصة</h3></div>
       <div class="panel-bd" style="font-size:13px;color:var(--muted);line-height:2">
         الصفوف: ${grades.map(g => esc(g.name)).join(' · ')}<br>
-        الكورسات: ${arNum(allCourses.length)} · الطلاب: ${arNum(students.length)}<br>
-        الامتحانات: مش متفعّلة في النسخة دي.
+        الكورسات: ${arNum(allCourses.length)} · الطلاب: ${arNum(students.length)}
       </div>
     </div>`;
   }
@@ -4152,6 +4527,30 @@ async function viewAdmin(tab, query, sub) {
   }
 
   return `<div class="wrap adm">${head}${body}</div>`;
+}
+
+function grantForm(students, allCourses) {
+  if (!students || !students.length) { toast('مفيش طلاب مسجلين لسه'); return; }
+  if (!allCourses || !allCourses.length) { toast('مفيش كورسات لسه'); return; }
+  openModal(`<div class="mbox-hd"><h3>ضيف طالب لكورس</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
+    <form data-form="grant">
+      <div class="field"><label>الطالب</label><select class="input" name="student_id" required>
+        ${students.map(p => `<option value="${esc(p.id)}">${esc(p.full_name || '')}${p.phone ? ' · ' + esc(p.phone) : ''}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>الكورس</label><select class="input" name="course_id" required>
+        ${allCourses.map(c => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('')}
+      </select></div>
+      <div class="mbox-ft"><button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button><button class="btn btn-p" type="submit">افتح الكورس</button></div>
+    </form>`);
+}
+
+function expiryForm(id, cur) {
+  openModal(`<div class="mbox-hd"><h3>مدة الاشتراك</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
+    <form data-form="expiry">
+      <input type="hidden" name="id" value="${esc(id)}">
+      <div class="field"><label>ينتهي في</label><input class="input" type="date" name="expires_at" value="${esc(cur || '')}"></div>
+      <div class="mbox-ft"><button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button><button class="btn btn-p" type="submit">حفظ</button></div>
+    </form>`);
 }
 
 function passwordForm(p) {
@@ -4174,17 +4573,30 @@ function passwordForm(p) {
   setTimeout(() => { const i = $('#pwval'); if (i) { i.focus(); } }, 80);
 }
 
+function enrEnded(enr) {
+  const e = enr && enr.expires_at;
+  if (!e) return false;
+  const t = new Date(String(e).length <= 10 ? e + 'T23:59:59' : e).getTime();
+  return !!t && Date.now() > t;
+}
+
+// اشتراك شغال فعلاً: مفتوح ومش منتهي
+function enrActive(enr) {
+  return !!(enr && enr.status === 'active' && !enrEnded(enr));
+}
+
 function statusPill(st) {
   if (st === 'active') return '<span class="pill g">مفتوح</span>';
   if (st === 'pending') return '<span class="pill gold">مستني موافقة</span>';
   if (st === 'rejected') return '<span class="pill red">مرفوض</span>';
+  if (st === 'revoked') return '<span class="pill red">مسحوب</span>';
   return `<span class="pill mut">${esc(st || '—')}</span>`;
 }
 
 /* ---------- 17. نوافذ الأدمن ---------- */
 function courseForm(c) {
   const isNew = !c;
-  c = c || { title: '', grade_id: (S.grades[0] || {}).id, track: 'both', price: '', old_price: '', description: '', cover_url: '', is_published: true, starts_on: '', ends_on: '', sort: 0 };
+  c = c || { title: '', grade_id: (S.grades[0] || {}).id, track: 'both', price: '', old_price: '', description: '', cover_url: '', is_published: true, is_public: false, starts_on: '', ends_on: '', sort: 0 };
   openModal(`<div class="mbox-hd"><h3>${isNew ? 'كورس جديد' : 'تعديل الكورس'}</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
     <form data-form="course">
       <input type="hidden" name="id" value="${esc(c.id || '')}">
@@ -4215,6 +4627,7 @@ function courseForm(c) {
         <div class="field"><label>ينتهي في</label><input class="input" name="ends_on" type="date" value="${esc(c.ends_on || '')}"></div>
       </div>
       <label class="switch"><input type="checkbox" name="is_published" ${c.is_published !== false ? 'checked' : ''}><span class="track"></span><span>منزّل على الموقع</span></label>
+      <label class="switch" style="margin-top:10px;display:flex"><input type="checkbox" name="is_public" ${c.is_public ? 'checked' : ''}><span class="track"></span><span>متاح للكل (من غير اشتراك)</span></label>
       <div class="mbox-ft"><button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button><button class="btn btn-p" type="submit">حفظ</button></div>
     </form>`);
 }
@@ -4273,8 +4686,35 @@ function itemForm(it, lessonId, grp) {
     </form>`);
 }
 
+async function quizForm(it, lessonId) {
+  const isNew = !it;
+  const all = await api.adminExams();
+  const list = all.filter(e => e.course_id === EDIT.itemsCourse);
+  if (!list.length) {
+    openModal(`<div class="mbox-hd"><h3>إضافة كويز</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
+      <div class="panel-bd" style="font-size:13px;color:var(--muted);line-height:2">مفيش امتحانات في الكورس ده لسه. اعمل امتحان الأول من «الامتحانات» في لوحة التحكم.</div>
+      <div class="mbox-ft"><button class="btn btn-g" type="button" onclick="closeModal()">تمام</button></div>`);
+    return;
+  }
+  openModal(`<div class="mbox-hd"><h3>${isNew ? 'إضافة كويز' : 'تعديل الكويز'}</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
+    <form data-form="quiz">
+      <input type="hidden" name="id" value="${esc((it && it.id) || '')}">
+      <input type="hidden" name="lesson_id" value="${esc(lessonId)}">
+      <div class="field"><label>الامتحان</label><select class="input" name="exam_id" required>
+        <option value="">اختار امتحان</option>
+        ${list.map(e => `<option value="${esc(e.id)}" ${it && it.exam_id === e.id ? 'selected' : ''}>${esc(e.title)}${e.is_published === false ? ' (مش منشور)' : ''}</option>`).join('')}
+      </select></div>
+      <div class="frow">
+        <div class="field"><label>الترتيب</label><input class="input num" name="sort" type="number" min="1" value="${esc((it && it.sort) || 1)}"></div>
+        <div class="field" style="display:flex;align-items:flex-end"><label class="switch"><input type="checkbox" name="is_published" ${!it || it.is_published !== false ? 'checked' : ''}><span class="track"></span><span>ظاهر للطلاب</span></label></div>
+      </div>
+      <div class="mbox-ft"><button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button><button class="btn btn-p" type="submit">حفظ</button></div>
+    </form>`);
+}
+
 async function itemsModal(lessonId, courseId) {
-  const items = await api.items([lessonId]);
+  if (courseId) EDIT.itemsCourse = courseId;
+  const items = await api.adminItems([lessonId]);
   openModal(`<div class="mbox-hd"><h3>عناصر الدرس</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
     ${GRP_ORDER.map(g => {
       const list = items.filter(i => i.grp === g);
@@ -4290,6 +4730,20 @@ async function itemsModal(lessonId, courseId) {
         </div>`).join('') || '<div style="font-size:12px;color:var(--muted2)">فاضي</div>'}</div>
       </div>`;
     }).join('')}
+    ${(() => {
+      const qz = items.filter(i => i.kind === 'exam');
+      return `<div class="grp" style="margin-top:12px">
+        <div class="grp-t">${ic('doc')} <span>كويز</span>
+          <button class="btn btn-o btn-xs add" data-act="quiz-new" data-lesson="${lessonId}">${ic('plus')} إضافة</button>
+        </div>
+        <div class="items">${qz.map(i => `<div class="item exam">
+          <span class="ic">${ic('doc')}</span>
+          <span class="t">${esc(i.title)}</span>
+          <button class="btn btn-g btn-xs" data-act="quiz-edit" data-id="${i.id}" data-lesson="${lessonId}">${ic('edit')}</button>
+          <button class="btn btn-d btn-xs" data-act="item-del" data-id="${i.id}" data-lesson="${lessonId}">${ic('trash')}</button>
+        </div>`).join('') || '<div style="font-size:12px;color:var(--muted2)">فاضي</div>'}</div>
+      </div>`;
+    })()}
     <div class="mbox-ft"><button class="btn btn-g" type="button" onclick="closeModal()">تم</button></div>`);
 }
 
@@ -4608,7 +5062,7 @@ async function viewQBank() {
     </div>
     <div class="chips">
       <span class="chip on">${ic('book')} ${arNum(list.length)} سؤال محفوظ</span>
-      <a class="chip" href="#/exams">${ic('plus')} احفظ من الامتحانات</a>
+      <a class="chip" href="#/dashboard">${ic('book')} افتح كورسك واحفظ من امتحاناته</a>
     </div>
     ${list.length ? `<div class="qbank-list">${list.map(q => `<article class="q-saved">
       <div class="q-saved-hd">
@@ -4616,9 +5070,9 @@ async function viewQBank() {
         <button class="btn btn-d btn-xs" data-act="qb-del" data-id="${esc(q.id)}">${ic('trash')}</button>
       </div>
       <div class="qt">${esc(q.qtext)}</div>
-      <ul class="opts">${(q.options || []).map((o, i) => `<li class="${q.correct === i ? 'right' : ''}"><b>${arNum(i + 1)}</b><span>${esc(o)}</span></li>`).join('')}</ul>
+      <ul class="opts">${(q.options || []).map((o, i) => `<li><b>${arNum(i + 1)}</b><span>${esc(o)}</span></li>`).join('')}</ul>
     </article>`).join('')}</div>`
-    : `<div class="empty2"><div class="medal">${ic('book')}</div><div>مفيش أسئلة محفوظة لسه.</div><a class="link" href="#/exams">روح للامتحانات</a></div>`}
+    : `<div class="empty2"><div class="medal">${ic('book')}</div><div>مفيش أسئلة محفوظة لسه.</div><a class="link" href="#/dashboard">روح للكورسات</a></div>`}
   </div>`;
 }
 
@@ -4652,7 +5106,7 @@ async function viewMistakes() {
       <div class="qt">${esc(m.qtext)}</div>
       <ul class="opts">${(m.options || []).map((o, i) => `<li class="${m.correct === i ? 'right' : (m.chosen === i ? 'wrong' : '')}"><b>${arNum(i + 1)}</b><span>${esc(o)}</span>${m.correct === i ? '<em>الصح</em>' : (m.chosen === i ? '<em>إجابتك</em>' : '')}</li>`).join('')}</ul>
     </article>`).join('')}</div>`
-    : `<div class="empty2"><div class="medal">${ic('checkCircle')}</div><div>ممتاز! مفيش أخطاء مسجّلة.</div><a class="link" href="#/exams">روح للامتحانات</a></div>`}
+    : `<div class="empty2"><div class="medal">${ic('checkCircle')}</div><div>ممتاز! مفيش أخطاء مسجّلة.</div><a class="link" href="#/dashboard">روح للكورسات</a></div>`}
   </div>`;
 }
 
@@ -4739,7 +5193,7 @@ async function viewPractice(n) {
   if (!pool.length) {
     return `<div class="dash">${back}
       <div class="empty2"><div class="medal">${ic('checkCircle')}</div><div>مفيش غلطات متسجلة لسه.</div>
-      <a class="link" href="#/exams">روح للامتحانات</a></div></div>`;
+      <a class="link" href="#/dashboard">روح للكورسات</a></div></div>`;
   }
   const want = Math.min(Math.max(Number(n) || pool.length, 1), pool.length);
   const items = pqShuffle(pool).slice(0, want);
@@ -4933,11 +5387,18 @@ document.addEventListener('click', async (e) => {
     if (act === 'buy') {
       const id = el.dataset.id;
       if (!api.session) { toast('اعمل حساب أو ادخل الأول'); go('/signup'); return; }
+      const label = el.innerHTML;
       el.disabled = true; el.textContent = 'بيفتح...';
-      const st = await api.purchase(id);
-      if (st === 'pending') { toast('طلبك اتبعت، مستني موافقة المدرس'); }
-      else { toast('تمام — الكورس اتفتح على حسابك'); }
-      render();
+      try {
+        const st = await api.purchase(id);
+        if (st === 'pending') toast('طلبك اتبعت، مستني موافقة المدرس');
+        else if (st === 'exists') toast('انت مشترك في الكورس ده بالفعل');
+        else toast('تمام — الكورس اتفتح على حسابك');
+        render();
+      } catch (err) {
+        toast(err.message || 'مش عارف أفتح الكورس دلوقتي، جرّب تاني', 'err');
+        el.disabled = false; el.innerHTML = label;
+      }
       return;
     }
     if (act === 'open-lesson' || act === 'nav-lesson') {
@@ -4990,8 +5451,13 @@ document.addEventListener('click', async (e) => {
     }
     if (act === 'items') { await itemsModal(el.dataset.lesson, el.dataset.course); return; }
     if (act === 'item-new') { EDIT.item = null; itemForm(null, el.dataset.lesson, el.dataset.grp); return; }
+    if (act === 'quiz-new') { await quizForm(null, el.dataset.lesson); return; }
+    if (act === 'quiz-edit') {
+      const its = await api.adminItems([el.dataset.lesson]);
+      await quizForm(its.find(i => i.id === el.dataset.id) || null, el.dataset.lesson); return;
+    }
     if (act === 'item-edit') {
-      const its = await api.items([el.dataset.lesson]);
+      const its = await api.adminItems([el.dataset.lesson]);
       EDIT.item = its.find(i => i.id === el.dataset.id);
       itemForm(EDIT.item, el.dataset.lesson); return;
     }
@@ -5043,7 +5509,7 @@ document.addEventListener('click', async (e) => {
           </div>
         </div>`;
       el.disabled = false; el.textContent = 'حفظ تاني';
-      toast('كلمة السر اتغيّرت، وجلسة الطالب اتقفلت');
+      toast('كلمة السر اتغيّرت — ابعت الجديدة للطالب');
       render();
       return;
     }
@@ -5081,7 +5547,11 @@ document.addEventListener('click', async (e) => {
     if (act === 'exam-edit') {
       const list = await api.adminExams();
       const e = list.find(x => x.id === el.dataset.id);
-      if (e) await examForm(e);
+      if (e) {
+        // admin_exams مش بترجّع lesson_id — بنجيبه من جدول exams
+        try { const m = await api.examLessons(); if (m[e.id]) e.lesson_id = m[e.id].lesson_id; } catch (err) {}
+        await examForm(e);
+      }
       return;
     }
     if (act === 'exam-qs') { await examQuestionsModal(el.dataset.id, el.dataset.name); return; }
@@ -5103,20 +5573,45 @@ document.addEventListener('click', async (e) => {
       await examQuestionsModal(el.dataset.exam, el.dataset.name);
       render(); return;
     }
+    if (act === 'q-jump') {
+      const idx = Number(el.dataset.idx) || 0;
+      const card = document.querySelectorAll('#examForm .qcard')[idx];
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     if (act === 'exam-submit') {
       const f = document.getElementById('examForm');
       if (!f) return;
       const answers = {};
       f.querySelectorAll('input[type="radio"]:checked').forEach(r => { answers[r.name.slice(2)] = Number(r.value); });
       const qcount = f.querySelectorAll('.qcard').length;
-      if (Object.keys(answers).length < qcount && !confirm('فيه أسئلة مش جاوبت عليها. تسلّم كده؟')) return;
+      const force = EXAMFORCE;
+      if (!force && Object.keys(answers).length < qcount && !confirm('فيه أسئلة مش جاوبت عليها. تسلّم كده؟')) return;
+      examTimerStop();
       el.disabled = true;
-      const res = await api.examSubmit(el.dataset.id, answers);
+      let res = null;
+      try { res = await api.examSubmit(el.dataset.id, answers); }
+      catch (err) {
+        el.disabled = false;
+        if (force) { examAutoErrShow((err && err.message) || ''); return; }
+        toast((err && err.message) || 'مقدرناش نسلّم الامتحان. جرّب تاني.', 'err');
+        try { examTimerBoot(); } catch (e2) { }
+        return;
+      }
       try { await social.logMistakes(el.dataset.id, answers); } catch (e) { }
       const row = Array.isArray(res) ? res[0] : res;
+      if (!row || row.score === undefined || row.score === null) {
+        el.disabled = false;
+        if (force) { examAutoErrShow('السيرفر مرجّعش نتيجة، فالتسليم مش مضمون.'); return; }
+        toast('مفيش نتيجة راجعة من السيرفر', 'err');
+        try { examTimerBoot(); } catch (e2) { }
+        return;
+      }
+      examCdClear(el.dataset.id);
+      EXAMFORCE = false;
       EXAMRES = { id: el.dataset.id, title: el.dataset.title || '', score: Number(row.score), total: Number(row.total) };
-      toast('تم التسليم — درجتك ' + EXAMRES.score + ' من ' + EXAMRES.total);
-      go(el.dataset.course ? '/course/' + el.dataset.course : '/exams'); render(); return;
+      toast(force ? 'وقتك خلص .. تم حفظ اجاباتك بنجاح' : ('تم التسليم — درجتك ' + EXAMRES.score + ' من ' + EXAMRES.total));
+      go(el.dataset.course ? '/course/' + el.dataset.course : '/dashboard'); render(); return;
     }
     if (act === 'kicked-login') {
       const k = $('#kicked'); if (k) k.remove();
@@ -5128,14 +5623,27 @@ document.addEventListener('click', async (e) => {
       return;
     }
     if (act === 'activate') {
-      if (api.mode === 'demo') {
-        const en = api.demo.enrollments.find(x => x.id === el.dataset.id);
-        if (en) { en.status = 'active'; api.demoPersist(); }
-      } else {
-        const { error } = await api.sb.from('enrollments').update({ status: 'active' }).eq('id', el.dataset.id);
-        if (error) throw error;
-      }
+      await api.setEnrollmentStatus(el.dataset.id, 'active');
       toast('الاشتراك اتفعّل'); render(); return;
+    }
+    if (act === 'enr-reject') {
+      if (!confirm('ترفض طلب الاشتراك ده؟')) return;
+      await api.setEnrollmentStatus(el.dataset.id, 'rejected');
+      toast('الطلب اترفض'); render(); return;
+    }
+    if (act === 'enr-revoke') {
+      if (!confirm('تسحب التفعيل من الاشتراك ده؟ الطالب مش هيقدر يفتح الكورس.')) return;
+      await api.setEnrollmentStatus(el.dataset.id, 'revoked');
+      toast('التفعيل اتسحب'); render(); return;
+    }
+    if (act === 'enr-expiry') { expiryForm(el.dataset.id, el.dataset.cur || ''); return; }
+    if (act === 'grant-new') {
+      el.disabled = true;
+      try {
+        const [studs, crs] = await Promise.all([api.students(), api.allCourses()]);
+        grantForm(studs, crs);
+      } finally { el.disabled = false; }
+      return;
     }
   } catch (err) {
     toast(err.message || 'حصل خطأ', 'err');
@@ -5194,7 +5702,7 @@ document.addEventListener('submit', async (e) => {
         id: fd.id || null, title: fd.title, grade_id: fd.grade_id, track: fd.track,
         price: fd.price, old_price: fd.old_price, description: fd.description,
         cover_url: fd.cover_url, starts_on: fd.starts_on || null, ends_on: fd.ends_on || null,
-        is_published: !!fd.is_published, sort: 0
+        is_published: !!fd.is_published, is_public: !!fd.is_public, sort: 0
       };
       await api.saveCourse(c); closeModal(); toast('الكورس اتحفظ'); render(); return;
     }
@@ -5208,14 +5716,22 @@ document.addEventListener('submit', async (e) => {
       await itemsModal(fd.lesson_id);
       render(); return;
     }
+    if (kind === 'quiz') {
+      if (!fd.exam_id) throw new Error('اختار الامتحان الأول');
+      const ex = (await api.adminExams()).find(e => e.id === fd.exam_id);
+      if (!ex) throw new Error('الامتحان مش موجود');
+      await api.saveItem({ id: fd.id || null, lesson_id: fd.lesson_id, grp: 'quiz', kind: 'exam', title: ex.title, url: '', exam_id: ex.id, sort: fd.sort, is_published: !!fd.is_published });
+      closeModal(); toast('الكويز اتحفظ');
+      await itemsModal(fd.lesson_id);
+      render(); return;
+    }
     if (kind === 'exam') {
-      const aud = fd.audience || 'all';
-      if (aud === 'course' && !fd.course_id) throw new Error('اختار الكورس الأول');
-      if (aud === 'grade' && !fd.grade_id) throw new Error('اختار الصف الأول');
+      if (!fd.course_id) throw new Error('اختار الكورس الأول');
       const id = await api.adminExamSave({
         id: fd.id || null, title: fd.title,
-        course_id: aud === 'course' ? (fd.course_id || null) : null,
-        grade_id: aud === 'grade' ? (fd.grade_id || null) : null,
+        course_id: fd.course_id,
+        lesson_id: fd.lesson_id || null,
+        grade_id: null,
         description: fd.description || '', duration_minutes: Number(fd.duration_minutes) || 0,
         is_published: !!fd.is_published
       });
@@ -5233,6 +5749,16 @@ document.addEventListener('submit', async (e) => {
       await examQuestionsModal(fd.exam_id, fd.exam_title || '');
       render(); return;
     }
+    if (kind === 'grant') {
+      const st = await api.adminGrant(fd.student_id, fd.course_id);
+      closeModal();
+      toast(st === 'exists' ? 'الطالب مشترك في الكورس ده بالفعل' : 'الكورس اتفتح للطالب');
+      render(); return;
+    }
+    if (kind === 'expiry') {
+      await api.setEnrollmentExpiry(fd.id, fd.expires_at || null);
+      closeModal(); toast(fd.expires_at ? 'المدة اتحفظت' : 'المدة اتشالت، الاشتراك بقى مفتوح'); render(); return;
+    }
     if (kind === 'settings') {
       await api.setSetting('payment_mode', fd.manual ? 'manual' : 'trial');
       toast('الإعداد اتحفظ'); render(); return;
@@ -5246,48 +5772,48 @@ document.addEventListener('submit', async (e) => {
 /* ---------- 18b. الامتحانات — مودالات المدرس ---------- */
 function examAudienceLabel(e) {
   if (e.course_id) return 'جوه كورس: ' + (e.course_title || '—');
-  if (e.grade_id) return 'صف: ' + (e.grade_name || '—');
-  return 'كل المنصة';
+  return '—';
 }
 
-function examAudience(v) {
-  var g = document.getElementById('fld-grade');
-  var c = document.getElementById('fld-course');
-  if (g) g.style.display = (v === 'grade') ? '' : 'none';
-  if (c) c.style.display = (v === 'course') ? '' : 'none';
+async function examLessonFill(courseId) {
+  const sel = document.querySelector('form[data-form="exam"] select[name="lesson_id"]');
+  if (!sel) return;
+  let lessons = [];
+  try { lessons = courseId ? await api.lessons(courseId) : []; } catch (e) { lessons = []; }
+  sel.innerHTML = '<option value="">من غير درس — يظهر في آخر محتوى الكورس</option>' + lessons.map(l => `<option value="${esc(l.id)}">${esc(l.title)}</option>`).join('');
+  sel.disabled = !lessons.length;
 }
 
 async function examForm(e) {
   const courses = await api.allCourses();
-  const grades = await api.grades();
-  const x = e || { id: null, title: '', description: '', course_id: null, grade_id: null, duration_minutes: 20, is_published: false };
-  const aud = x.course_id ? 'course' : (x.grade_id ? 'grade' : 'all');
+  const x = e || { id: null, title: '', description: '', course_id: null, lesson_id: null, duration_minutes: 20, is_published: false };
+  const cid = x.course_id || '';
+  const ls0 = cid ? await api.lessons(cid) : [];
   openModal(`<div class="mbox-hd"><h3>${e ? 'تعديل الامتحان' : 'امتحان جديد'}</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
     <form data-form="exam">
       <input type="hidden" name="id" value="${esc(x.id || '')}">
       <div class="field"><label>اسم الامتحان</label><input class="input" name="title" value="${esc(x.title || '')}" placeholder="مثال: امتحان الوحدة الأولى" required></div>
-      <div class="field"><label>مين يشوف الامتحان؟</label>
-        <select class="input" name="audience" onchange="examAudience(this.value)">
-          <option value="all" ${aud === 'all' ? 'selected' : ''}>كل طلبة المنصة</option>
-          <option value="grade" ${aud === 'grade' ? 'selected' : ''}>طلبة صف معين</option>
-          <option value="course" ${aud === 'course' ? 'selected' : ''}>المشتركين في كورس معين</option>
-        </select></div>
-      <div class="field" id="fld-grade" style="display:${aud === 'grade' ? '' : 'none'}"><label>الصف</label>
-        <select class="input" name="grade_id">
-          ${grades.map(g => `<option value="${esc(g.id)}" ${x.grade_id === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
-        </select></div>
-      <div class="field" id="fld-course" style="display:${aud === 'course' ? '' : 'none'}"><label>الكورس</label>
-        <select class="input" name="course_id">
-          ${courses.map(c => `<option value="${esc(c.id)}" ${x.course_id === c.id ? 'selected' : ''}>${esc(c.title)}</option>`).join('')}
-        </select></div>
+      <div class="field"><label>الكورس</label>
+        ${courses.length ? `<select class="input" name="course_id" onchange="examLessonFill(this.value)">
+          <option value="" disabled ${cid ? '' : 'selected'}>اختار الكورس</option>
+          ${courses.map(c => `<option value="${esc(c.id)}" ${cid === c.id ? 'selected' : ''}>${esc(c.title)}</option>`).join('')}
+        </select>` : `<div class="sub" style="line-height:2">مفيش كورسات لسه. اعمل كورس من تاب الكورسات الأول.</div>`}
+        ${(e && !x.course_id && courses.length) ? `<div class="sub" style="line-height:1.9;margin-top:5px;color:var(--red)">الامتحان ده مش مربوط بكورس — اختار الكورس الصح.</div>` : ''}
+      </div>
+      <div class="field"><label>الدرس (اختياري)</label>
+        <select class="input" name="lesson_id"${ls0.length ? '' : ' disabled'}>
+          <option value="">من غير درس — يظهر في آخر محتوى الكورس</option>
+          ${ls0.map(l => `<option value="${esc(l.id)}" ${x.lesson_id === l.id ? 'selected' : ''}>${esc(l.title)}</option>`).join('')}
+        </select>
+      </div>
       <div class="field"><label>المدة بالدقايق</label><input class="input num" name="duration_minutes" type="number" min="0" value="${Number(x.duration_minutes) || 0}">
         </div>
       <div class="field"><label>وصف قصير (اختياري)</label><input class="input" name="description" value="${esc(x.description || '')}" placeholder="مثال: على الدرس الأول والتاني"></div>
       <div class="field">
         <label>ظاهر للطلاب؟</label>
-        <label class="switch" style="min-height:24px"><input type="checkbox" name="is_published" ${x.is_published ? 'checked' : ''}><span class="track"></span><span>أي طالب يقدر يفتحه ويحله</span></label>
+        <label class="switch" style="min-height:24px"><input type="checkbox" name="is_published" ${x.is_published ? 'checked' : ''}><span class="track"></span><span>أي طالب مشترك في الكورس يقدر يفتحه ويحله</span></label>
       </div>
-      <div class="mbox-ft"><button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button><button class="btn btn-p" type="submit">حفظ</button></div>
+      <div class="mbox-ft"><button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button><button class="btn btn-p" type="submit"${courses.length ? '' : ' disabled'}>حفظ</button></div>
     </form>`);
 }
 
@@ -5347,48 +5873,150 @@ async function examResultsModal(examId, title) {
     <div class="mbox-ft"><span class="sub" style="margin-inline-end:auto">${arNum(rows.length)} تسليم${rows.length ? ' · المتوسط ' + arNum(avg) : ''}</span><button class="btn btn-g" type="button" onclick="closeModal()">إغلاق</button></div>`);
 }
 
-/* ---------- 17b. الامتحانات — الطالب ---------- */
-async function viewExams() {
-  const s = api.session;
-  if (!s) return `<div class="wrap">${lockedPanel('لازم تدخل الأول', 'سجّل دخولك برقم موبايلك عشان تشوف امتحاناتك.', `<a class="btn btn-p" href="#/login">دخول</a> <a class="btn btn-g" href="#/signup">حساب جديد</a>`)}</div>`;
-  const list = await api.exams();
-  const banner = EXAMRES ? `<div class="dcard" style="text-align:center">
-      <div class="sub" style="font-size:12.5px">درجتك في ${esc(EXAMRES.title || 'الامتحان')}</div>
-      <div class="num" style="font-size:40px;font-weight:800;color:var(--gold);line-height:1.3">${arNum(EXAMRES.score)}<span style="font-size:15px;color:var(--muted);font-weight:700"> من ${arNum(EXAMRES.total)}</span></div>
-    </div>` : '';
-  return `<div class="dash">
-    <div class="phead">
-      <div class="crumbs"><a href="#/dashboard">الرئيسية</a><span class="sep">/</span><span>الامتحانات</span></div>
-      <h1>الامتحانات</h1>
-    </div>
-    ${banner}
-    <div class="exam-list">
-      ${list.length ? list.map(e => `<a class="exam-card" href="#/exam/${e.id}">
-        <div class="exam-ic">${ic('checkCircle')}</div>
-        <div class="exam-tx">
-          <b>${esc(e.title)}</b>
-          <small>${arNum(e.questions_count)} سؤال · ${arNum(Number(e.total_marks) || 0)} درجة${e.course_title ? ' · ' + esc(e.course_title) : (e.grade_name ? ' · ' + esc(e.grade_name) : '')}${e.duration_minutes ? ' · ' + arNum(e.duration_minutes) + ' دقيقة' : ''}</small>
-        </div>
-        ${e.my_at ? `<div class="exam-score"><b>${arNum(Number(e.my_score))}</b><small>من ${arNum(Number(e.my_total))}</small></div>` : `<span class="pill" style="flex:none">لسه محلتهوش</span>`}
-      </a>`).join('') : `<div class="empty2"><div class="medal" style="width:64px;height:64px">${ic('checkCircle')}</div><div>مفيش امتحانات عامة دلوقتي.</div><a class="link" href="#/grades">روح للكورسات</a></div>`}
-    </div>
-  </div>`;
+/* ---------- 17b. الامتحان — الطالب ---------- */
+/* ---------- 18ج. عداد وقت الامتحان ---------- */
+var EXAMTIMER = null;   // { examId, iv }
+var EXAMFORCE = false;  // التسليم الأوتوماتيك لما الوقت يخلص
+
+function examCdKey(id) { return 'raed_exam_start_' + id; }
+function examCdGet(id) { try { return Number(sessionStorage.getItem(examCdKey(id))) || 0; } catch (e) { return 0; } }
+function examCdSet(id, v) { try { sessionStorage.setItem(examCdKey(id), String(v)); } catch (e) { } }
+function examCdClear(id) { try { sessionStorage.removeItem(examCdKey(id)); } catch (e) { } }
+
+function examTimerStop() {
+  if (EXAMTIMER && EXAMTIMER.iv) clearInterval(EXAMTIMER.iv);
+  EXAMTIMER = null;
+}
+
+function examCdText(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+var EXAMNAV = { bound: false };
+function examStatsSync() {
+  const f = document.getElementById('examForm');
+  if (!f) return;
+  const cards = Array.from(f.querySelectorAll('.qcard'));
+  let solved = 0;
+  cards.forEach((c, i) => {
+    const ok = !!c.querySelector('input[type="radio"]:checked');
+    if (ok) solved++;
+    const b = document.querySelector('[data-act="q-jump"][data-idx="' + i + '"]');
+    if (b) b.classList.toggle('done', ok);
+  });
+  const s1 = document.getElementById('examSolved'), s2 = document.getElementById('examUnsolved');
+  if (s1) s1.textContent = arNum(solved);
+  if (s2) s2.textContent = arNum(cards.length - solved);
+}
+
+function examNavBind() {
+  if (EXAMNAV.bound) return;
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t && t.type === 'radio' && t.closest && t.closest('#examForm')) examStatsSync();
+  });
+  EXAMNAV.bound = true;
+}
+
+function examTimerBoot() {
+  examNavBind();
+  examStatsSync();
+  const box = document.getElementById('examCountdown');
+  if (!box) { examTimerStop(); EXAMFORCE = false; return; }
+  const id = box.dataset.exam;
+  const total = Math.round(Number(box.dataset.minutes) * 60);
+  if (!(total > 0)) { examTimerStop(); return; }
+  const now = Date.now();
+  let start = examCdGet(id);
+  // مفيش بداية محفوظة، أو الوقت خلص قبل كده، أو المفتاح قديم: نبدأ من الأول
+  if (!start || start > now || now - start >= total * 1000) { start = now; examCdSet(id, start); }
+  const deadline = start + total * 1000;
+  examTimerStop();
+  const val = document.getElementById('examCdVal');
+  const fill = document.getElementById('examCdFill');
+  const paint = () => {
+    const left = Math.max(0, Math.round((deadline - Date.now()) / 1000));
+    if (val) val.textContent = examCdText(left);
+    if (fill) fill.style.width = Math.min(100, Math.max(0, Math.round(left / total * 100))) + '%';
+    // أقل من 10 دقايق برتقالي، وأقل من 5 دقايق أحمر، غير كده عادي وأخضر
+    box.classList.toggle('w-amber', left < 600 && left >= 300);
+    box.classList.toggle('w-red', left < 300);
+    if (left <= 0) { examTimerStop(); examTimeUp(); }
+  };
+  paint();
+  EXAMTIMER = { examId: id, iv: setInterval(paint, 1000) };
+}
+
+function examTimeUp() {
+  if (EXAMFORCE) return;
+  const btn = document.querySelector('[data-act="exam-submit"]');
+  if (!btn) return;
+  EXAMFORCE = true;
+  examAutoErrHide();
+  btn.click();
+}
+
+function examAutoErrShow(msg) {
+  const AR = 'مقدرناش نسلّم إجاباتك. جرّب تاني، ولو كرر معاك قول للمدرس.';
+  // بنعرض رسالة عربية بس؛ أي نص إنجليزي من السيرفر مش بنطلعه للطالب
+  const txt = /[\u0600-\u06FF]/.test(msg || '') ? msg : AR;
+  const box = document.getElementById('examAutoErr');
+  if (!box) { toast(txt, 'err'); return; }
+  const m = document.getElementById('examAutoErrMsg');
+  if (m) m.textContent = txt;
+  box.style.display = '';
+}
+
+function examAutoErrHide() {
+  const box = document.getElementById('examAutoErr');
+  if (box) box.style.display = 'none';
 }
 
 async function viewExam(id) {
   const s = api.session;
   if (!s) return `<div class="wrap">${lockedPanel('لازم تدخل الأول', 'سجّل دخولك الأول عشان تحل الامتحان.', `<a class="btn btn-p" href="#/login">دخول</a>`)}</div>`;
-  const [qs, ex] = await Promise.all([api.examTake(id), api.examGet(id)]);
-  if (!ex) return `<div class="wrap">${lockedPanel('الامتحان مش موجود', 'يمكن المدرس شاله أو لسه مش ناشره.', `<a class="btn btn-p" href="#/exams">الامتحانات</a>`)}</div>`;
+  let qs = null, ex = null, err = null;
+  try { qs = await api.examTake(id); } catch (e) { err = e; }
+  try { ex = await api.examGet(id); } catch (e) { ex = null; }
+  if (err) {
+    const m = String((err && err.message) || '');
+    if (/مش متاح|مش مسموح|not allowed|permission denied|42501/i.test(m)) {
+      return `<div class="wrap">${lockedPanel('الامتحان مش متاح ليك', 'الامتحان ده جوه كورس مش مفتوح على حسابك.', `<a class="btn btn-p" href="#/dashboard">كورساتي</a>`)}</div>`;
+    }
+    return `<div class="wrap">${lockedPanel('حصلت مشكلة', 'مقدرناش نفتح الامتحان دلوقتي. جرّب تاني، ولو كرر معاك قول للمدرس.', `<button class="btn btn-p" onclick="render()">جرّب تاني</button> <a class="btn btn-g" href="#/dashboard">كورساتي</a>`)}</div>`;
+  }
+  if (!ex) return `<div class="wrap">${lockedPanel('الامتحان مش موجود', 'يمكن المدرس شاله أو لسه مش ناشره.', `<a class="btn btn-p" href="#/dashboard">كورساتي</a>`)}</div>`;
+  const backHref = ex.course_id ? '#/course/' + esc(ex.course_id) : '#/dashboard';
+  const backLabel = ex.course_id ? 'رجوع للكورس' : 'رجوع لكورساتي';
+  if (!qs.length) return `<div class="wrap">
+    <a class="link" href="${backHref}" style="display:inline-block;margin-bottom:12px">→ ${backLabel}</a>
+    <div class="examh"><h1 style="font-size:20px">${esc(ex.title)}</h1></div>
+    <div class="panel"><div class="panel-bd" style="font-size:13px;color:var(--muted);line-height:2">الامتحان لسه من غير أسئلة.</div></div>
+  </div>`;
   const total = qs.reduce((t, q) => t + Number(q.marks), 0);
   qs.forEach(q => {
     QMAP[String(q.id)] = { qtext: q.qtext, options: q.options || [], exam_id: String(ex.id), exam_title: ex.title, course_id: ex.course_id || null };
   });
   return `<div class="wrap">
-    <a class="link" href="${ex.course_id ? '#/course/' + esc(ex.course_id) : '#/exams'}" style="display:inline-block;margin-bottom:12px">→ ${ex.course_id ? 'رجوع للكورس' : 'رجوع للامتحانات'}</a>
-    <div class="examh"><h1 style="font-size:20px">${esc(ex.title)}</h1><span class="pill g">${arNum(qs.length)} سؤال · ${arNum(total)} درجة</span></div>
-    ${ex.description ? `<p class="sub" style="margin-bottom:14px;line-height:2">${esc(ex.description)}</p>` : ''}
-    ${ex.my_at ? `<div class="panel" style="margin-bottom:14px"><div class="panel-bd" style="font-size:12.5px;color:var(--muted);line-height:2">عندك محاولة قبل كده بدرجة <b style="color:var(--gold)">${arNum(Number(ex.my_score))}</b> من ${arNum(Number(ex.my_total))}.</div></div>` : ''}
+    <a class="link" href="${ex.course_id ? '#/course/' + esc(ex.course_id) : '#/dashboard'}" style="display:inline-block;margin-bottom:12px">→ ${ex.course_id ? 'رجوع للكورس' : 'رجوع لكورساتي'}</a>
+    <div class="examh" style="max-width:672px;margin-inline:auto"><h1 style="font-size:20px">${esc(ex.title)}</h1><span class="pill g">${arNum(qs.length)} سؤال · ${arNum(total)} درجة</span></div>
+    ${ex.description ? `<p class="sub" style="max-width:672px;margin-inline:auto;margin-bottom:14px;line-height:2">${esc(ex.description)}</p>` : ''}
+    ${ex.my_at ? `<div class="panel" style="max-width:672px;margin-inline:auto;margin-bottom:14px"><div class="panel-bd" style="font-size:12.5px;color:var(--muted);line-height:2">عندك محاولة قبل كده بدرجة <b style="color:var(--gold)">${arNum(Number(ex.my_score))}</b> من ${arNum(Number(ex.my_total))}.</div></div>` : ''}
+    <div class="examcard">
+    ${Number(ex.duration_minutes) > 0 ? `<div id="examCountdown" class="examcd" data-exam="${esc(String(ex.id))}" data-minutes="${Number(ex.duration_minutes)}">
+      <div class="examcd-row"><span class="examcd-lbl">الوقت المتبقي :</span><span class="examcd-num" id="examCdVal">--:--</span></div>
+      <div class="examcd-track"><div class="examcd-fill" id="examCdFill" style="width:100%"></div></div>
+    </div>` : ''}
+    <div class="examstats">
+      <div class="examstat"><div class="examstat-l">الأسئلة</div><div class="examstat-v">${arNum(qs.length)}</div></div>
+      <div class="examstat"><div class="examstat-l">الدرجات</div><div class="examstat-v">${arNum(total)}</div></div>
+      <div class="examstat"><div class="examstat-l">محلول</div><div class="examstat-v st-done" id="examSolved">${arNum(0)}</div></div>
+      <div class="examstat"><div class="examstat-l">غير محلول</div><div class="examstat-v st-todo" id="examUnsolved">${arNum(qs.length)}</div></div>
+    </div>
+    <div class="examnav">
+      ${qs.map((q, i) => `<button type="button" class="qnav" data-act="q-jump" data-idx="${i}">${arNum(i + 1)}</button>`).join('')}
+    </div>
     <form id="examForm" onsubmit="return false">
       ${qs.map((q, i) => `<div class="qcard">
         <div class="qm" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
@@ -5399,7 +6027,15 @@ async function viewExam(id) {
         ${(q.options || []).map((o, k) => `<label class="qopt"><input type="radio" name="q-${esc(q.id)}" value="${k}"><b>${arNum(k + 1)}</b><span>${esc(o)}</span></label>`).join('')}
       </div>`).join('')}
     </form>
+    <div id="examAutoErr" class="panel" style="display:none;margin-top:14px;border-color:rgba(214,69,61,.45)">
+      <div class="panel-bd" style="font-size:13px;line-height:2">
+        <b style="color:var(--red)">الوقت خلص</b>
+        <div class="sub" id="examAutoErrMsg" style="margin:6px 0 10px;line-height:2">مقدرناش نسلّم إجاباتك. جرّب تاني، ولو كرر معاك قول للمدرس.</div>
+        <button class="btn btn-p" type="button" data-act="exam-submit" data-id="${esc(ex.id)}" data-title="${esc(ex.title)}" data-course="${esc(ex.course_id || '')}">جرّب تاني</button>
+      </div>
+    </div>
     <button class="btn btn-p btn-lg btn-block" style="margin-top:6px" data-act="exam-submit" data-id="${esc(ex.id)}" data-title="${esc(ex.title)}" data-course="${esc(ex.course_id || '')}">${ic('checkCircle')} سلّم الامتحان</button>
+    </div>
   </div>`;
 }
 
@@ -5409,6 +6045,7 @@ async function route() {
   const p0 = parts[0] || '';
   let html = '';
   let active = '';
+  let BARE = false;
   AFTER = null;
 
   if (p0 === '') html = await viewHome();
@@ -5419,8 +6056,8 @@ async function route() {
   else if (p0 === 'login') html = await viewAuth('login');
   else if (p0 === 'signup') html = await viewAuth('signup');
   else if (p0 === 'dashboard') { html = await viewDashboard(); active = 'home'; }
-  else if (p0 === 'exams') { html = await viewExams(); active = 'exams'; }
-  else if (p0 === 'exam') { html = await viewExam(parts[1]); active = 'exams'; }
+  else if (p0 === 'exams') { html = await viewDashboard(); active = 'home'; }
+  else if (p0 === 'exam') { html = await viewExam(parts[1]); active = 'courses'; BARE = true; }
   else if (p0 === 'forum') { html = await viewForum(); active = 'forum'; }
   else if (p0 === 'thread') { html = await viewThread(parts[1]); active = 'forum'; }
   else if (p0 === 'qbank') { html = await viewQBank(); active = 'qbank'; }
@@ -5431,12 +6068,14 @@ async function route() {
   else if (p0 === 'admin') html = await viewAdmin(parts[1], query, parts[2]);
   else html = `<div class="wrap">${lockedPanel('الصفحة مش موجودة', 'اللينك ده مش صح.', `<a class="btn btn-p" href="#/">الرئيسية</a>`)}</div>`;
 
-  return active ? shell(html, active) : html;
+  return active ? shell(html, active, BARE) : html;
 }
 
 async function render() {
   const t = ++RTOKEN;
   const { path } = parseHash();
+  // بانر الدرجة بيفضل لحد ما الطالب يسيب صفحة الامتحان/الكورس
+  if (!path.startsWith('/exam/') && !path.startsWith('/course/')) EXAMRES = null;
   setNav(path);
   renderHeader();
   brandLogos();
@@ -5473,6 +6112,7 @@ async function render() {
         api.saveProgress(v.dataset.course, v.dataset.lesson, { completed: true, position_seconds: 0 }).catch(() => { });
       });
     }
+    examTimerBoot();
   } catch (err) {
     if (t !== RTOKEN) return;
     app.innerHTML = errCard(err.message || String(err));
@@ -5650,7 +6290,7 @@ window.addEventListener('hashchange', () => { render(); });
 /* ============ تحديث النسخة: كشف نسخة جديدة + شريط تحديث ============ */
 (function () {
   /* الختم اللي فوق في أول الملف هو المصدر — والثابت ده احتياطي بس */
-  var BUILD = '2026-12-09-q';
+  var BUILD = '2026-12-09-ag2';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
