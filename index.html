@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-24-h-->
+<!--BUILD:2026-12-24-j-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -678,10 +678,12 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .examstat-v{font-size:20px; font-weight:800; line-height:1.25; color:var(--txt); font-variant-numeric:tabular-nums}
 .examstat-v.st-done{color:#059669}
 .examstat-v.st-todo{color:#EA580C}
-.examnav{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-bottom:14px}
+.examnav{display:grid; grid-template-columns:repeat(auto-fill,minmax(40px,1fr)); gap:6px; margin-bottom:14px}
 .examnav .qnav{border:1px solid var(--line2); background:rgba(var(--ink),.03); border-radius:10px;
-  padding:8px 0; font-size:13px; font-weight:700; color:var(--txt2); cursor:pointer; text-align:center}
+  padding:0; min-height:40px; display:flex; align-items:center; justify-content:center;
+  font-size:14px; font-weight:700; color:var(--txt2); cursor:pointer; text-align:center}
 .examnav .qnav.done{border-color:rgba(5,150,105,.4); background:rgba(5,150,105,.12); color:#059669}
+.examnav .qnav.miss{border-color:rgba(var(--redRgb),.55); background:rgba(var(--redRgb),.14); color:var(--red)}
 @media (max-width:639px){
   .examcard{padding:12px}
   .examcd-row{gap:8px}
@@ -7002,7 +7004,11 @@ document.addEventListener('click', async (e) => {
       const qcount = f.querySelectorAll('.qcard').length;
       const force = EXAMFORCE;
       const spentNow = EXAMTIMER ? Math.max(0, Number(EXAMTIMER.total) - Number(EXAMTIMER.left)) : (EXAMSPENT || 0);
-      if (!force && Object.keys(answers).length < qcount && !confirm('فيه أسئلة مش جاوبت عليها. تسلّم كده؟')) return;
+      if (!force) {
+        const miss = examMissingList();
+        if (miss.length) { examMissingShow(miss); examQSet(miss[0] - 1, true); return; }
+      }
+      examMissingHide();
       examTimerStop();
       el.disabled = true;
       let res = null;
@@ -7471,6 +7477,7 @@ function examCdText(sec) {
 }
 
 var EXAMNAV = { bound: false };
+var EXAMSEEN = new Set();
 function examStatsSync() {
   const f = document.getElementById('examForm');
   if (!f) return;
@@ -7480,11 +7487,39 @@ function examStatsSync() {
     const ok = !!c.querySelector('input[type="radio"]:checked');
     if (ok) solved++;
     const b = document.querySelector('[data-act="q-jump"][data-idx="' + i + '"]');
-    if (b) b.classList.toggle('done', ok);
+    if (b) { b.classList.toggle('done', ok); b.classList.toggle('miss', !ok && EXAMSEEN.has(i)); }
   });
   const s1 = document.getElementById('examSolved'), s2 = document.getElementById('examUnsolved');
   if (s1) s1.textContent = arNum(solved);
   if (s2) s2.textContent = arNum(cards.length - solved);
+  if (solved >= cards.length) examMissingHide();
+}
+
+function examMissingList() {
+  const f = document.getElementById('examForm');
+  if (!f) return [];
+  return Array.from(f.querySelectorAll('.qcard'))
+    .map((c, i) => ({ i: i, ok: !!c.querySelector('input[type="radio"]:checked') }))
+    .filter(x => !x.ok).map(x => x.i + 1);
+}
+
+function examMissingShow(nums) {
+  const box = document.getElementById('examMissing');
+  const msg = document.getElementById('examMissingMsg');
+  if (!box || !msg) return;
+  const n = nums.length;
+  const words = n === 1 ? 'سؤال واحد مش محلول'
+    : n === 2 ? 'سؤالين مش محلولين'
+      : n <= 10 ? arNum(n) + ' أسئلة مش محلولة'
+        : arNum(n) + ' سؤال مش محلولين';
+  const head = nums.slice(0, 8).map(arNum).join('، ') + (n > 8 ? '، و' + arNum(n - 8) + ' غيرهم' : '');
+  msg.textContent = 'فاضل ' + words + ': ' + head + '. ' + (n === 1 ? 'حلّه' : 'حلّهم كلهم') + ' وبعدين اضغط «سلّم الامتحان».';
+  box.style.display = '';
+}
+
+function examMissingHide() {
+  const box = document.getElementById('examMissing');
+  if (box) box.style.display = 'none';
 }
 
 function examNavBind() {
@@ -7506,6 +7541,14 @@ function examQSet(idx, scroll) {
   let i = Math.round(Number(idx));
   if (!isFinite(i)) i = 0;
   i = Math.max(0, Math.min(n - 1, i));
+  if (EXAMQ.n && i !== EXAMQ.idx) {
+    const prev = cards[EXAMQ.idx];
+    if (prev && !prev.querySelector('input[type="radio"]:checked')) {
+      EXAMSEEN.add(EXAMQ.idx);
+      const pb = document.querySelector('[data-act="q-jump"][data-idx="' + EXAMQ.idx + '"]');
+      if (pb) pb.classList.add('miss');
+    }
+  }
   EXAMQ.idx = i; EXAMQ.n = n;
   cards.forEach((c, k) => c.classList.toggle('q-hidden', k !== i));
   const pos = document.getElementById('examQPos');
@@ -7535,6 +7578,7 @@ function examQBoot() {
   const n = f.querySelectorAll('.qcard').length;
   const exId = String(f.dataset.exam || '');
   const keep = (EXAMQ.exam === exId && EXAMQ.n === n && EXAMQ.idx < n) ? EXAMQ.idx : 0;
+  if (EXAMQ.exam !== exId) EXAMSEEN.clear();
   EXAMQ.exam = exId;
   examQSet(keep, false);
 }
@@ -7771,6 +7815,13 @@ async function viewExam(id) {
       <div class="examcd-info">
         <span class="examqpos" id="examQPos">سؤال ${arNum(1)} من ${arNum(qs.length)}</span>
         <span class="examqmk" id="examQMk">${arNum(Number(qs[0].marks))} درجة</span>
+      </div>
+    </div>
+    <div class="panel" id="examMissing" style="display:none;margin:0 0 12px;border-color:rgba(var(--redRgb),.45)">
+      <div class="panel-bd" style="font-size:13px;line-height:2">
+        <b style="color:var(--red)">مش هينفع تسلّم لسه</b>
+        <div class="sub" id="examMissingMsg" style="margin:6px 0 0;line-height:2"></div>
+        <div class="sub" style="margin-top:4px;color:var(--muted2)">ودّيناك على أول سؤال ناقص.</div>
       </div>
     </div>
     <div class="examstats">
