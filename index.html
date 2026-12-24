@@ -1707,9 +1707,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
     <nav class="nav" id="nav">
       <a href="#/" data-nav="home">الرئيسية</a>
       <a href="#/grades" data-nav="grades">الصفوف</a>
-      <a href="#/dashboard" data-nav="dash" id="navDash" hidden>كورساتي</a>
-      <a href="#/account" data-nav="account" id="navAccount" hidden>حسابي</a>
-      <a href="#/admin" data-nav="admin" id="navAdmin" hidden>لوحة التحكم</a>
     </nav>
     <div class="hdr-act" id="hdrAct"></div>
     <button class="burger" id="burger" data-act="burger" aria-label="القائمة" aria-expanded="false">
@@ -2951,9 +2948,9 @@ const api = {
         return { ...p, courses_count: en.length, last: en.length ? en[en.length - 1].created_at : null };
       });
     }
-    const { data, error } = await this.sb.from('profiles').select('id,full_name,phone,guardian_phone,grade_id,role,created_at,enrollments(count)').eq('role', 'student').order('created_at', { ascending: false });
+    const { data, error } = await this.sb.from('profiles').select('id,full_name,phone,guardian_phone,grade_id,role,created_at,enrollments(status,expires_at)').eq('role', 'student').order('created_at', { ascending: false });
     if (error) throw error;
-    return (data || []).map(p => ({ ...p, courses_count: p.enrollments && p.enrollments[0] ? p.enrollments[0].count : 0 }));
+    return (data || []).map(({ enrollments, ...p }) => ({ ...p, courses_count: (enrollments || []).filter(enrActive).length }));
   },
   async purchases(opts) {
     const o = opts || {};
@@ -3289,9 +3286,17 @@ function renderHeader() {
   const admin = s && s.role === 'admin';
   const student = !!s && !admin;
   const setH = (id, show) => { const n = $('#' + id); if (n) n.hidden = !show; };
-  setH('navAdmin', admin);
-  setH('navAccount', student);
-  setH('navDash', student);
+  const navEl = $('#nav');
+  ['navDash', 'navAccount', 'navAdmin'].forEach(function (id) { const n = $('#' + id); if (n) n.remove(); });
+  if (navEl) {
+    const addNav = function (id, href, label, key) {
+      const a = document.createElement('a');
+      a.id = id; a.href = href; a.setAttribute('data-nav', key); a.textContent = label;
+      navEl.appendChild(a);
+    };
+    if (student) { addNav('navDash', '#/dashboard', 'كورساتي', 'dash'); addNav('navAccount', '#/account', 'حسابي', 'account'); }
+    if (admin) addNav('navAdmin', '#/admin', 'لوحة التحكم', 'admin');
+  }
   setH('ftrDash', student);
   document.body.classList.toggle('is-auth', !!s);
 }
@@ -4491,6 +4496,7 @@ async function admSuggestions() {
         <div class="arep-row">
           <button class="btn btn-p btn-xs" data-act="sug-reply" data-id="${esc(x.id)}">${ic('arrow')} ${x.admin_note ? 'تحديث الرد' : 'ابعت الرد'}</button>
           <button class="btn btn-g btn-xs" data-act="sug-status" data-id="${esc(x.id)}" data-v="${x.status === 'done' ? 'seen' : 'done'}">${x.status === 'done' ? 'رجّعها مفتوحة' : 'تم التنفيذ'}</button>
+          <button class="btn btn-d btn-xs" data-act="sug-del" data-id="${esc(x.id)}">${ic('trash')} حذف</button>
         </div>
       </div>
     </div>`;
@@ -4499,6 +4505,96 @@ async function admSuggestions() {
     <div class="panel-hd"><h3>مقترحات الطلبة (${arNum(list.length)})</h3><span class="sub">${arNum(open)} لسه مفتوحة</span></div>
     <div class="thread-list">${list.length ? rows : '<div class="empty2"><div>مفيش مقترحات لسه.</div></div>'}</div>
   </div>`;
+}
+
+/* ---------- 15ب. بحث الطلبة بالاسم أو رقم الموبايل ---------- */
+var STUQ = { students: '', sales: '', follow: '', examres: '' };
+
+function stuNorm(v) {
+  return String(v == null ? '' : v)
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+// مطابقة رقم الموبايل من غير فواصل، ومع اختلاف مقدمة الدولة (+20 / 0)
+function stuPhoneHit(text, q) {
+  const qd = String(q || '').replace(/[^0-9]/g, '');
+  if (qd.length < 3) return false;
+  const rd = String(text || '').replace(/[^0-9]/g, '');
+  if (!rd) return false;
+  if (rd.indexOf(qd) > -1) return true;
+  return Math.min(qd.length, rd.length) >= 7 && qd.slice(-9) === rd.slice(-9);
+}
+
+function stuSearchBox(scope, ph) {
+  return `<span style="display:flex;align-items:center;gap:8px;flex:none">
+      <input class="input" type="search" autocomplete="off" data-stu-search="${esc(scope)}" value="${esc(STUQ[scope] || '')}"
+        placeholder="${esc(ph || 'ابحث بالاسم أو رقم الموبايل')}" aria-label="بحث عن طالب" style="max-width:230px;padding:8px 10px;font-size:13px">
+      <span class="sub" data-stu-count style="font-size:11.5px;color:var(--muted);white-space:nowrap"></span>
+    </span>`;
+}
+
+function stuSearchApply(el) {
+  if (!el) return;
+  const scope = el.dataset.stuSearch;
+  if (scope) STUQ[scope] = el.value;
+  const q = stuNorm(el.value);
+  const host = el.closest('.panel') || el.closest('#mbox');
+  if (!host) return;
+  const table = host.querySelector('table.tbl');
+  const cnt = host.querySelector('[data-stu-count]');
+  if (!table || !table.tBodies || !table.tBodies[0]) return;
+  const tb = table.tBodies[0];
+  Array.prototype.slice.call(tb.querySelectorAll('tr.stu-nores')).forEach(r => r.remove());
+  let shown = 0, total = 0;
+  Array.prototype.slice.call(tb.rows).forEach(r => {
+    if (!r.hasAttribute('data-stu')) { r.style.display = q ? 'none' : ''; return; }
+    const raw = r.getAttribute('data-stu');
+    total++;
+    const ok = !q || stuNorm(raw).indexOf(q) > -1 || stuPhoneHit(raw, q);
+    r.style.display = ok ? '' : 'none';
+    if (ok) shown++;
+  });
+  if (cnt) cnt.textContent = q ? (arNum(shown) + ' من ' + arNum(total)) : '';
+  if (q && !shown) {
+    const tr = document.createElement('tr');
+    tr.className = 'stu-nores';
+    const td = document.createElement('td');
+    td.colSpan = (table.tHead && table.tHead.rows[0]) ? table.tHead.rows[0].cells.length : 1;
+    td.style.color = 'var(--muted)';
+    td.textContent = 'مفيش طالب بالاسم أو الرقم ده.';
+    tr.appendChild(td);
+    tb.appendChild(tr);
+  }
+}
+
+function stuSearchRestore() {
+  Array.prototype.slice.call(document.querySelectorAll('[data-stu-search]')).forEach(el => {
+    const v = STUQ[el.dataset.stuSearch];
+    if (v && el.value !== v) el.value = v;
+    stuSearchApply(el);
+  });
+}
+
+/* تضييق قايمة الطلاب جوه نافذة «ضيف طالب لكورس» */
+function grantFilter(inp) {
+  const form = inp && inp.closest ? inp.closest('form') : null;
+  if (!form) return;
+  const sel = form.querySelector('[data-grant-sel]');
+  if (!sel) return;
+  if (!GRANT_STU) {
+    GRANT_STU = Array.prototype.slice.call(sel.options).map(o => ({ v: o.value, t: o.textContent }));
+  }
+  const q = stuNorm(inp.value);
+  const keep = sel.value;
+  const list = q ? GRANT_STU.filter(o => stuNorm(o.t).indexOf(q) > -1 || stuPhoneHit(o.t, q)) : GRANT_STU;
+  sel.innerHTML = list.map(o => `<option value="${esc(o.v)}">${esc(o.t)}</option>`).join('');
+  if (keep && list.some(o => o.v === keep)) sel.value = keep;
+  const cnt = form.querySelector('[data-grant-cnt]');
+  if (cnt) cnt.textContent = !q ? '' : (list.length ? (arNum(list.length) + ' من ' + arNum(GRANT_STU.length)) : 'مفيش طالب بالاسم أو الرقم ده.');
 }
 
 async function viewAdmin(tab, query, sub) {
@@ -4633,12 +4729,12 @@ async function viewAdmin(tab, query, sub) {
     const devMap = {};
     devices.forEach(d => { devMap[d.user_id] = d; });
     body = `<div class="panel">
-      <div class="panel-hd"><h3>الطلاب (${arNum(students.length)})</h3></div>
+      <div class="panel-hd"><h3>الطلاب (${arNum(students.length)})</h3>${stuSearchBox('students')}</div>
       <div class="tbl-wrap"><table class="tbl">
-        <thead><tr><th>الطالب</th><th>الموبايل</th><th>ولي الأمر</th><th>الصف</th><th>كورسات</th><th>الجهاز الحالي</th><th></th></tr></thead>
+        <thead><tr><th>الطالب</th><th>الموبايل</th><th>ولي الأمر</th><th>الصف</th><th>كورسات مفتوحة</th><th>الجهاز الحالي</th><th></th></tr></thead>
         <tbody>${students.map(p => {
           const d = devMap[p.id];
-          return `<tr>
+          return `<tr data-stu="${esc((p.full_name || '') + ' ' + (p.phone || '') + ' ' + (p.guardian_phone || ''))}">
           <td><div class="nm">${esc(p.full_name || '—')}</div><div class="sub">اتسجل ${esc(fmtDate(p.created_at))}</div></td>
           <td class="num sub" dir="ltr" style="text-align:right">${esc(p.phone || '—')}</td>
           <td class="num sub" dir="ltr" style="text-align:right">${esc(p.guardian_phone || '—')}</td>
@@ -4669,13 +4765,13 @@ async function viewAdmin(tab, query, sub) {
     };
     const pct = (r) => r.lessons_total ? Math.round(r.lessons_done / r.lessons_total * 100) : 0;
     body = `<div class="panel">
-      <div class="panel-hd"><h3>متابعة الطلبة (${arNum(rows.length)})</h3>
+      <div class="panel-hd"><h3>متابعة الطلبة (${arNum(rows.length)})</h3>${stuSearchBox('follow')}
         <span class="pill gold">${arNum(stale.length)} محتاج متابعة</span></div>
       <div class="tbl-wrap"><table class="tbl">
         <thead><tr><th>الطالب</th><th>ولي الأمر</th><th>التقدم</th><th>الحالة</th></tr></thead>
         <tbody>${rows.map(r => {
           const gp = String(r.guardian_phone || '').replace(/[^0-9]/g, '');
-          return `<tr>
+          return `<tr data-stu="${esc((r.full_name || '') + ' ' + (r.phone || '') + ' ' + (r.guardian_phone || ''))}">
           <td><div class="nm">${esc(r.full_name || '—')}</div><div class="sub" dir="ltr" style="text-align:right">${esc(r.phone || '')}</div><div class="sub">${esc(r.grade_name || '—')}</div></td>
           <td class="num sub" dir="ltr" style="text-align:right">${gp ? `<a class="link" href="tel:${esc(gp)}">${esc(gp)}</a>` : '—'}</td>
           <td><div class="num" style="font-size:12.5px">${arNum(r.lessons_done)} من ${arNum(r.lessons_total)}</div>
@@ -4739,7 +4835,7 @@ async function viewAdmin(tab, query, sub) {
       return out.join('');
     };
     body = `<div class="panel">
-      <div class="panel-hd"><h3>الاشتراكات (${arNum(sales.length)}${sales.length >= lim ? '+' : ''})</h3>
+      <div class="panel-hd"><h3>الاشتراكات (${arNum(sales.length)}${sales.length >= lim ? '+' : ''})</h3>${stuSearchBox('sales')}
         <button class="btn btn-p btn-sm" data-act="grant-new">${ic('plus')} ضيف طالب لكورس</button>
       </div>
       <div class="chips" style="padding:0 14px 12px">
@@ -4747,7 +4843,7 @@ async function viewAdmin(tab, query, sub) {
       </div>
       <div class="tbl-wrap"><table class="tbl">
         <thead><tr><th>الطالب</th><th>الكورس</th><th>السعر</th><th>الحالة</th><th>التاريخ</th><th>المدة</th><th></th></tr></thead>
-        <tbody>${sales.map(x => `<tr>
+        <tbody>${sales.map(x => `<tr data-stu="${esc(((x.student && x.student.full_name) || '') + ' ' + ((x.student && x.student.phone) || ''))}">
           <td><div class="nm">${esc((x.student && x.student.full_name) || '—')}</div><div class="sub">${esc((x.student && x.student.phone) || '')}</div></td>
           <td>${esc((x.course && x.course.title) || '—')}</td>
           <td class="num">${money(x.course && x.course.price)}</td>
@@ -4801,14 +4897,19 @@ async function viewAdmin(tab, query, sub) {
   return `<div class="wrap adm">${head}${body}</div>`;
 }
 
+var GRANT_STU = null;
+
 function grantForm(students, allCourses) {
+  GRANT_STU = null;
   if (!students || !students.length) { toast('مفيش طلاب مسجلين لسه'); return; }
   if (!allCourses || !allCourses.length) { toast('مفيش كورسات لسه'); return; }
   openModal(`<div class="mbox-hd"><h3>ضيف طالب لكورس</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
     <form data-form="grant">
-      <div class="field"><label>الطالب</label><select class="input" name="student_id" required>
+      <div class="field"><label for="g-stu-q">الطالب</label>
+        <input class="input" id="g-stu-q" type="search" autocomplete="off" oninput="grantFilter(this)" placeholder="اكتب الاسم أو رقم الموبايل لتضييق القايمة" style="margin-bottom:8px">
+        <select class="input" name="student_id" required data-grant-sel>
         ${students.map(p => `<option value="${esc(p.id)}">${esc(p.full_name || '')}${p.phone ? ' · ' + esc(p.phone) : ''}</option>`).join('')}
-      </select></div>
+      </select><div class="ph-hint" data-grant-cnt></div></div>
       <div class="field"><label>الكورس</label><select class="input" name="course_id" required>
         ${allCourses.map(c => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('')}
       </select></div>
@@ -5216,6 +5317,18 @@ const social = {
     if (error) throw error; return 'ok';
   },
 
+  async delSuggestion(id) {
+    const s = api.session;
+    if (!s || s.role !== 'admin') throw new Error('الحذف متاح للمدرس بس.');
+    if (api.mode === 'demo') {
+      const d = this._demoGet();
+      d.suggestions = d.suggestions.filter(x => x.id !== id);
+      this._demoSet(d); return 'ok';
+    }
+    const { error } = await api.sb.from('suggestions').delete().eq('id', id);
+    if (error) throw error; return 'ok';
+  },
+
   async sendSuggestion(kind, body) {
     const s = api.session;
     if (!s) throw new Error('سجّل دخول الأول.');
@@ -5603,6 +5716,13 @@ document.addEventListener('click', async (e) => {
       catch (err) { toast(err.message || 'مش عارف أحدّث'); el.disabled = false; }
       return;
     }
+    if (act === 'sug-del') {
+      if (!confirm('تحذف المقترح ده خالص؟')) return;
+      el.disabled = true;
+      try { await social.delSuggestion(el.dataset.id); toast('المقترح اتحذف'); render(); }
+      catch (err) { toast(err.message || 'مش قادر أحذفه'); el.disabled = false; }
+      return;
+    }
     if (act === 'pq-count') {
       $$('#pqCounts .chip').forEach(c => c.classList.toggle('on', c === el));
       const st = document.querySelector('[data-act="pq-start"]');
@@ -5945,6 +6065,11 @@ document.addEventListener('input', (e) => {
   if (m && m.innerHTML) m.innerHTML = '';
 });
 
+document.addEventListener('input', (e) => {
+  const el = e.target;
+  if (el && el.matches && el.matches('[data-stu-search]')) stuSearchApply(el);
+});
+
 document.addEventListener('submit', async (e) => {
   const form = e.target.closest('form[data-form]');
   if (!form) return;
@@ -5964,6 +6089,15 @@ document.addEventListener('submit', async (e) => {
       const s = await api.signIn(fd.phone, fd.password);
       toast('أهلاً ' + (s.name || ''));
       go(s.role === 'admin' ? '/admin' : '/dashboard'); render(); return;
+    }
+    if (kind === 'adminlogin') {
+      const sa = await api.signIn(fd.phone, fd.password);
+      if (sa.role !== 'admin') {
+        await api.signOut();
+        throw new Error('الحساب ده مش حساب مدرس');
+      }
+      toast('أهلاً ' + (sa.name || ''));
+      go('/admin'); render(); return;
     }
     if (kind === 'grade') {
       await api.saveGrade({ id: fd.id || null, name: fd.name, sort: fd.sort });
@@ -6134,15 +6268,17 @@ async function examResultsModal(examId, title) {
   const rows = await api.adminExamResults(examId);
   const avg = rows.length ? Math.round(rows.reduce((t, r) => t + Number(r.score), 0) / rows.length * 10) / 10 : 0;
   openModal(`<div class="mbox-hd"><h3>نتايج: ${esc(title || '')}</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
+    <div style="padding:0 0 10px">${stuSearchBox('examres')}</div>
     <div style="max-height:58vh;overflow:auto">
       <table class="tbl"><thead><tr><th>الطالب</th><th>الموبايل</th><th>الدرجة</th><th>التاريخ</th></tr></thead>
-      <tbody>${rows.map(r => `<tr>
+      <tbody>${rows.map(r => `<tr data-stu="${esc((r.student_name || '') + ' ' + (r.phone || ''))}">
         <td class="nm">${esc(r.student_name || '—')}</td>
         <td class="num sub" dir="ltr" style="text-align:right">${esc(r.phone || '')}</td>
         <td class="num"><b>${arNum(Number(r.score))}</b> <span class="sub">من ${arNum(Number(r.total))}</span></td>
         <td class="sub">${esc(fmtDate(r.submitted_at))}</td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted)">لسه محدش سلّم الامتحان.</td></tr>'}</tbody></table>
     </div>
     <div class="mbox-ft"><span class="sub" style="margin-inline-end:auto">${arNum(rows.length)} تسليم${rows.length ? ' · المتوسط ' + arNum(avg) : ''}</span><button class="btn btn-g" type="button" onclick="closeModal()">إغلاق</button></div>`);
+  stuSearchRestore();
 }
 
 /* ---------- 17b. الامتحان — الطالب ---------- */
@@ -6311,6 +6447,27 @@ async function viewExam(id) {
   </div>`;
 }
 
+/* ---------- 18ب. دخول المدرس على مسار مستقل ---------- */
+async function viewAdminLogin() {
+  const s = api.session;
+  if (s && s.role === 'admin') { go('/admin'); return skeleton(); }
+  const wrong = !!(s && s.role !== 'admin');
+  return `<div class="auth">
+    <div class="auth-card">
+      <div class="auth-brand">منصة أ. حجازي الرائد</div>
+      <h1>دخول المدرس</h1>
+      <div class="sb">الشاشة دي للمدرس بس</div>
+      <form data-form="adminlogin" novalidate>
+        <div class="field"><label for="f-a-phone">رقم الموبايل</label><input class="input" id="f-a-phone" name="phone" type="tel" inputmode="numeric" maxlength="14" placeholder="01xxxxxxxxx" autocomplete="username" dir="ltr" style="text-align:right"></div>
+        <div id="authMsg">${wrong ? '<div class="err">انت داخل بحساب طالب. سجّل بحساب المدرس.</div>' : ''}</div>
+        <div class="field"><label for="f-a-pass">كلمة السر</label><input class="input" id="f-a-pass" name="password" type="password" placeholder="كلمة سر المدرس" autocomplete="current-password"></div>
+        <button class="btn btn-p btn-lg btn-block" type="submit" style="margin-top:6px">دخول</button>
+      </form>
+      <div class="auth-foot"><a class="link" href="#/login">دخول الطالب</a></div>
+    </div>
+  </div>`;
+}
+
 /* ---------- 19. الراوتر ---------- */
 async function route() {
   const { parts, path, query } = parseHash();
@@ -6327,6 +6484,7 @@ async function route() {
   else if (p0 === 'learn') html = await viewPlayer(parts[1], parts[2], query);
   else if (p0 === 'login') html = await viewAuth('login');
   else if (p0 === 'signup') html = await viewAuth('signup');
+  else if (p0 === 'manage') html = await viewAdminLogin();
   else if (p0 === 'dashboard') { html = await viewDashboard(); active = 'home'; }
   else if (p0 === 'exams') { html = await viewDashboard(); active = 'home'; }
   else if (p0 === 'exam') { html = await viewExam(parts[1]); active = 'courses'; BARE = true; }
@@ -6363,6 +6521,7 @@ async function render() {
     const html = await route();
     if (t !== RTOKEN) return;
     app.innerHTML = html;
+    stuSearchRestore();
     brandLogos();
     window.scrollTo(0, 0);
     // استكمال الفيديو من آخر نقطة (mp4 فقط)
