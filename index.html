@@ -1851,6 +1851,12 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 
 .lrow-bd .item .lk-btn{flex:none; padding:6px 14px; font-size:12px; border-radius:10px; text-decoration:none}
 .lrow-bd .item{align-items:center}
+@media (max-width:560px){
+  .pl-top{gap:8px}
+  .pl-brand{font-size:12.5px}
+  .fav-btn{padding:6px 10px; font-size:11px}
+  .share-btn{width:32px; height:32px; border-radius:10px}
+}
 </style>
 <script>try{var _t=localStorage.getItem('raed_theme');document.documentElement.setAttribute('data-theme',_t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
 </head>
@@ -4689,16 +4695,6 @@ async function viewPlayer(courseId, lessonId, query) {
       ${resume > 5 && sel && sel.kind === 'video' ? `<div style="font-size:12px;color:var(--muted);margin-top:12px">${ic('clock')} هتكمل من عند ${arNum(Math.floor(resume / 60))} دقيقة ${arNum(Math.floor(resume % 60))} ثانية.</div>` : ''}
     </div>
     <aside class="side">
-      <div class="scard2">
-        <div class="scard2-cv">${coverHtml(c)}</div>
-        <div class="scard2-bd">
-          <b>${esc(c.title)}</b>
-          <div class="scard2-meta">
-            <span class="pill g">${arNum(lessons.length)} درس</span>
-            <span class="pill">${arNum(doneIds.length)} مكتمل</span>
-          </div>
-        </div>
-      </div>
       <div class="lbox">
         <div class="lbox-hd"><span>الدروس</span><span>${arNum(doneIds.length)} / ${arNum(lessons.length)}</span></div>
         <div class="lbox-bar"><i style="width:${Math.round(doneIds.length / lessons.length * 100)}%"></i></div>
