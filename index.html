@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-24-e-->
+<!--BUILD:2026-12-24-h-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -2896,10 +2896,9 @@ const api = {
     if (error) throw error;
     const targetId = data || e.id;
     if (targetId && e.lesson_id !== undefined) {
-      try {
-        const { error: e2 } = await this.sb.from('exams').update({ lesson_id: e.lesson_id || null }).eq('id', targetId);
-        if (e2) console.warn('exam lesson_id', e2.message);
-      } catch (err) { console.warn('exam lesson_id', err && err.message); }
+      const { data: ld, error: e2 } = await this.sb.from('exams').update({ lesson_id: e.lesson_id || null }).eq('id', targetId).select('id');
+      if (e2) throw e2;
+      if (!ld || !ld.length) throw new Error('مش عندك صلاحية تعديل الامتحانات');
     }
     return data;
   },
@@ -3189,9 +3188,14 @@ const api = {
     }
     const row = { name: g.name, sort: Number(g.sort) || 0 };
     if (!g.id) row.slug = 'g-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
-    const q = g.id ? this.sb.from('grades').update(row).eq('id', g.id).select().single()
-                   : this.sb.from('grades').insert(row).select().single();
-    const { data, error } = await q; if (error) throw error; return data;
+    if (g.id) {
+      const { data, error } = await this.sb.from('grades').update(row).eq('id', g.id).select('id');
+      if (error) throw error;
+      if (!data || !data.length) throw new Error('مش عندك صلاحية تعديل الصفوف');
+      return data[0];
+    }
+    const { data, error } = await this.sb.from('grades').insert(row).select().single();
+    if (error) throw error; return data;
   },
   async deleteGrade(id) {
     if (this.mode === 'demo') {
@@ -3203,7 +3207,9 @@ const api = {
       this.demo.items = this.demo.items.filter(i => !ls.includes(i.lesson_id));
       this.demoPersist(); return;
     }
-    const { error } = await this.sb.from('grades').delete().eq('id', id); if (error) throw error;
+    const { data, error } = await this.sb.from('grades').delete().eq('id', id).select('id');
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('مش عندك صلاحية حذف الصفوف');
   },
 
   async isAdmin() { return this.session && this.session.role === 'admin'; },
@@ -3253,8 +3259,14 @@ const api = {
       this.demoPersist(); return c;
     }
     const row = { grade_id: c.grade_id, track: c.track, title: c.title, description: c.description || '', cover_url: c.cover_url || null, price: Number(c.price) || 0, old_price: c.old_price ? Number(c.old_price) : null, starts_on: c.starts_on || null, ends_on: c.ends_on || null, is_published: !!c.is_published, is_public: !!c.is_public, sort: Number(c.sort) || 0 };
-    const q = c.id ? this.sb.from('courses').update(row).eq('id', c.id).select().single() : this.sb.from('courses').insert(row).select().single();
-    const { data, error } = await q; if (error) throw error; return data;
+    if (c.id) {
+      const { data, error } = await this.sb.from('courses').update(row).eq('id', c.id).select('id');
+      if (error) throw error;
+      if (!data || !data.length) throw new Error('مش عندك صلاحية تعديل الكورسات');
+      return data[0];
+    }
+    const { data, error } = await this.sb.from('courses').insert(row).select().single();
+    if (error) throw error; return data;
   },
   async deleteCourse(id) {
     if (this.mode === 'demo') {
@@ -3264,7 +3276,9 @@ const api = {
       this.demo.items = this.demo.items.filter(i => !ls.includes(i.lesson_id));
       this.demoPersist(); return;
     }
-    const { error } = await this.sb.from('courses').delete().eq('id', id); if (error) throw error;
+    const { data, error } = await this.sb.from('courses').delete().eq('id', id).select('id');
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('مش عندك صلاحية حذف الكورسات');
   },
   async saveLesson(l) {
     if (this.mode === 'demo') {
@@ -3273,8 +3287,14 @@ const api = {
       this.demoPersist(); return l;
     }
     const row = { course_id: l.course_id, title: l.title, sort: Number(l.sort) || 0, is_free: !!l.is_free };
-    const q = l.id ? this.sb.from('lessons').update(row).eq('id', l.id).select().single() : this.sb.from('lessons').insert(row).select().single();
-    const { data, error } = await q; if (error) throw error; return data;
+    if (l.id) {
+      const { data, error } = await this.sb.from('lessons').update(row).eq('id', l.id).select('id');
+      if (error) throw error;
+      if (!data || !data.length) throw new Error('مش عندك صلاحية تعديل الدروس');
+      return data[0];
+    }
+    const { data, error } = await this.sb.from('lessons').insert(row).select().single();
+    if (error) throw error; return data;
   },
   async deleteLesson(id) {
     if (this.mode === 'demo') {
@@ -3282,7 +3302,9 @@ const api = {
       this.demo.items = this.demo.items.filter(i => i.lesson_id !== id);
       this.demoPersist(); return;
     }
-    const { error } = await this.sb.from('lessons').delete().eq('id', id); if (error) throw error;
+    const { data, error } = await this.sb.from('lessons').delete().eq('id', id).select('id');
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('مش عندك صلاحية حذف الدروس');
   },
   async saveItem(it) {
     if (this.mode === 'demo') {
@@ -3291,12 +3313,20 @@ const api = {
       this.demoPersist(); return it;
     }
     const row = { lesson_id: it.lesson_id, grp: it.grp, kind: it.kind, title: it.title, url: it.url, exam_id: it.exam_id || null, sort: Number(it.sort) || 0, is_published: !!it.is_published };
-    const q = it.id ? this.sb.from('lesson_items').update(row).eq('id', it.id).select().single() : this.sb.from('lesson_items').insert(row).select().single();
-    const { data, error } = await q; if (error) throw error; return data;
+    if (it.id) {
+      const { data, error } = await this.sb.from('lesson_items').update(row).eq('id', it.id).select('id');
+      if (error) throw error;
+      if (!data || !data.length) throw new Error('مش عندك صلاحية تعديل عناصر الدروس');
+      return data[0];
+    }
+    const { data, error } = await this.sb.from('lesson_items').insert(row).select().single();
+    if (error) throw error; return data;
   },
   async deleteItem(id) {
     if (this.mode === 'demo') { this.demo.items = this.demo.items.filter(i => i.id !== id); this.demoPersist(); return; }
-    const { error } = await this.sb.from('lesson_items').delete().eq('id', id); if (error) throw error;
+    const { data, error } = await this.sb.from('lesson_items').delete().eq('id', id).select('id');
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('مش عندك صلاحية حذف عناصر الدروس');
   },
   async deleteStudent(userId) {
     if (this.mode === 'demo') {
@@ -3369,7 +3399,7 @@ const api = {
     }
     const { data, error } = await this.sb.from('enrollments').update({ status }).eq('id', id).select();
     if (error) throw error;
-    if (!data || !data.length) throw new Error('مش قادر أعدّل الاشتراك — الصلاحية مرفوضة');
+    if (!data || !data.length) throw new Error('مش عندك صلاحية تعديل الاشتراكات');
     return 'ok';
   },
 
@@ -3385,7 +3415,7 @@ const api = {
       if (/42703|expires_at/i.test(m)) throw new Error('عمود expires_at مش موجود — شغّل ملف الـ SQL الأول');
       throw error;
     }
-    if (!data || !data.length) throw new Error('مش قادر أعدّل المدة — الصلاحية مرفوضة');
+    if (!data || !data.length) throw new Error('مش عندك صلاحية تعديل الاشتراكات');
     return 'ok';
   },
 
@@ -3400,7 +3430,7 @@ const api = {
     if (/PGRST202|Could not find|not find the function/i.test(m)) {
       const d = await this.sb.from('enrollments').delete().eq('id', id).select();
       if (d.error) throw d.error;
-      if (!d.data || !d.data.length) throw new Error('مش قادر أحذف الاشتراك — الصلاحية مرفوضة');
+      if (!d.data || !d.data.length) throw new Error('مش عندك صلاحية حذف الاشتراكات');
       return 'ok';
     }
     throw r.error;
@@ -3428,8 +3458,9 @@ const api = {
   },
   async setSetting(key, value) {
     if (this.mode === 'demo') { this.demo.settings[key] = value; this.demoPersist(); return; }
-    const { error } = await this.sb.from('settings').upsert({ key, value }, { onConflict: 'key' });
+    const { data, error } = await this.sb.from('settings').upsert({ key, value }, { onConflict: 'key' }).select('key');
     if (error) throw error;
+    if (!data || !data.length) throw new Error('مش عندك صلاحية تعديل الإعدادات');
   },
   async uploadCover(file) {
     if (this.mode === 'demo') {
@@ -4874,8 +4905,8 @@ async function admForumList(students, allCourses) {
       </div>
       <div class="af-acts">
         <a class="btn btn-o btn-xs" href="#/admin/forum/${esc(t.id)}">افتح الموضوع</a>
-        <button class="btn btn-g btn-xs" data-act="af-pin" data-id="${esc(t.id)}" data-pin="${t.is_pinned ? 1 : 0}">${t.is_pinned ? 'إلغاء التثبيت' : 'تثبيت'}</button>
-        <button class="btn btn-d btn-xs" data-act="af-del" data-id="${esc(t.id)}">${ic('trash')} حذف</button>
+        ${can('forum.moderate') ? `<button class="btn btn-g btn-xs" data-act="af-pin" data-id="${esc(t.id)}" data-pin="${t.is_pinned ? 1 : 0}">${t.is_pinned ? 'إلغاء التثبيت' : 'تثبيت'}</button>` : ''}
+        ${can('forum.moderate') ? `<button class="btn btn-d btn-xs" data-act="af-del" data-id="${esc(t.id)}">${ic('trash')} حذف</button>` : ''}
       </div>
     </div>`;
   };
@@ -4908,10 +4939,10 @@ async function admForumThread(id, students, allCourses) {
   return `<div class="panel">
     <div class="panel-hd">
       <a class="link" href="#/admin/forum">→ رجوع للمنتدى</a>
-      <div class="af-acts" style="margin-inline-start:auto">
+      ${can('forum.moderate') ? `<div class="af-acts" style="margin-inline-start:auto">
         <button class="btn btn-g btn-xs" data-act="af-pin" data-id="${esc(t.id)}" data-pin="${t.is_pinned ? 1 : 0}">${t.is_pinned ? 'إلغاء التثبيت' : 'تثبيت'}</button>
         <button class="btn btn-d btn-xs" data-act="af-del" data-id="${esc(t.id)}">${ic('trash')} حذف الموضوع</button>
-      </div>
+      </div>` : ''}
     </div>
     <div class="panel-bd">
       <h2 class="af-title">${t.is_pinned ? '<span class="pill gold">مثبّت</span>' : ''}${esc(t.title)}</h2>
@@ -4928,7 +4959,7 @@ async function admForumThread(id, students, allCourses) {
   </div>
   <div class="panel" style="margin-top:14px">
     <div class="panel-hd"><h3>الردود (${arNum(reps.length)})</h3>
-      <button class="btn btn-p btn-xs" data-act="af-reply-focus" style="margin-inline-start:auto">${ic('arrow')} ارد على الموضوع</button>
+      ${can('forum.moderate') ? `<button class="btn btn-p btn-xs" data-act="af-reply-focus" style="margin-inline-start:auto">${ic('arrow')} ارد على الموضوع</button>` : ''}
     </div>
     <div class="af-reps">
       ${reps.length ? reps.map(r => {
@@ -4937,20 +4968,20 @@ async function admForumThread(id, students, allCourses) {
           <div class="af-hd">
             ${r.is_teacher ? `<span class="pill g">${ic('crown')} مدرس</span>` : `<b>${esc(rw.name)}</b>${rw.phone ? `<span class="sub" dir="ltr">${esc(rw.phone)}</span>` : ''}`}
             <span class="sub">${esc(socAgo(r.created_at))}</span>
-            <button class="btn btn-d btn-xs" style="margin-inline-start:auto" data-act="af-rep-del" data-id="${esc(r.id)}">${ic('trash')} حذف</button>
+            ${can('forum.moderate') ? `<button class="btn btn-d btn-xs" style="margin-inline-start:auto" data-act="af-rep-del" data-id="${esc(r.id)}">${ic('trash')} حذف</button>` : ''}
           </div>
           <div class="af-full" style="margin-top:6px">${esc(r.body)}</div>
         </div>`;
       }).join('') : '<div style="font-size:12.5px;color:var(--muted)">مفيش ردود على الموضوع ده لسه.</div>'}
     </div>
   </div>
-  <div class="panel" style="margin-top:14px">
+  ${can('forum.moderate') ? `<div class="panel" style="margin-top:14px">
     <div class="panel-hd"><h3>ردّك</h3><span class="sub">بيتنشر باسم «مدرس»</span></div>
     <div class="panel-bd">
       <textarea id="fr-body" rows="3" placeholder="اكتب ردك للطالب" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font-family:inherit;font-size:13px;line-height:1.8;resize:vertical"></textarea>
       <button class="btn btn-p" style="margin-top:10px" data-act="forum-reply" data-id="${esc(t.id)}">${ic('arrow')} ابعت الرد</button>
     </div>
-  </div>`;
+  </div>` : ''}`;
 }
 
 let COURSE_CACHE = null;
@@ -5005,12 +5036,12 @@ const ADM_TAB_PERM = {
   grades: ['courses.view', 'courses.edit'],
   courses: ['courses.view', 'courses.edit'],
   lessons: ['lessons.edit', 'courses.view'],
-  students: ['students.view'],
+  students: ['students.view', 'students.edit', 'students.delete', 'students.subscription', 'students.password', 'students.session'],
   forum: ['forum.view'],
   suggestions: ['suggestions.view'],
-  follow: ['students.view'],
+  follow: ['students.view', 'students.subscription'],
   exams: ['exams.view', 'exams.edit', 'exams.delete', 'exams.results'],
-  sales: ['money.view'],
+  sales: ['money.view', 'students.subscription'],
   settings: ['settings.view', 'settings.edit'],
   permissions: ['admins.manage']
 };
@@ -5022,6 +5053,12 @@ function can(perm) {
   if (s.is_owner) return true;
   const list = Array.isArray(s.permissions) ? s.permissions : [];
   return list.indexOf(perm) > -1;
+}
+
+function actsRow(items, attrs) {
+  const on = (items || []).filter(Boolean);
+  if (!on.length) return '';
+  return '<div class="acts"' + (attrs ? ' ' + attrs : '') + '>' + on.join('') + '</div>';
 }
 function admTabs() {
   const out = [];
@@ -5053,14 +5090,14 @@ async function admSuggestions() {
         <span>${esc(socAgo(x.created_at))}</span>
       </div>
       <p>${esc(x.body)}</p>
-      <div class="arep">
+      ${can('suggestions.edit') ? `<div class="arep">
         <textarea data-rep="${esc(x.id)}" placeholder="اكتب ردك للطالب">${esc(x.admin_note || '')}</textarea>
         <div class="arep-row">
           <button class="btn btn-p btn-xs" data-act="sug-reply" data-id="${esc(x.id)}">${ic('arrow')} ${x.admin_note ? 'تحديث الرد' : 'ابعت الرد'}</button>
           <button class="btn btn-g btn-xs" data-act="sug-status" data-id="${esc(x.id)}" data-v="${x.status === 'done' ? 'seen' : 'done'}">${x.status === 'done' ? 'رجّعها مفتوحة' : 'تم التنفيذ'}</button>
           <button class="btn btn-d btn-xs" data-act="sug-del" data-id="${esc(x.id)}">${ic('trash')} حذف</button>
         </div>
-      </div>
+      </div>` : ''}
     </div>`;
   }).join('');
   return `<div class="panel">
@@ -5206,27 +5243,27 @@ async function viewAdmin(tab, query, sub) {
           </tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted)">لسه مفيش اشتراكات.</td></tr>'}</tbody>
         </table></div>
       </div>
-      <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
-        ${can('courses.edit') ? `<button class="btn btn-p btn-sm" data-act="course-new">${ic('plus')} كورس جديد</button>` : ''}
-        ${can('lessons.edit') ? `<a class="btn btn-g btn-sm" href="#/admin/lessons">${ic('book')} إدارة الدروس</a>` : ''}
-        ${(can('settings.view') || can('settings.edit')) ? `<a class="btn btn-g btn-sm" href="#/admin/settings">${ic('settings')} إعدادات فتح الكورسات</a>` : ''}
-      </div>`;
+      ${actsRow([
+        can('courses.edit') ? `<button class="btn btn-p btn-sm" data-act="course-new">${ic('plus')} كورس جديد</button>` : '',
+        can('lessons.edit') ? `<a class="btn btn-g btn-sm" href="#/admin/lessons">${ic('book')} إدارة الدروس</a>` : '',
+        (can('settings.view') || can('settings.edit')) ? `<a class="btn btn-g btn-sm" href="#/admin/settings">${ic('settings')} إعدادات فتح الكورسات</a>` : ''
+      ], 'style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"')}`;
   }
 
   if (tab === 'grades') {
     body = `<div class="panel">
       <div class="panel-hd"><h3>الصفوف الدراسية (${arNum(grades.length)})</h3>
-        <button class="btn btn-p btn-sm" data-act="grade-new">${ic('plus')} صف جديد</button></div>
+        ${can('courses.edit') ? `<button class="btn btn-p btn-sm" data-act="grade-new">${ic('plus')} صف جديد</button>` : ''}</div>
       <div class="tbl-wrap"><table class="tbl">
         <thead><tr><th>الصف</th><th>كورسات</th><th>الترتيب</th><th></th></tr></thead>
         <tbody>${grades.map(g => `<tr>
           <td><div class="nm">${esc(g.name)}</div></td>
           <td class="num">${arNum(allCourses.filter(c => c.grade_id === g.id).length)}</td>
           <td class="sub num">${arNum(g.sort || 0)}</td>
-          <td><div class="acts">
-            <button class="btn btn-g btn-xs" data-act="grade-edit" data-id="${g.id}">${ic('edit')}</button>
-            <button class="btn btn-d btn-xs" data-act="grade-del" data-id="${g.id}">${ic('trash')}</button>
-          </div></td>
+          <td>${actsRow([
+            can('courses.edit') ? `<button class="btn btn-g btn-xs" data-act="grade-edit" data-id="${g.id}">${ic('edit')}</button>` : '',
+            can('courses.delete') ? `<button class="btn btn-d btn-xs" data-act="grade-del" data-id="${g.id}">${ic('trash')}</button>` : ''
+          ])}</td>
         </tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted)">مفيش صفوف.</td></tr>'}</tbody>
       </table></div>
     </div>
@@ -5237,7 +5274,7 @@ async function viewAdmin(tab, query, sub) {
 
   if (tab === 'courses') {
     body = `<div class="panel">
-      <div class="panel-hd"><h3>الكورسات (${arNum(allCourses.length)})</h3><button class="btn btn-p btn-sm" data-act="course-new">${ic('plus')} كورس جديد</button></div>
+      <div class="panel-hd"><h3>الكورسات (${arNum(allCourses.length)})</h3>${can('courses.edit') ? `<button class="btn btn-p btn-sm" data-act="course-new">${ic('plus')} كورس جديد</button>` : ''}</div>
       <div class="tbl-wrap"><table class="tbl">
         <thead><tr><th></th><th>الكورس</th><th>الصف</th><th>المسار</th><th>السعر</th><th>الحالة</th><th></th></tr></thead>
         <tbody>${allCourses.map(c => `<tr>
@@ -5247,10 +5284,10 @@ async function viewAdmin(tab, query, sub) {
           <td><span class="pill ${c.track === 'azhar' ? 'gold' : 'g'}">${esc(TRACK_LABEL[c.track] || 'عام')}</span></td>
           <td class="num">${money(c.price)} <span class="sub">ج.م</span></td>
           <td>${c.is_published ? '<span class="pill g">منزّل</span>' : '<span class="pill mut">مخفي</span>'}${c.is_public ? ' <span class="pill gold">متاح للكل</span>' : ''}</td>
-          <td><div class="acts">
-            <button class="btn btn-g btn-xs" data-act="course-edit" data-id="${c.id}">${ic('edit')}</button>
-            <button class="btn btn-d btn-xs" data-act="course-del" data-id="${c.id}">${ic('trash')}</button>
-          </div></td>
+          <td>${actsRow([
+            can('courses.edit') ? `<button class="btn btn-g btn-xs" data-act="course-edit" data-id="${c.id}">${ic('edit')}</button>` : '',
+            can('courses.delete') ? `<button class="btn btn-d btn-xs" data-act="course-del" data-id="${c.id}">${ic('trash')}</button>` : ''
+          ])}</td>
         </tr>`).join('') || '<tr><td colspan="7" style="color:var(--muted)">مفيش كورسات.</td></tr>'}</tbody>
       </table></div>
     </div>`;
@@ -5267,7 +5304,7 @@ async function viewAdmin(tab, query, sub) {
         <select class="input" style="max-width:280px;padding:8px 10px" data-act="adm-course">
           ${allCourses.map(x => `<option value="${x.id}" ${x.id === selC ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}
         </select>
-        ${c ? `<button class="btn btn-p btn-sm" data-act="lesson-new" data-course="${c.id}">${ic('plus')} درس جديد</button>` : ''}
+        ${(c && can('lessons.edit')) ? `<button class="btn btn-p btn-sm" data-act="lesson-new" data-course="${c.id}">${ic('plus')} درس جديد</button>` : ''}
       </div>
       <div class="tbl-wrap"><table class="tbl">
         <thead><tr><th>#</th><th>الدرس</th><th>العناصر</th><th></th></tr></thead>
@@ -5277,11 +5314,11 @@ async function viewAdmin(tab, query, sub) {
             <td class="sub num">${arNum(i + 1)}</td>
             <td><div class="nm">${esc(l.title)}</div></td>
             <td class="sub">${arNum(n)} عنصر</td>
-            <td><div class="acts">
-              <button class="btn btn-o btn-xs" data-act="items" data-lesson="${l.id}" data-course="${c.id}">${ic('grid')} العناصر</button>
-              <button class="btn btn-g btn-xs" data-act="lesson-edit" data-id="${l.id}" data-course="${c.id}">${ic('edit')}</button>
-              <button class="btn btn-d btn-xs" data-act="lesson-del" data-id="${l.id}">${ic('trash')}</button>
-            </div></td>
+            <td>${actsRow([
+              can('lessons.edit') ? `<button class="btn btn-o btn-xs" data-act="items" data-lesson="${l.id}" data-course="${c.id}">${ic('grid')} العناصر</button>` : '',
+              can('lessons.edit') ? `<button class="btn btn-g btn-xs" data-act="lesson-edit" data-id="${l.id}" data-course="${c.id}">${ic('edit')}</button>` : '',
+              can('lessons.delete') ? `<button class="btn btn-d btn-xs" data-act="lesson-del" data-id="${l.id}">${ic('trash')}</button>` : ''
+            ])}</td>
           </tr>`;
         }).join('') || '<tr><td colspan="4" style="color:var(--muted)">مفيش دروس في الكورس ده.</td></tr>'}</tbody>
       </table></div>
@@ -5307,11 +5344,11 @@ async function viewAdmin(tab, query, sub) {
           <td class="num">${arNum(p.courses_count || 0)}</td>
           <td>${d ? `<div class="nm" style="font-size:12.5px">${ic('device')} ${esc(d.device_label || 'جهاز')}</div><div class="sub">آخر نشاط ${esc(agoText(d.last_seen))}</div>`
                 : '<span class="pill mut">مش داخل دلوقتي</span>'}</td>
-          <td><div class="acts">
-            <button class="btn btn-o btn-xs" data-act="student-pass" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}" data-phone="${esc(p.phone || '')}">${ic('key')} كلمة السر</button>
-            ${d ? `<button class="btn btn-d btn-xs" data-act="kick" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}">${ic('logout')} اقفل الجلسة</button>` : ''}
-            <button class="btn btn-d btn-xs" data-act="student-del" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}">${ic('trash')} حذف</button>
-          </div></td>
+          <td>${actsRow([
+            can('students.password') ? `<button class="btn btn-o btn-xs" data-act="student-pass" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}" data-phone="${esc(p.phone || '')}">${ic('key')} كلمة السر</button>` : '',
+            (d && can('students.session')) ? `<button class="btn btn-d btn-xs" data-act="kick" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}">${ic('logout')} اقفل الجلسة</button>` : '',
+            can('students.delete') ? `<button class="btn btn-d btn-xs" data-act="student-del" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}">${ic('trash')} حذف</button>` : ''
+          ])}</td>
         </tr>`;
         }).join('') || '<tr><td colspan="7" style="color:var(--muted)">لسه مفيش طلاب مسجلين.</td></tr>'}</tbody>
       </table></div>
@@ -5354,7 +5391,7 @@ async function viewAdmin(tab, query, sub) {
     try { lmap = await api.examLessons(); } catch (e) { lmap = {}; }
     body = `<div class="panel">
       <div class="panel-hd"><h3>الامتحانات (${arNum(list.length)})</h3>
-        <button class="btn btn-p btn-sm" data-act="exam-new">${ic('plus')} امتحان جديد</button></div>
+        ${can('exams.edit') ? `<button class="btn btn-p btn-sm" data-act="exam-new">${ic('plus')} امتحان جديد</button>` : ''}</div>
       <div class="panel-bd" style="display:grid;gap:9px;padding-top:2px">
         ${list.map(e => `<div class="card" style="padding:12px 13px">
           <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
@@ -5370,12 +5407,12 @@ async function viewAdmin(tab, query, sub) {
             <span>سلّموا ${arNum(e.attempts_count)}</span>
             <span>المتوسط ${e.attempts_count ? arNum(Number(e.avg_score) || 0) : '—'}</span>
           </div>
-          <div class="acts" style="margin-top:11px;justify-content:flex-start;flex-wrap:wrap">
-            <button class="btn btn-o btn-xs" data-act="exam-qs" data-id="${esc(e.id)}" data-name="${esc(e.title)}">${ic('doc')} الأسئلة</button>
-            <button class="btn btn-o btn-xs" data-act="exam-res" data-id="${esc(e.id)}" data-name="${esc(e.title)}">${ic('chart')} النتايج</button>
-            <button class="btn btn-g btn-xs" data-act="exam-edit" data-id="${esc(e.id)}">${ic('edit')} تعديل</button>
-            <button class="btn btn-d btn-xs" data-act="exam-del" data-id="${esc(e.id)}" data-name="${esc(e.title)}">${ic('trash')}</button>
-          </div>
+          ${actsRow([
+            (can('exams.edit') || can('exams.results')) ? `<button class="btn btn-o btn-xs" data-act="exam-qs" data-id="${esc(e.id)}" data-name="${esc(e.title)}">${ic('doc')} الأسئلة</button>` : '',
+            can('exams.results') ? `<button class="btn btn-o btn-xs" data-act="exam-res" data-id="${esc(e.id)}" data-name="${esc(e.title)}">${ic('chart')} النتايج</button>` : '',
+            can('exams.edit') ? `<button class="btn btn-g btn-xs" data-act="exam-edit" data-id="${e.id}">${ic('edit')} تعديل</button>` : '',
+            can('exams.delete') ? `<button class="btn btn-d btn-xs" data-act="exam-del" data-id="${esc(e.id)}" data-name="${esc(e.title)}">${ic('trash')}</button>` : ''
+          ], 'style="margin-top:11px;justify-content:flex-start;flex-wrap:wrap"')}
         </div>`).join('') || '<div class="sub" style="padding:6px 0">لسه مفيش امتحانات.</div>'}
       </div>
     </div>`;
@@ -5386,7 +5423,9 @@ async function viewAdmin(tab, query, sub) {
     const lim = Math.max(100, Math.min(500, Number(query && query.get('n')) || 100));
     const sales = await api.purchases({ status: f === 'all' ? null : f, limit: lim });
     const FILTERS = [['all', 'الكل'], ['pending', 'مستني موافقة'], ['active', 'مفتوح'], ['rejected', 'مرفوض'], ['revoked', 'مسحوب']];
+    const canSub = can('students.subscription');
     const acts = (x) => {
+      if (!canSub) return '';
       const out = [];
       if (x.status === 'pending') {
         out.push(`<button class="btn btn-p btn-xs" data-act="activate" data-id="${x.id}">تفعيل</button>`);
@@ -5403,24 +5442,24 @@ async function viewAdmin(tab, query, sub) {
     SALES_SEL.forEach(id => { if (!sales.some(x => x.id === id)) SALES_SEL.delete(id); });
     body = `<div class="panel">
       <div class="panel-hd"><h3>الاشتراكات (${arNum(sales.length)}${sales.length >= lim ? '+' : ''})</h3>${stuSearchBox('sales')}
-        <button class="btn btn-d btn-sm" data-act="enr-bulk-del"${SALES_SEL.size ? '' : ' disabled'}>${ic('trash')} حذف المحدد${SALES_SEL.size ? ' (' + arNum(SALES_SEL.size) + ')' : ''}</button>
-        <button class="btn btn-p btn-sm" data-act="grant-new">${ic('plus')} ضيف طالب لكورس</button>
+        ${canSub ? `<button class="btn btn-d btn-sm" data-act="enr-bulk-del"${SALES_SEL.size ? '' : ' disabled'}>${ic('trash')} حذف المحدد${SALES_SEL.size ? ' (' + arNum(SALES_SEL.size) + ')' : ''}</button>` : ''}
+        ${canSub ? `<button class="btn btn-p btn-sm" data-act="grant-new">${ic('plus')} ضيف طالب لكورس</button>` : ''}
       </div>
       <div class="chips" style="padding:0 14px 12px">
         ${FILTERS.map(([k, l]) => `<a class="chip${f === k ? ' on' : ''}" href="#/admin/sales?f=${k}&n=${lim}">${l}</a>`).join('')}
       </div>
       <div class="tbl-wrap"><table class="tbl">
-        <thead><tr><th style="width:74px"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;color:var(--muted)"><input type="checkbox" data-act="enr-check-all"${sales.length && sales.every(x => SALES_SEL.has(x.id)) ? ' checked' : ''}>الكل</label></th><th>الطالب</th><th>الكورس</th><th>السعر</th><th>الحالة</th><th>التاريخ</th><th>المدة</th><th></th></tr></thead>
+        <thead><tr>${canSub ? `<th style="width:74px"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;color:var(--muted)"><input type="checkbox" data-act="enr-check-all"${sales.length && sales.every(x => SALES_SEL.has(x.id)) ? ' checked' : ''}>الكل</label></th>` : ''}<th>الطالب</th><th>الكورس</th><th>السعر</th><th>الحالة</th><th>التاريخ</th><th>المدة</th><th></th></tr></thead>
         <tbody>${sales.map(x => `<tr data-stu="${esc(((x.student && x.student.full_name) || '') + ' ' + ((x.student && x.student.phone) || ''))}">
-          <td><input type="checkbox" data-act="enr-check" data-id="${esc(x.id)}"${SALES_SEL.has(x.id) ? ' checked' : ''} aria-label="تحديد"></td>
+          ${canSub ? `<td><input type="checkbox" data-act="enr-check" data-id="${esc(x.id)}"${SALES_SEL.has(x.id) ? ' checked' : ''} aria-label="تحديد"></td>` : ''}
           <td><div class="nm">${esc((x.student && x.student.full_name) || '—')}</div><div class="sub">${esc((x.student && x.student.phone) || '')}</div></td>
           <td>${esc((x.course && x.course.title) || '—')}</td>
           <td class="num">${money(x.course && x.course.price)}</td>
           <td>${statusPill(x.status)}</td>
           <td class="sub">${esc(fmtDate(x.created_at))}</td>
           <td class="sub">${x.expires_at ? (enrEnded(x) ? `<span class="pill red">خلصت</span>` : esc(fmtDate(x.expires_at))) : 'مفتوح'}</td>
-          <td><div class="acts">${acts(x)}</div></td>
-        </tr>`).join('') || '<tr><td colspan="8" style="color:var(--muted)">لسه مفيش اشتراكات.</td></tr>'}</tbody>
+          <td>${actsRow([acts(x)])}</td>
+        </tr>`).join('') || `<tr><td colspan="${canSub ? 8 : 7}" style="color:var(--muted)">لسه مفيش اشتراكات.</td></tr>`}</tbody>
       </table></div>
       ${sales.length >= lim ? `<div style="padding:12px;text-align:center"><a class="btn btn-g btn-sm" href="#/admin/sales?f=${f}&n=${lim + 100}">عرض المزيد</a></div>` : ''}
     </div>`;
@@ -5436,13 +5475,13 @@ async function viewAdmin(tab, query, sub) {
           <label class="set-row">
             <span class="set-lbl">الموافقة اليدوية</span>
             <span class="switch">
-              <input type="checkbox" name="manual" ${manual ? 'checked' : ''}>
+              <input type="checkbox" name="manual" ${manual ? 'checked' : ''}${can('settings.edit') ? '' : ' disabled'}>
               <span class="track"></span>
             </span>
           </label>
-          <div class="set-ft">
+          ${can('settings.edit') ? `<div class="set-ft">
             <button class="btn btn-p" type="submit">حفظ الإعداد</button>
-          </div>
+          </div>` : ''}
         </form>
       </div>
     </div>
@@ -5852,7 +5891,7 @@ function courseForm(c) {
         <div class="field"><label>يبدأ في</label><input class="input" name="starts_on" type="date" value="${esc(c.starts_on || '')}"></div>
         <div class="field"><label>ينتهي في</label><input class="input" name="ends_on" type="date" value="${esc(c.ends_on || '')}"></div>
       </div>
-      <label class="switch"><input type="checkbox" name="is_published" ${c.is_published !== false ? 'checked' : ''}><span class="track"></span><span>منزّل على الموقع</span></label>
+      ${can('courses.publish') ? `<label class="switch"><input type="checkbox" name="is_published" ${c.is_published !== false ? 'checked' : ''}><span class="track"></span><span>منزّل على الموقع</span></label>` : `<input type="hidden" name="is_published" value="${c.is_published !== false ? '1' : ''}">`}
       <label class="switch" style="margin-top:10px;display:flex"><input type="checkbox" name="is_public" ${c.is_public ? 'checked' : ''}><span class="track"></span><span>متاح للكل (من غير اشتراك)</span></label>
       <div class="mbox-ft"><button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button><button class="btn btn-p" type="submit">حفظ</button></div>
     </form>`);
@@ -5946,13 +5985,13 @@ async function itemsModal(lessonId, courseId) {
       const list = items.filter(i => i.grp === g);
       return `<div class="grp" style="margin-top:12px">
         <div class="grp-t">${ic(GRP_META[g].icon)} <span>${GRP_META[g].label}</span>
-          <button class="btn btn-o btn-xs add" data-act="item-new" data-lesson="${lessonId}" data-grp="${g}">${ic('plus')} إضافة</button>
+          ${can('lessons.edit') ? `<button class="btn btn-o btn-xs add" data-act="item-new" data-lesson="${lessonId}" data-grp="${g}">${ic('plus')} إضافة</button>` : ''}
         </div>
         <div class="items">${list.map(i => `<div class="item ${i.kind}">
           <span class="ic">${ic(i.kind === 'video' ? 'play' : i.kind === 'pdf' ? 'file' : 'doc')}</span>
           <span class="t">${esc(i.title)}</span>
-          <button class="btn btn-g btn-xs" data-act="item-edit" data-id="${i.id}" data-lesson="${lessonId}">${ic('edit')}</button>
-          <button class="btn btn-d btn-xs" data-act="item-del" data-id="${i.id}" data-lesson="${lessonId}">${ic('trash')}</button>
+          ${can('lessons.edit') ? `<button class="btn btn-g btn-xs" data-act="item-edit" data-id="${i.id}" data-lesson="${lessonId}">${ic('edit')}</button>` : ''}
+          ${can('lessons.delete') ? `<button class="btn btn-d btn-xs" data-act="item-del" data-id="${i.id}" data-lesson="${lessonId}">${ic('trash')}</button>` : ''}
         </div>`).join('') || '<div style="font-size:12px;color:var(--muted2)">فاضي</div>'}</div>
       </div>`;
     }).join('')}
@@ -5960,13 +5999,13 @@ async function itemsModal(lessonId, courseId) {
       const qz = items.filter(i => i.kind === 'exam');
       return `<div class="grp" style="margin-top:12px">
         <div class="grp-t">${ic('doc')} <span>كويز</span>
-          <button class="btn btn-o btn-xs add" data-act="quiz-new" data-lesson="${lessonId}">${ic('plus')} إضافة</button>
+          ${can('lessons.edit') ? `<button class="btn btn-o btn-xs add" data-act="quiz-new" data-lesson="${lessonId}">${ic('plus')} إضافة</button>` : ''}
         </div>
         <div class="items">${qz.map(i => `<div class="item exam">
           <span class="ic">${ic('doc')}</span>
           <span class="t">${esc(i.title)}</span>
-          <button class="btn btn-g btn-xs" data-act="quiz-edit" data-id="${i.id}" data-lesson="${lessonId}">${ic('edit')}</button>
-          <button class="btn btn-d btn-xs" data-act="item-del" data-id="${i.id}" data-lesson="${lessonId}">${ic('trash')}</button>
+          ${can('lessons.edit') ? `<button class="btn btn-g btn-xs" data-act="quiz-edit" data-id="${i.id}" data-lesson="${lessonId}">${ic('edit')}</button>` : ''}
+          ${can('lessons.delete') ? `<button class="btn btn-d btn-xs" data-act="item-del" data-id="${i.id}" data-lesson="${lessonId}">${ic('trash')}</button>` : ''}
         </div>`).join('') || '<div style="font-size:12px;color:var(--muted2)">فاضي</div>'}</div>
       </div>`;
     })()}
@@ -6151,8 +6190,10 @@ const social = {
     }
     const patch = { admin_note: note };
     if (status) patch.status = status;
-    const { error } = await api.sb.from('suggestions').update(patch).eq('id', id);
-    if (error) throw error; return 'ok';
+    const { data, error } = await api.sb.from('suggestions').update(patch).eq('id', id).select('id');
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('مش عندك صلاحية تعديل الاقتراحات');
+    return 'ok';
   },
 
   async markSuggestion(id, status) {
@@ -6163,8 +6204,10 @@ const social = {
       if (x) x.status = status;
       this._demoSet(d); return 'ok';
     }
-    const { error } = await api.sb.from('suggestions').update({ status }).eq('id', id);
-    if (error) throw error; return 'ok';
+    const { data, error } = await api.sb.from('suggestions').update({ status }).eq('id', id).select('id');
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('مش عندك صلاحية تعديل الاقتراحات');
+    return 'ok';
   },
 
   async delSuggestion(id) {
@@ -6175,8 +6218,10 @@ const social = {
       d.suggestions = d.suggestions.filter(x => x.id !== id);
       this._demoSet(d); return 'ok';
     }
-    const { error } = await api.sb.from('suggestions').delete().eq('id', id);
-    if (error) throw error; return 'ok';
+    const { data, error } = await api.sb.from('suggestions').delete().eq('id', id).select('id');
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('مش عندك صلاحية حذف الاقتراحات');
+    return 'ok';
   },
 
   async sendSuggestion(kind, body) {
@@ -7291,15 +7336,15 @@ async function examQuestionsModal(examId, examTitle) {
         ${q.image_url ? `<div class="qimg sm"><img src="${esc(q.image_url)}" alt="" loading="lazy">${q.img_title ? `<div class="qimg-t">${esc(q.img_title)}</div>` : ''}</div>` : ''}
         <div class="qt">${esc(q.qtext)}</div>
         ${(q.options || []).map((o, k) => `<div class="qopt ${Number(q.correct) === k ? 'ok' : ''}"><b>${arNum(k + 1)}</b><span>${esc(o)}</span>${Number(q.correct) === k ? '<span style="margin-inline-start:auto;color:var(--green);font-size:11px;font-weight:700">الصح</span>' : ''}</div>`).join('')}
-        <div style="display:flex;gap:8px;margin-top:9px">
-          <button class="btn btn-g btn-xs" data-act="q-edit" data-id="${esc(q.id)}" data-exam="${esc(examId)}" data-name="${esc(examTitle || '')}">${ic('edit')} تعديل</button>
-          <button class="btn btn-d btn-xs" data-act="q-del" data-id="${esc(q.id)}" data-exam="${esc(examId)}" data-name="${esc(examTitle || '')}">${ic('trash')} حذف</button>
-        </div>
+        ${actsRow([
+          can('exams.edit') ? `<button class="btn btn-g btn-xs" data-act="q-edit" data-id="${esc(q.id)}" data-exam="${esc(examId)}" data-name="${esc(examTitle || '')}">${ic('edit')} تعديل</button>` : '',
+          can('exams.delete') ? `<button class="btn btn-d btn-xs" data-act="q-del" data-id="${esc(q.id)}" data-exam="${esc(examId)}" data-name="${esc(examTitle || '')}">${ic('trash')} حذف</button>` : ''
+        ], 'style="display:flex;gap:8px;margin-top:9px"')}
       </div>`).join('') : '<p style="color:var(--muted);font-size:13px;line-height:2;padding:8px 0">لسه مفيش أسئلة.</p>'}
     </div>
     <div class="mbox-ft">
       <button class="btn btn-g" type="button" onclick="closeModal()">إغلاق</button>
-      <button class="btn btn-p" type="button" data-act="q-new" data-exam="${esc(examId)}" data-name="${esc(examTitle || '')}">${ic('plus')} سؤال جديد (${arNum(total)} درجة)</button>
+      ${can('exams.edit') ? `<button class="btn btn-p" type="button" data-act="q-new" data-exam="${esc(examId)}" data-name="${esc(examTitle || '')}">${ic('plus')} سؤال جديد (${arNum(total)} درجة)</button>` : ''}
     </div>`);
 }
 
@@ -8105,7 +8150,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-24-e';
+  var BUILD = '2026-12-24-h';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
