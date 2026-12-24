@@ -3563,11 +3563,14 @@ function lockedPanel(title, sub, cta) {
 
 /* ---------- 9. الرئيسية ---------- */
 async function viewHome() {
-  const [grades, courses, counts] = await Promise.all([api.grades(), api.courses(), api.lessonCounts()]);
-  S.grades = grades;
-  courses.forEach(c => { c.lessons_count = counts[c.id] || 0; });
-  const feat = courses.slice(0, 6);
+  const [gradesAll, coursesAll, counts] = await Promise.all([api.grades(), api.courses(), api.lessonCounts()]);
+  S.grades = gradesAll;
+  coursesAll.forEach(c => { c.lessons_count = counts[c.id] || 0; });
   const s = api.session;
+  const mg = myGradeId();
+  const grades = mg ? gradesAll.filter(g => String(g.id) === mg) : gradesAll;
+  const courses = mg ? coursesAll.filter(c => String(c.grade_id) === mg) : coursesAll;
+  const feat = courses.slice(0, 6);
 
   let enrolled = [], prog = [];
   if (s) {
@@ -3720,8 +3723,11 @@ async function viewHome() {
 
 /* ---------- 10. الصفوف ---------- */
 async function viewGrades() {
-  const [grades, courses] = await Promise.all([api.grades(), api.courses()]);
-  S.grades = grades;
+  const [gradesAll, coursesAll] = await Promise.all([api.grades(), api.courses()]);
+  S.grades = gradesAll;
+  const mg = myGradeId();
+  const grades = mg ? gradesAll.filter(g => String(g.id) === mg) : gradesAll;
+  const courses = mg ? coursesAll.filter(c => String(c.grade_id) === mg) : coursesAll;
   return `<div class="wrap">
     <div class="phead">
       <div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span><span>الصفوف</span></div>
@@ -3749,6 +3755,11 @@ async function viewGrade(id, query) {
   const [grades, all, counts] = await Promise.all([api.grades(), api.courses({ grade_id: id }), api.lessonCounts()]);
   S.grades = grades;
   all.forEach(c => { c.lessons_count = counts[c.id] || 0; });
+  const mg = myGradeId();
+  if (mg && String(id) !== mg) {
+    const mine = grades.find(x => String(x.id) === mg);
+    return `<div class="wrap">${lockedPanel('الصف ده مش صفك', 'الكورسات هنا لصف تاني. روح لصفك انت.', `<a class="btn btn-p" href="#/grade/${esc(mg)}">${esc(mine ? mine.name : 'صفّي')}</a>`)}</div>`;
+  }
   const g = grades.find(x => x.id === id);
   if (!g) return `<div class="wrap">${lockedPanel('الصف مش موجود', 'اللينك مش صح.', `<a class="btn btn-p" href="#/grades">كل الصفوف</a>`)}</div>`;
   const track = query.get('track') || 'all';
@@ -5169,6 +5180,21 @@ function enrActive(enr) {
   return !!(enr && enr.status === 'active' && !enrEnded(enr));
 }
 
+// صف الطالب اللي اختاره وقت التسجيل — الأدمن والزائر من غير صف
+function myGradeId() {
+  const s = api.session;
+  return (s && s.role === 'student' && s.grade_id) ? String(s.grade_id) : null;
+}
+
+// هل الطالب عنده كورس مفتوح؟ (المنتدى بيتفتح بعد أول اشتراك)
+async function hasOpenCourse() {
+  const s = api.session;
+  if (!s) return false;
+  if (s.role === 'admin') return true;
+  try { const enr = await api.myEnrollments(); return (enr || []).some(enrActive); }
+  catch (e) { return false; }
+}
+
 function statusPill(st) {
   if (st === 'active') return '<span class="pill g">مفتوح</span>';
   if (st === 'pending') return '<span class="pill gold">مستني موافقة</span>';
@@ -5572,6 +5598,9 @@ function courseName(id) {
 async function viewForum() {
   const s = api.session;
   if (!s) return `<div class="wrap">${lockedPanel('لازم تدخل الأول', 'سجّل دخولك عشان تشارك في المنتدى.', `<a class="btn btn-p" href="#/login">دخول</a>`)}</div>`;
+  if (s.role !== 'admin' && !(await hasOpenCourse())) {
+    return `<div class="wrap">${lockedPanel('المنتدى لسه مقفول', 'المنتدى بيتفتح لما يكون عندك كورس مفتوح. اشترك في كورس من صفك وارجع.', `<a class="btn btn-p" href="#/grades">شوف الكورسات</a> <a class="btn btn-g" href="#/dashboard">كورساتي</a>`)}</div>`;
+  }
   const [list, all] = await Promise.all([social.threads(), api.courses().catch(() => [])]);
   S.coursesCache = all;
   return `<div class="dash">
@@ -5613,6 +5642,9 @@ async function viewForum() {
 async function viewThread(id) {
   const s = api.session;
   if (!s) return `<div class="wrap">${lockedPanel('لازم تدخل الأول', 'سجّل دخولك عشان تشوف الموضوع.', `<a class="btn btn-p" href="#/login">دخول</a>`)}</div>`;
+  if (s.role !== 'admin' && !(await hasOpenCourse())) {
+    return `<div class="wrap">${lockedPanel('المنتدى لسه مقفول', 'المنتدى بيتفتح لما يكون عندك كورس مفتوح. اشترك في كورس من صفك وارجع.', `<a class="btn btn-p" href="#/grades">شوف الكورسات</a>`)}</div>`;
+  }
   const d = await social.thread(id);
   if (!d) return `<div class="wrap">${lockedPanel('الموضوع مش موجود', 'يمكن اتحذف أو اللينك مش صح.', `<a class="btn btn-p" href="#/forum">المنتدى</a>`)}</div>`;
   const t = d.thread;
