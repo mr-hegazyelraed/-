@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-24-a-->
+<!--BUILD:2026-12-24-d-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -1818,6 +1818,69 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
   }
 }
 
+/* permissions page */
+.pm-hd{display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:14px}
+.pm-hd p{flex:1; min-width:220px; font-size:12.5px; color:var(--muted); line-height:1.9; margin:0}
+.pm-note{display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:var(--accentInk); background:var(--tint); border:1px solid var(--line2); border-radius:12px; padding:10px 12px; margin-bottom:12px; line-height:1.8}
+.pm-note svg{width:16px; height:16px; flex:none; color:var(--gold)}
+.pm-note.bad{color:var(--red); background:#FBEDEB; border-color:rgba(var(--redRgb),.28)}
+.pm-cols{display:grid; grid-template-columns:322px minmax(0,1fr); gap:14px; align-items:start}
+.pm-list{padding:0; overflow:hidden}
+.pm-list-hd{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line2); background:var(--surface)}
+.pm-list-hd b{font-size:13.5px; font-weight:800; color:var(--maroon)}
+.pm-count{font-size:11.5px; font-weight:700; color:var(--muted); background:var(--card2); border:1px solid var(--line); border-radius:999px; padding:2px 9px}
+.pm-item{position:relative; border-bottom:1px solid var(--line)}
+.pm-item:last-child{border-bottom:0}
+.pm-item.on{background:var(--tint)}
+.pm-item.on::after{content:""; position:absolute; inset-block:0; inset-inline-end:0; width:3px; background:var(--gold)}
+.pm-row{display:flex; align-items:center; gap:10px; padding:11px 14px; cursor:pointer}
+.pm-av{width:36px; height:36px; border-radius:50%; display:grid; place-items:center; flex:none; font-size:13px; font-weight:800; background:var(--brand2); color:var(--onBrand); border:1px solid var(--brandLine)}
+.pm-av.own{background:var(--gold3); color:var(--accentInk); border-color:var(--line2)}
+.pm-av.lg{width:46px; height:46px; font-size:16px}
+.pm-id{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px}
+.pm-id b{font-size:13.5px; font-weight:800; color:var(--txt); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.pm-id i{font-style:normal; font-size:11.5px; color:var(--muted)}
+.pm-tag{font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; background:var(--greenSoft); color:var(--brand2); border:1px solid var(--line2); white-space:nowrap; flex:none}
+.pm-tag.own{background:var(--gold3); color:var(--accentInk)}
+.pm-rowacts{display:flex; gap:12px; flex-wrap:wrap; padding-block:0 10px; padding-inline:46px 14px}
+.pm-act{font-size:10.5px; font-weight:700; color:var(--muted); background:transparent; border:0; padding:0; cursor:pointer; font-family:inherit}
+.pm-act:hover{color:var(--brand2)}
+.pm-act.red{color:var(--red)}
+.pm-main{padding:0; overflow:hidden}
+.pm-main-hd{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px; border-bottom:1px solid var(--line2); background:var(--surface)}
+.pm-main-hd b{display:block; font-size:15px; font-weight:800; color:var(--maroon)}
+.pm-main-hd i{display:block; font-style:normal; font-size:11.5px; color:var(--muted); margin-top:3px}
+.pm-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:14px}
+.pm-grp{border:1px solid var(--line); border-radius:12px; padding:11px 13px; background:var(--card)}
+.pm-grp h4{font-size:12.5px; font-weight:800; color:var(--maroon); margin-bottom:8px}
+.pm-opt{display:flex; align-items:center; gap:8px; padding:5px 0; font-size:12.5px; font-weight:600; color:var(--txt2); cursor:pointer}
+.pm-opt input{width:16px; height:16px; flex:none; margin:0; accent-color:var(--brand); cursor:pointer}
+.pm-opt.lk{cursor:default; color:var(--muted)}
+.pm-opt.lk input{cursor:default}
+.pm-ft{display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 14px; border-top:1px solid var(--line2); background:var(--surface)}
+.pm-hint{flex:1; min-width:180px; font-size:11.5px; color:var(--muted)}
+.pm-btns{display:flex; gap:8px; flex:none}
+.pm-btns .btn{padding:9px 22px}
+.pm-empty{padding:26px 16px; font-size:12.5px; color:var(--muted); text-align:center}
+.pm-grid.in-modal{padding:8px; gap:8px; max-height:42vh; overflow:auto; border:1px solid var(--line); border-radius:12px; background:var(--card2)}
+.pm-grid.in-modal .pm-grp{padding:9px 11px}
+.pm-grid.in-modal .pm-opt{font-size:12px; padding:4px 0}
+.mbox.wide{max-width:700px}
+.pm-add{background:linear-gradient(180deg,#F0DCA6,var(--gold2)); color:#2A1406; border:1px solid rgba(18,49,82,.16); font-weight:800; box-shadow:0 10px 22px -16px rgba(18,49,82,.65)}
+.pm-add:hover{background:linear-gradient(180deg,#F3E2B4,var(--gold2))}
+.pm-add svg{width:16px; height:16px}
+.pm-modal-hint{font-size:11.5px; color:var(--muted); margin-bottom:12px; display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.pm-modal-hint .pm-act{font-size:11.5px; color:var(--brand2)}
+@media (max-width:980px){
+  .pm-cols{grid-template-columns:1fr}
+  .pm-rowacts{padding-inline:14px}
+}
+@media (max-width:560px){
+  .pm-grid{grid-template-columns:1fr}
+  .pm-hd .btn{width:100%}
+  .adm-perm{padding-inline:14px}
+  .adm-perm .tabs{width:auto}
+}
 </style>
 <script>try{var _t=localStorage.getItem('raed_theme');document.documentElement.setAttribute('data-theme',_t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
 </head>
@@ -2281,7 +2344,7 @@ const api = {
         if (Array.isArray(saved.exam_attempts)) this.demo.exam_attempts = saved.exam_attempts;
       }
       const logged = saved && saved.session;
-      if (DEMO_ROLE === 'admin') this.session = { id: 'u-admin', name: 'أ. حجازي الرائد', phone: '01000000000', role: 'admin', grade_id: null };
+      if (DEMO_ROLE === 'admin') this.session = { id: 'u-admin', name: 'أ. حجازي الرائد', phone: '01000000000', role: 'admin', grade_id: null, permissions: [], is_owner: true };
       else if (logged && logged.role === 'student') this.session = logged;
       else this.session = null;
       if (this.session) await this.startSession();
@@ -2316,7 +2379,7 @@ const api = {
     if (this.mode !== 'live' || !this.sb || !uid) return { error: true };
     for (let i = 0; i < 3; i++) {
       let res = null;
-      try { res = await this.sb.from('profiles').select('id,full_name,phone,role,grade_id').eq('id', uid).maybeSingle(); }
+      try { res = await this.sb.from('profiles').select('id,full_name,phone,role,grade_id,permissions,is_owner').eq('id', uid).maybeSingle(); }
       catch (e) { return { error: true }; }
       if (!res || res.error) return { error: true };
       if (res.data) return { row: res.data };
@@ -2367,7 +2430,9 @@ const api = {
       name: (p && p.full_name) || (s.user.user_metadata && s.user.user_metadata.full_name) || 'طالب',
       phone: (p && p.phone) || '',
       role: (p && p.role) || 'student',
-      grade_id: p && p.grade_id
+      grade_id: p && p.grade_id,
+      permissions: (p && Array.isArray(p.permissions)) ? p.permissions : [],
+      is_owner: !!(p && p.is_owner)
     };
   },
   demoPersist() {
@@ -2924,6 +2989,33 @@ const api = {
     const { data, error } = await this.sb.rpc('admin_student_progress');
     if (error) throw error;
     return data || [];
+  },
+
+  async listStaff() {
+    if (this.mode === 'demo') return demoStaff();
+    const { data, error } = await this.sb.rpc('admin_list_staff');
+    if (error) throw error;
+    return data || [];
+  },
+  async promoteStaff(phone, name, perms) {
+    if (this.mode === 'demo') return;
+    const { error } = await this.sb.rpc('admin_promote_staff', { p_phone: normPhone(phone), p_name: name, p_permissions: perms || [] });
+    if (error) throw error;
+  },
+  async setStaffPerms(userId, perms) {
+    if (this.mode === 'demo') return;
+    const { error } = await this.sb.rpc('admin_set_permissions', { p_user: userId, p_permissions: perms || [] });
+    if (error) throw error;
+  },
+  async demoteStaff(userId) {
+    if (this.mode === 'demo') return;
+    const { error } = await this.sb.rpc('admin_demote_staff', { p_user: userId });
+    if (error) throw error;
+  },
+  async deleteStaff(userId) {
+    if (this.mode === 'demo') return;
+    const { error } = await this.sb.rpc('admin_delete_staff', { p_user: userId });
+    if (error) throw error;
   },
 
   async signUp({ name, phone, password, grade_id, guardian_phone }) {
@@ -3511,13 +3603,13 @@ async function viewFavorites() {
 function drawerItems(key) {
   const s = api.session;
   let list;
-  if (s && s.role === 'admin') list = [
-    { k: 'admin', h: '#/admin', t: 'لوحة التحكم', i: 'grid' },
-    { k: 'forum', h: '#/admin/forum', t: 'المنتدى', i: 'users' },
-    { k: 'sugg', h: '#/admin/suggestions', t: 'المقترحات', i: 'spark' },
-    { k: 'home', h: '#/', t: 'الرئيسية', i: 'home' },
-    { k: 'courses', h: '#/grades', t: 'الكورسات', i: 'book' }
-  ];
+  if (s && s.role === 'admin') {
+    list = [{ k: 'admin', h: '#/admin', t: 'لوحة التحكم', i: 'grid' }];
+    if (can('forum.view')) list.push({ k: 'forum', h: '#/admin/forum', t: 'المنتدى', i: 'users' });
+    if (can('suggestions.view')) list.push({ k: 'sugg', h: '#/admin/suggestions', t: 'المقترحات', i: 'spark' });
+    list.push({ k: 'home', h: '#/', t: 'الرئيسية', i: 'home' });
+    list.push({ k: 'courses', h: '#/grades', t: 'الكورسات', i: 'book' });
+  }
   else if (!s) list = [
     { k: 'home', h: '#/', t: 'الرئيسية', i: 'home' },
     { k: 'courses', h: '#/grades', t: 'الصفوف', i: 'book' },
@@ -4278,6 +4370,7 @@ async function viewAccount() {
         <div class="acc-list">
           <button class="acc-row" data-act="theme">${ic('spark')}<span>الوضع ${dark ? 'الفاتح' : 'الداكن'}</span>${ic('chevron')}</button>
           <a class="acc-row" href="#/dashboard">${ic('book')}<span>كورساتي وتقدمي</span>${ic('chevron')}</a>
+          ${s.role === 'admin' ? `<button class="acc-row" data-act="acc-pass">${ic('key')}<span>تغيير كلمة المرور</span>${ic('chevron')}</button>` : ''}
           <button class="acc-row danger" data-act="logout">${ic('logout')}<span>تسجيل الخروج</span>${ic('chevron')}</button>
         </div>
       </section>
@@ -4866,6 +4959,81 @@ let OPEN_LESSONS = new Set();
 let SALES_SEL = new Set();
 let SALES_ROWS = [];
 
+const PERM_GROUPS = [
+  ['الكورسات', [
+    ['courses.view', 'يشوف الكورسات'],
+    ['courses.edit', 'يضيف ويعدل الكورسات'],
+    ['courses.delete', 'يمسح الكورسات'],
+    ['courses.publish', 'ينشر ويخفي الكورسات']
+  ]],
+  ['الدروس والعناصر', [
+    ['lessons.edit', 'يضيف ويعدل الدروس والعناصر'],
+    ['lessons.delete', 'يمسح الدروس والعناصر']
+  ]],
+  ['الامتحانات', [
+    ['exams.view', 'يشوف الامتحانات'],
+    ['exams.edit', 'يضيف ويعدل الامتحانات'],
+    ['exams.delete', 'يمسح الامتحانات'],
+    ['exams.results', 'يشوف إجابات الطلبة']
+  ]],
+  ['الطلبة', [
+    ['students.view', 'يشوف الطلبة'],
+    ['students.edit', 'يعدل بيانات الطلبة'],
+    ['students.delete', 'يمسح طالب'],
+    ['students.subscription', 'يفتح ويجدد اشتراك'],
+    ['students.password', 'يغيّر باسورد'],
+    ['students.session', 'يقفل جلسة']
+  ]],
+  ['الفلوس والتقارير', [
+    ['money.view', 'يشوف الإيراد']
+  ]],
+  ['المنتدى', [
+    ['forum.view', 'يشوف المنتدى'],
+    ['forum.moderate', 'يرد ويحذف في المنتدى']
+  ]],
+  ['الاقتراحات والبنك', [
+    ['suggestions.view', 'يشوف الاقتراحات'],
+    ['suggestions.edit', 'يعدل الاقتراحات']
+  ]],
+  ['الإعدادات', [
+    ['settings.view', 'يشوف الإعدادات'],
+    ['settings.edit', 'يعدل الإعدادات']
+  ]]
+];
+
+const ADM_TAB_PERM = {
+  grades: ['courses.view', 'courses.edit'],
+  courses: ['courses.view', 'courses.edit'],
+  lessons: ['lessons.edit', 'courses.view'],
+  students: ['students.view'],
+  forum: ['forum.view'],
+  suggestions: ['suggestions.view'],
+  follow: ['students.view'],
+  exams: ['exams.view', 'exams.edit', 'exams.delete', 'exams.results'],
+  sales: ['money.view'],
+  settings: ['settings.view', 'settings.edit'],
+  permissions: ['admins.manage']
+};
+
+function isOwner() { return !!(api.session && api.session.is_owner); }
+function can(perm) {
+  const s = api.session;
+  if (!s) return false;
+  if (s.is_owner) return true;
+  const list = Array.isArray(s.permissions) ? s.permissions : [];
+  return list.indexOf(perm) > -1;
+}
+function admTabs() {
+  const out = [];
+  if (isOwner()) out.push(['permissions', 'الصلاحيات']);
+  ADM_TABS.forEach(function (t) {
+    if (t[0] === 'permissions') return;
+    const need = ADM_TAB_PERM[t[0]];
+    if (!need || need.some(function (p) { return can(p); })) out.push(t);
+  });
+  return out;
+}
+
 const ADM_TABS = [['overview', 'نظرة عامة'], ['grades', 'الصفوف'], ['courses', 'الكورسات'], ['lessons', 'الدروس'], ['students', 'الطلاب'], ['forum', 'المنتدى'], ['suggestions', 'المقترحات'], ['follow', 'المتابعة'], ['exams', 'الامتحانات'], ['sales', 'الاشتراكات'], ['settings', 'الإعدادات']];
 let EDIT = { course: null, lesson: null, item: null };
 let EXAMRES = null;
@@ -4993,16 +5161,21 @@ async function viewAdmin(tab, query, sub) {
   if (!s) return `<div class="wrap">${lockedPanel('لازم تدخل الأول', 'سجّل دخولك بحساب المدرس.', `<a class="btn btn-p" href="#/login">دخول</a>`)}</div>`;
   if (s.role !== 'admin') return `<div class="wrap">${lockedPanel('الصفحة دي للمدرس', 'حسابك حساب طالب، مفيش صلاحية للوحة التحكم.', `<a class="btn btn-p" href="#/">الرئيسية</a>`)}</div>`;
   tab = tab || 'overview';
-  const [grades, allCourses, students, counts] = await Promise.all([api.grades(), api.allCourses(), api.students(), api.lessonCounts()]);
-  S.grades = grades;
-
+  const tabs = admTabs();
   const head = `<div class="adm-hd">
-      <div><h1>لوحة التحكم</h1><div style="font-size:12.5px;color:var(--muted)">${esc(s.name)} · ${esc(s.phone || '')}</div></div>
-      <span class="pill g">${ic('crown')} مدرس</span>
+      <div><h1>${tab === 'permissions' ? 'الصلاحيات' : 'لوحة التحكم'}</h1><div style="font-size:12.5px;color:var(--muted)">${esc(s.name)} · ${esc(s.phone || '')}</div></div>
+      <span class="pill g">${ic('crown')} ${isOwner() ? 'مدرس' : 'مشرف'}</span>
     </div>
     <div class="tabs" style="margin-bottom:18px">
-      ${ADM_TABS.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="location.hash='#/admin/${k}'">${l}</button>`).join('')}
+      ${tabs.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="location.hash='#/admin/${k}'">${l}</button>`).join('')}
     </div>`;
+
+  if (!tabs.some(function (t) { return t[0] === tab; })) {
+    return `<div class="wrap adm">${head}${lockedPanel('الصفحة دي مش متاحة لحسابك', 'محتاج صلاحية من المالك عشان تفتحها. كلّم أ. حجازي لو محتاجها.', `<a class="btn btn-p" href="#/admin">لوحة التحكم</a>`)}</div>`;
+  }
+
+  const [grades, allCourses, students, counts] = await Promise.all([api.grades(), api.allCourses(), api.students(), api.lessonCounts()]);
+  S.grades = grades;
 
   let body = '';
   if (tab === 'overview') {
@@ -5282,6 +5455,10 @@ async function viewAdmin(tab, query, sub) {
     </div>`;
   }
 
+  if (tab === 'permissions') {
+    body = await admPermissions();
+  }
+
   if (tab === 'forum') {
     body = sub ? await admForumThread(sub, students, allCourses) : await admForumList(students, allCourses);
   }
@@ -5290,7 +5467,179 @@ async function viewAdmin(tab, query, sub) {
     body = await admSuggestions();
   }
 
-  return `<div class="wrap adm">${head}${body}</div>`;
+  return `<div class="wrap adm${tab === 'permissions' ? ' adm-perm' : ''}">${head}${body}</div>`;
+}
+
+let PM_STAFF = null;
+let PM_SEL = null;
+
+function demoStaff() {
+  return [
+    { id: 'u-admin', full_name: 'أ. حجازي الرائد', phone: '01000000000', role: 'admin', is_owner: true, permissions: [], created_at: '2026-09-01' },
+    { id: 'u-staff-1', full_name: 'محمد سيد', phone: '01123456789', role: 'admin', is_owner: false, permissions: ['courses.view', 'courses.edit'], created_at: '2026-10-12' },
+    { id: 'u-staff-2', full_name: 'سارة أحمد', phone: '01234567890', role: 'admin', is_owner: false, permissions: ['students.view', 'students.edit'], created_at: '2026-11-03' }
+  ];
+}
+
+function pmPerms(m) {
+  const v = m && m.permissions;
+  if (Array.isArray(v)) return v.slice();
+  if (typeof v === 'string') { try { const a = JSON.parse(v); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  return [];
+}
+
+function pmTag(m) {
+  if (m && m.is_owner) return 'المالك';
+  const list = pmPerms(m);
+  for (let i = 0; i < PERM_GROUPS.length; i++) {
+    const g = PERM_GROUPS[i];
+    for (let j = 0; j < g[1].length; j++) {
+      if (list.indexOf(g[1][j][0]) > -1) return 'مشرف ' + g[0];
+    }
+  }
+  return 'مشرف';
+}
+
+function pmCur() {
+  if (!PM_STAFF || !PM_STAFF.length) return null;
+  return PM_STAFF.find(function (m) { return String(m.id) === String(PM_SEL); }) || PM_STAFF[0];
+}
+
+function pmRowActs(m) {
+  if (!isOwner() || !m || m.is_owner) return '';
+  return `<div class="pm-rowacts">
+      <button class="pm-act" type="button" data-act="pm-pw" data-id="${esc(m.id)}" data-name="${esc(m.full_name || '')}" data-phone="${esc(m.phone || '')}">تغيير كلمة المرور</button>
+      <button class="pm-act" type="button" data-act="pm-demote" data-id="${esc(m.id)}" data-name="${esc(m.full_name || '')}">إلغاء الأدمن</button>
+      <button class="pm-act red" type="button" data-act="pm-del" data-id="${esc(m.id)}" data-name="${esc(m.full_name || '')}">حذف الحساب</button>
+    </div>`;
+}
+
+function pmListRows() {
+  const cur = pmCur();
+  return (PM_STAFF || []).map(function (m) {
+    const on = !!cur && String(m.id) === String(cur.id);
+    return `<div class="pm-item${on ? ' on' : ''}">
+      <div class="pm-row" data-act="pm-pick" data-id="${esc(m.id)}">
+        <span class="pm-av${m.is_owner ? ' own' : ''}">${esc(initials(m.full_name))}</span>
+        <span class="pm-id"><b>${esc(m.full_name || 'بدون اسم')}</b><i dir="ltr">${esc(m.phone || '')}</i></span>
+        <span class="pm-tag${m.is_owner ? ' own' : ''}">${esc(pmTag(m))}</span>
+      </div>
+      ${pmRowActs(m)}
+    </div>`;
+  }).join('');
+}
+
+function pmBoxes(m) {
+  const list = pmPerms(m);
+  const owner = !!(m && m.is_owner);
+  return PERM_GROUPS.map(function (g) {
+    const rows = g[1].map(function (p) {
+      const on = owner || list.indexOf(p[0]) > -1;
+      return `<label class="pm-opt${owner ? ' lk' : ''}"><span>${esc(p[1])}</span><input type="checkbox" name="perm" value="${esc(p[0])}"${on ? ' checked' : ''}${owner ? ' disabled' : ''}></label>`;
+    }).join('');
+    const extra = (owner && g[0] === 'الإعدادات')
+      ? `<label class="pm-opt lk"><span>إدارة الأدمنز والصلاحيات</span><input type="checkbox" checked disabled></label>`
+      : '';
+    return `<div class="pm-grp"><h4>${esc(g[0])}</h4>${rows}${extra}</div>`;
+  }).join('');
+}
+
+function pmCard() {
+  const m = pmCur();
+  if (!m) return `<div class="pm-empty">مفيش حسابات أدمن غيرك. اضغط «ضيف أدمن» وابعتله رقمه.</div>`;
+  const owner = !!m.is_owner;
+  const n = pmPerms(m).length;
+  return `<div class="pm-main-hd">
+      <div><b>${esc(m.full_name || 'بدون اسم')}</b><i>${owner ? 'المالك — كل الصلاحيات مفتوحة عليه' : (n ? arNum(n) + ' صلاحية' : 'مفيش صلاحيات')}</i></div>
+      <span class="pm-av lg${owner ? ' own' : ''}">${esc(initials(m.full_name))}</span>
+    </div>
+    <div class="pm-grid">${pmBoxes(m)}</div>
+    <div class="pm-ft">
+      <div class="pm-hint">${owner ? 'حساب المالك مينفعش تتشال منه صلاحية إدارة الأدمنز.' : 'اللي مش متعلم عليه مش هيشوف الصفحة ولا يقدر يعملها.'}</div>
+      <div class="pm-btns">
+        <button class="btn btn-p" type="button" data-act="pm-save">حفظ</button>
+        <button class="btn btn-g" type="button" data-act="pm-reset">إلغاء</button>
+      </div>
+    </div>`;
+}
+
+function pmInner() {
+  const note = api.mode === 'demo'
+    ? `<div class="pm-note">${ic('alert')}<span>الوضع التجريبي: الصلاحيات هنا للعرض بس، مفيش حفظ على السيرفر.</span></div>`
+    : '';
+  return `${note}<div class="pm-cols">
+    <aside class="panel pm-list">
+      <div class="pm-list-hd"><b>حسابات الأدمن</b><span class="pm-count">${arNum((PM_STAFF || []).length)}</span></div>
+      ${pmListRows() || '<div class="pm-empty">مفيش حسابات.</div>'}
+    </aside>
+    <section class="panel pm-main" id="pmMain">${pmCard()}</section>
+  </div>`;
+}
+
+function pmPaint() {
+  const root = document.getElementById('pmRoot');
+  if (root) root.innerHTML = pmInner();
+}
+
+function pmChecked(scope) {
+  const box = scope || document;
+  return Array.prototype.slice.call(box.querySelectorAll('input[name="perm"]'))
+    .filter(function (i) { return i.checked; })
+    .map(function (i) { return i.value; });
+}
+
+function pmKeepEdits() {
+  const m = pmCur();
+  const box = document.getElementById('pmMain');
+  if (!m || !box || m.is_owner) return;
+  m.permissions = pmChecked(box);
+}
+
+async function admPermissions() {
+  let err = '';
+  try { PM_STAFF = await api.listStaff(); }
+  catch (e) { PM_STAFF = []; err = (e && e.message) || 'مش قادر أجيب حسابات الأدمن'; }
+  if (!Array.isArray(PM_STAFF)) PM_STAFF = [];
+  if (!PM_STAFF.some(function (m) { return String(m.id) === String(PM_SEL); })) {
+    const own = PM_STAFF.find(function (m) { return m.is_owner; }) || PM_STAFF[0] || null;
+    PM_SEL = own ? own.id : null;
+  }
+  return `<div class="pm-hd">
+      <p>حدد لكل أدمن إيه اللي يقدر يعمله. اللي مش متعلم عليه مش هيشوفه ولا يقدر يعمله.</p>
+      <button class="btn pm-add" type="button" data-act="pm-new">${ic('plus')} ضيف أدمن</button>
+    </div>
+    ${err ? `<div class="pm-note bad">${ic('alert')}<span>${esc(err)}</span></div>` : ''}
+    <div id="pmRoot">${pmInner()}</div>`;
+}
+
+function staffPassForm(p) {
+  const self = !!p.self;
+  openModal(`<div class="mbox-hd"><h3>${self ? 'تغيير كلمة المرور' : 'كلمة سر الأدمن'}</h3><button class="mbox-x" type="button" onclick="closeModal()">${ic('close')}</button></div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:14px"><b style="color:var(--txt2)">${esc(p.full_name || '')}</b>${p.phone ? ' · ' + esc(p.phone) : ''}</div>
+    <div class="field"><label for="sppw">كلمة المرور الجديدة <span style="color:var(--muted2);font-weight:400">(6 حروف على الأقل)</span></label>
+      <input class="input" id="sppw" name="password" type="password" dir="ltr" autocomplete="new-password" spellcheck="false" style="text-align:left" placeholder="••••••••">
+    </div>
+    <div class="mbox-ft">
+      <button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-p" type="button" data-act="pm-pw-save" data-id="${esc(p.id || '')}">حفظ</button>
+    </div>`);
+  setTimeout(function () { const i = $('#sppw'); if (i) i.focus(); }, 80);
+}
+
+function staffForm() {
+  openModal(`<div class="mbox-hd"><h3>ضيف أدمن</h3><button class="mbox-x" type="button" onclick="closeModal()">${ic('close')}</button></div>
+    <form data-form="staff" novalidate>
+      <div class="pm-modal-hint">عندك حساب بالرقم ده قبل كده؟ <button class="pm-act" type="button" data-act="staff-promote">رقّيه أدمن بالصلاحيات اللي تحت</button></div>
+      <div class="field"><label for="st-name">الاسم</label><input class="input" id="st-name" name="name" type="text" autocomplete="off" placeholder="اسم الأدمن بالكامل"></div>
+      <div class="field"><label for="st-phone">الموبايل</label><input class="input" id="st-phone" name="phone" type="tel" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right"></div>
+      <div class="field"><label for="st-pass">كلمة السر</label><input class="input" id="st-pass" name="password" type="password" autocomplete="new-password" placeholder="6 حروف على الأقل" dir="ltr" style="text-align:right"></div>
+      <div class="field"><label>الصلاحيات</label><div class="pm-grid in-modal">${pmBoxes(null)}</div></div>
+      <div class="mbox-ft">
+        <button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button>
+        <button class="btn btn-p" type="submit">ضيف الأدمن</button>
+      </div>
+    </form>`, 'wide');
+  setTimeout(function () { const i = $('#st-name'); if (i) i.focus(); }, 80);
 }
 
 var GRANT_STU = null;
@@ -6459,6 +6808,101 @@ document.addEventListener('click', async (e) => {
       toast('الحساب اتحذف خلاص');
       render(); return;
     }
+    if (act === 'pm-pick') {
+      const id = el.dataset.id;
+      if (String(id) !== String(PM_SEL)) { pmKeepEdits(); PM_SEL = id; pmPaint(); }
+      return;
+    }
+    if (act === 'pm-save') {
+      const m = pmCur();
+      if (!m) return;
+      if (m.is_owner) { toast('حساب المالك مش بيتعدل'); return; }
+      const list = pmChecked(document.getElementById('pmMain'));
+      el.disabled = true;
+      try {
+        await api.setStaffPerms(m.id, list);
+        m.permissions = list;
+        toast(api.mode === 'demo' ? 'الوضع التجريبي، مفيش حفظ' : 'الصلاحيات اتحفظت');
+        pmPaint();
+      } catch (err) {
+        toast((err && err.message) || 'مش قادر أحفظ الصلاحيات', 'err');
+      }
+      el.disabled = false;
+      return;
+    }
+    if (act === 'pm-reset') { render(); return; }
+    if (act === 'pm-new') { staffForm(); return; }
+    if (act === 'pm-pw') {
+      staffPassForm({ id: el.dataset.id, full_name: el.dataset.name, phone: el.dataset.phone });
+      return;
+    }
+    if (act === 'pm-pw-save') {
+      const v = (($('#sppw') || {}).value || '').trim();
+      if (v.length < 6) { toast('كلمة المرور 6 حروف على الأقل', 'err'); return; }
+      el.disabled = true;
+      try {
+        await api.setStudentPassword(el.dataset.id, v);
+        closeModal();
+        toast(api.mode === 'demo' ? 'الوضع التجريبي، مفيش حفظ' : 'كلمة المرور اتغيّرت');
+      } catch (err) {
+        toast((err && err.message) || 'مش قادر أغيّر كلمة المرور', 'err');
+        el.disabled = false;
+      }
+      return;
+    }
+    if (act === 'pm-demote') {
+      const nm = el.dataset.name || 'الأدمن';
+      if (!confirm('تشيل صلاحية الأدمن عن ' + nm + '؟ حسابه هيفضل موجود كطالب عادي.')) return;
+      el.disabled = true;
+      try {
+        await api.demoteStaff(el.dataset.id);
+        toast(api.mode === 'demo' ? 'الوضع التجريبي، مفيش حفظ' : 'اتشال من الأدمنز');
+        PM_SEL = null;
+        render();
+      } catch (err) {
+        toast((err && err.message) || 'مش قادر أشيله من الأدمنز', 'err');
+        el.disabled = false;
+      }
+      return;
+    }
+    if (act === 'pm-del') {
+      if (!confirm('هيتحذف الحساب وكل بياناته، متأكد؟')) return;
+      el.disabled = true;
+      try {
+        await api.deleteStaff(el.dataset.id);
+        toast(api.mode === 'demo' ? 'الوضع التجريبي، مفيش حفظ' : 'الحساب اتحذف');
+        PM_SEL = null;
+        render();
+      } catch (err) {
+        toast((err && err.message) || 'مش قادر أحذف الحساب', 'err');
+        el.disabled = false;
+      }
+      return;
+    }
+    if (act === 'staff-promote') {
+      const nm = (($('#st-name') || {}).value || '').trim();
+      const ph = normPhone((($('#st-phone') || {}).value || ''));
+      const perms = pmChecked(document.getElementById('mbox'));
+      if (nm.length < 3) { toast('اكتب اسم الأدمن كامل', 'err'); return; }
+      if (!PHONE_RE.test(ph)) { toast(PHONE_MSG, 'err'); return; }
+      if (api.mode === 'demo') { closeModal(); toast('الوضع التجريبي، مفيش حفظ'); return; }
+      el.disabled = true;
+      try {
+        await api.promoteStaff(ph, nm, perms);
+        closeModal();
+        toast('الأدمن اتضاف');
+        PM_SEL = null;
+        render();
+      } catch (err) {
+        toast((err && err.message) || 'مش قادر أرقّيه أدمن', 'err');
+        el.disabled = false;
+      }
+      return;
+    }
+    if (act === 'acc-pass') {
+      staffPassForm({ id: api.session && api.session.id, full_name: (api.session && api.session.name) || '', phone: (api.session && api.session.phone) || '', self: true });
+      return;
+    }
     if (act === 'expired-login') {
       const d = document.getElementById('expired');
       if (d) d.remove();
@@ -6682,6 +7126,32 @@ document.addEventListener('submit', async (e) => {
       }
       toast('أهلاً ' + (sa.name || ''));
       go('/admin'); render(); return;
+    }
+    if (kind === 'staff') {
+      const perms = pmChecked(form);
+      const nm = String(fd.name || '').trim();
+      const ph = normPhone(fd.phone || '');
+      const pw = String(fd.password || '');
+      if (nm.length < 3) throw new Error('اكتب اسم الأدمن كامل.');
+      if (!PHONE_RE.test(ph)) throw new Error(PHONE_MSG);
+      if (pw.length < 6) throw new Error('كلمة السر 6 حروف على الأقل.');
+      if (api.mode === 'demo') { closeModal(); toast('الوضع التجريبي، مفيش حفظ'); return; }
+      if (!window.supabase) throw new Error('مكتبة Supabase مش محمّلة، جرّب تحديث الصفحة.');
+      const tmp = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+      const up = await tmp.auth.signUp({ email: emailFor(ph), password: pw, options: { data: { full_name: nm, phone: ph } } });
+      if (up.error) {
+        const m = String(up.error.message || '');
+        if (!/already|exists|registered/i.test(m)) throw new Error(arAuthError(m));
+        // الحساب موجود: نسأله الأول قبل ما نرقّيه
+        if (!confirm('الرقم ' + ph + ' معمول بيه حساب بالفعل على المنصة.\nتحب نرقّيه أدمن بالصلاحيات اللي مختارها؟')) return;
+      }
+      await api.promoteStaff(ph, nm, perms);
+      try { await tmp.auth.signOut({ scope: 'local' }); } catch (e) { }
+      closeModal();
+      toast('الأدمن اتضاف');
+      PM_SEL = null;
+      render();
+      return;
     }
     if (kind === 'grade') {
       await api.saveGrade({ id: fd.id || null, name: fd.name, sort: fd.sort });
@@ -7634,7 +8104,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-24-a';
+  var BUILD = '2026-12-24-d';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
