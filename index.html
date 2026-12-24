@@ -7578,7 +7578,7 @@ function showExpired() {
 }
 
 /* ---------- 21. التشغيل ---------- */
-window.addEventListener('hashchange', () => { render(); });
+window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS = new Set(); render(); });
 
 (async function boot() {
   $('#yr').textContent = new Date().getFullYear();
