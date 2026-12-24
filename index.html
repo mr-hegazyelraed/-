@@ -1857,6 +1857,8 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
   .fav-btn{padding:6px 10px; font-size:11px}
   .share-btn{width:32px; height:32px; border-radius:10px}
 }
+.mbox.wide{max-width:900px}
+.mbox.wide .tbl th,.mbox.wide .tbl td{white-space:nowrap}
 </style>
 <script>try{var _t=localStorage.getItem('raed_theme');document.documentElement.setAttribute('data-theme',_t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
 </head>
@@ -2134,7 +2136,7 @@ function toast(msg, kind) {
   setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(8px)'; t.style.transition = '.3s'; }, 2600);
   setTimeout(() => t.remove(), 3000);
 }
-function openModal(html) { $('#mbox').innerHTML = html; $('#modal').hidden = false; document.body.style.overflow = 'hidden'; }
+function openModal(html, cls) { const m = $('#mbox'); m.className = 'mbox' + (cls ? ' ' + cls : ''); m.innerHTML = html; $('#modal').hidden = false; document.body.style.overflow = 'hidden'; }
 function closeModal() { $('#modal').hidden = true; $('#mbox').innerHTML = ''; document.body.style.overflow = ''; }
 let _mdDown = null;
 document.addEventListener('pointerdown', (e) => { _mdDown = (e.target && e.target.id === 'modal') ? e.target : null; }, true);
@@ -2760,7 +2762,7 @@ const api = {
     const uid = this.session && this.session.id;
     let r = rows.find(x => String(x.exam_id) === String(examId) && x.user_id === uid);
     if (!r) {
-      r = { exam_id: String(examId), user_id: uid, status: 'open', remaining_seconds: null, spent_seconds: 0, paused_at: null, deadline_at: null, updated_at: new Date().toISOString() };
+      r = { exam_id: String(examId), user_id: uid, status: 'open', remaining_seconds: null, spent_seconds: 0, paused_at: null, deadline_at: null, pauses: [], first_started_at: new Date().toISOString(), finished_at: null, updated_at: new Date().toISOString() };
       rows.push(r);
     }
     return r;
@@ -2770,6 +2772,7 @@ const api = {
       const r = this._demoSession(examId);
       const wasPaused = r.status === 'paused';
       r.status = 'open'; r.paused_at = null; r.updated_at = new Date().toISOString();
+      if (!r.first_started_at) r.first_started_at = new Date().toISOString();
       this.demoPersist();
       return { status: 'open', remaining_seconds: r.remaining_seconds, spent_seconds: r.spent_seconds || 0, deadline_at: r.deadline_at || null, resumed: wasPaused };
     }
@@ -2783,7 +2786,11 @@ const api = {
   async examSessionPause(examId, remaining, spent) {
     if (this.mode === 'demo') {
       const r = this._demoSession(examId);
-      Object.assign(r, { status: 'paused', remaining_seconds: Number(remaining) || 0, spent_seconds: Number(spent) || 0, paused_at: new Date().toISOString(), updated_at: new Date().toISOString() });
+      const nowIso = new Date().toISOString();
+      if (!r.first_started_at) r.first_started_at = nowIso;
+      r.pauses = Array.isArray(r.pauses) ? r.pauses : [];
+      r.pauses.push(nowIso);
+      Object.assign(r, { status: 'paused', remaining_seconds: Number(remaining) || 0, spent_seconds: Number(spent) || 0, paused_at: nowIso, updated_at: nowIso });
       this.demoPersist();
       return true;
     }
@@ -2795,7 +2802,9 @@ const api = {
   async examSessionFinish(examId, spent) {
     if (this.mode === 'demo') {
       const r = this._demoSession(examId);
-      Object.assign(r, { status: 'done', remaining_seconds: 0, spent_seconds: Number(spent) || 0, paused_at: null, updated_at: new Date().toISOString() });
+      const nowIso = new Date().toISOString();
+      if (!r.first_started_at) r.first_started_at = nowIso;
+      Object.assign(r, { status: 'done', remaining_seconds: 0, spent_seconds: Number(spent) || 0, paused_at: null, finished_at: nowIso, updated_at: nowIso });
       this.demoPersist();
       return true;
     }
@@ -2826,7 +2835,9 @@ const api = {
         return {
           user_id: r.user_id, student_name: p.full_name || '', phone: p.phone || '',
           status: r.status, paused_at: r.paused_at || null, remaining_seconds: r.remaining_seconds,
-          spent_seconds: r.spent_seconds, deadline_at: r.deadline_at || null, updated_at: r.updated_at || null
+          spent_seconds: r.spent_seconds, deadline_at: r.deadline_at || null, updated_at: r.updated_at || null,
+          first_started_at: r.first_started_at || null, finished_at: r.finished_at || null,
+          pauses: Array.isArray(r.pauses) ? r.pauses : []
         };
       });
     }
@@ -3422,6 +3433,7 @@ function gradeShort(id) { const g = S.grades.find(x => x.id === id); return g ? 
 function disc(c) { const o = Number(c.old_price || 0), p = Number(c.price || 0); if (!o || o <= p) return 0; return Math.round((1 - p / o) * 100); }
 function fmtDate(d) { if (!d) return ''; try { return new Date(d).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return d; } }
 function fmtDateTime(d) { if (!d) return ''; try { return new Date(d).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return d; } }
+function fmtClock(d) { if (!d) return ''; try { return new Date(d).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
 function initials(n) { return String(n || '؟').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join(''); }
 
 function parseHash() {
@@ -6976,24 +6988,46 @@ async function examResultsModal(examId, title) {
     return '<span class="pill mut">—</span>';
   };
   const secs = (v) => (v === null || v === undefined || v === '') ? '—' : examCdText(Math.max(0, Math.round(Number(v))));
+  const pausesOf = (x) => {
+    let p = x ? x.pauses : null;
+    if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { p = []; } }
+    return Array.isArray(p) ? p.filter(Boolean) : [];
+  };
+  const durText = (v) => {
+    if (v === null || v === undefined || v === '' || isNaN(Number(v))) return '—';
+    let t = Math.max(0, Math.round(Number(v)));
+    const d = Math.floor(t / 86400); t -= d * 86400;
+    const h = Math.floor(t / 3600);  t -= h * 3600;
+    const m = Math.floor(t / 60);
+    const parts = [];
+    if (d) parts.push(arNum(d) + ' يوم');
+    if (h) parts.push(arNum(h) + ' ساعة');
+    if (m) parts.push(arNum(m) + ' دقيقة');
+    if (!parts.length) parts.push(arNum(Math.round(Number(v))) + ' ثانية');
+    return parts.join(' و');
+  };
   openModal(`<div class="mbox-hd"><h3>نتايج: ${esc(title || '')}</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
     <div style="padding:0 0 10px">${stuSearchBox('examres')}</div>
     <div class="sub" style="margin:0 0 6px">اسحب الجدول يمين/شمال عشان تشوف باقي الأعمدة.</div>
     <div style="max-height:58vh;overflow:auto;-webkit-overflow-scrolling:touch">
-      <table class="tbl tbl-sm" style="min-width:560px"><thead><tr><th>الطالب</th><th>الدرجة</th><th>متوقف؟</th><th>وقت التوقف</th><th>المتبقي</th><th>استغرق</th><th>التاريخ</th></tr></thead>
+      <table class="tbl tbl-sm" style="min-width:700px"><thead><tr><th>الطالب</th><th>الدرجة</th><th>عدد الإيقاف</th><th>وقت التوقف</th><th>استغرق</th><th>التاريخ</th><th style="text-align:center">الوقت</th></tr></thead>
       <tbody>${list.map(r => {
         const st = r.s ? r.s.status : 'done';
+        const ps = pausesOf(r.s);
+        const startAt = r.s ? (r.s.first_started_at || null) : null;
+        const endAt = (r.s && r.s.finished_at) || r.at || (r.s && r.s.updated_at) || null;
+        const elapsed = (startAt && endAt) ? Math.max(0, (new Date(endAt) - new Date(startAt)) / 1000) : null;
         return `<tr data-stu="${esc((r.name || '') + ' ' + (r.phone || ''))}">
         <td class="nm">${esc(r.name || '—')}<div class="sub" dir="ltr" style="text-align:right">${esc(r.phone || '')}</div></td>
         <td class="num">${r.score === null || r.score === undefined ? '<span class="sub">—</span>' : `<b>${arNum(Number(r.score))}</b> <span class="sub">من ${arNum(Number(r.total))}</span>`}</td>
-        <td>${stPill(st)}</td>
-        <td class="sub">${r.s && r.s.paused_at ? esc(fmtDateTime(r.s.paused_at)) : '—'}${r.s && r.s.deadline_at ? `<div class="sub" style="margin-top:3px">آخر ميعاد: ${esc(fmtDateTime(r.s.deadline_at))}</div>` : ''}</td>
-        <td class="num">${r.s ? secs(r.s.remaining_seconds) : '—'}</td>
-        <td class="num">${r.s ? secs(r.s.spent_seconds) : '—'}</td>
-        <td class="sub">${r.at ? esc(fmtDate(r.at)) : '—'}</td></tr>`;
+        <td class="num">${ps.length ? `<b>${arNum(ps.length)}</b>` : '<span class="sub">—</span>'}${st === 'paused' ? '<div class="sub" style="margin-top:3px;color:var(--gold)">متوقف الآن</div>' : (st === 'open' ? '<div class="sub" style="margin-top:3px">لسه بيمتحن</div>' : '')}</td>
+        <td class="sub" style="min-width:96px">${ps.length ? ps.map(t => esc(fmtClock(t))).join('<br>') : '—'}</td>
+        <td class="num" style="min-width:88px">${elapsed === null ? '—' : durText(elapsed)}${(elapsed !== null && st !== 'done') ? '<div class="sub" style="margin-top:3px">لسه</div>' : ''}</td>
+        <td class="sub">${r.at ? esc(fmtDate(r.at)) : '—'}</td>
+        <td class="sub" dir="ltr" style="min-width:78px;text-align:center">${r.at ? esc(fmtClock(r.at)) : '—'}</td></tr>`;
       }).join('') || '<tr><td colspan="7" style="color:var(--muted)">لسه محدش سلّم الامتحان.</td></tr>'}</tbody></table>
     </div>
-    <div class="mbox-ft"><span class="sub" style="margin-inline-end:auto">${arNum(rows.length)} تسليم${rows.length ? ' · المتوسط ' + arNum(avg) : ''}</span><button class="btn btn-g" type="button" onclick="closeModal()">إغلاق</button></div>`);
+    <div class="mbox-ft"><span class="sub" style="margin-inline-end:auto">${arNum(rows.length)} تسليم${rows.length ? ' · المتوسط ' + arNum(avg) : ''}</span><button class="btn btn-g" type="button" onclick="closeModal()">إغلاق</button></div>`, 'wide');
   stuSearchRestore();
 }
 
