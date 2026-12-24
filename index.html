@@ -622,6 +622,52 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
   .examnav{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 
+/* ---------- الامتحان: سؤال سؤال + صورة السؤال ---------- */
+#examForm .qcard.q-hidden{display:none}
+.examnav .qnav.cur{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.examqpos-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:0 2px}
+.examqpos{font-size:13px;font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums}
+.examqmk{font-size:11.5px;font-weight:600;color:var(--muted)}
+.examqbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.examqbar .btn{min-width:130px}
+.examqbar [hidden]{display:none!important}
+@media (max-width:420px){ .examqbar .btn{min-width:0;flex:1;padding-inline:8px} }
+.qimg{position:relative;display:block;margin:0 0 11px;border-radius:12px;overflow:hidden;background:var(--card2);border:1px solid var(--line)}
+.qimg img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain}
+.qimg-t{position:absolute;inset-inline:0;bottom:0;padding:18px 12px 9px;font-size:12.5px;font-weight:700;line-height:1.7;color:#fff;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.8);background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.28) 52%,rgba(0,0,0,.92) 100%);word-break:break-word;overflow-wrap:anywhere}
+.qimg.sm img{max-height:150px;object-fit:cover}
+/* الساعة الدائرية — بتفضل مثبتة فوق وهو بيتنقل بين الأسئلة */
+.examcd-bar{position:sticky;top:var(--exam-hdr,60px);z-index:7;display:flex;align-items:center;gap:11px;
+  margin:-16px -16px 12px;padding:8px 14px;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0;
+  background:rgba(var(--paper),.88);-webkit-backdrop-filter:blur(12px) saturate(1.15);backdrop-filter:blur(12px) saturate(1.15)}
+.examcd{position:relative;display:flex;align-items:center;justify-content:center;flex:none}
+.examcd-ring{position:relative;width:52px;height:52px;display:grid;place-items:center}
+.examcd-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.examcd-ring circle{fill:none;stroke-width:6.5}
+.examcd-bg{stroke:rgba(var(--ink),.11)}
+.examcd-arc{stroke:#059669;stroke-linecap:round;stroke-dasharray:276.46;stroke-dashoffset:0;transition:stroke-dashoffset .9s linear,stroke .3s}
+.examcd.w-amber .examcd-arc{stroke:#F59E0B}
+.examcd.w-red .examcd-arc{stroke:#EF4444}
+.examcd .examcd-num{position:relative;font-size:10.5px;font-weight:800;letter-spacing:0;line-height:1;color:var(--txt);font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+.examcd.w-amber .examcd-num{color:#D97706}
+.examcd.w-red .examcd-num{color:#DC2626}
+.examcd-info{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.examqpos{font-size:13px;font-weight:800;color:var(--txt);line-height:1.55}
+.examqmk{font-size:11px;font-weight:600;color:var(--muted);line-height:1.55}
+@media (min-width:640px){ .examcd-ring{width:58px;height:58px} .examcd .examcd-num{font-size:12px} .examqpos{font-size:14px} }
+.qcard .qfoot{display:flex;justify-content:flex-start;margin-top:10px}
+.qopt{flex-wrap:wrap}
+.qopt.bad{border-color:rgba(214,69,61,.55);background:rgba(214,69,61,.07)}
+.qtick{flex:none;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid transparent}
+.tbl-sm{font-size:11.5px}
+.tbl-sm th,.tbl-sm td{padding:7px 6px}
+.optrow{display:flex;flex-direction:column;gap:5px;margin-bottom:9px}
+.optrow .optnote{font-size:12px;padding-top:7px;padding-bottom:7px}
+.qtick.ok{color:#059669;background:rgba(5,150,105,.12);border-color:rgba(5,150,105,.35)}
+.qtick.bad{color:#DC2626;background:rgba(220,38,38,.1);border-color:rgba(220,38,38,.35)}
+.qnote{flex-basis:100%;margin-top:7px;padding:8px 10px;border-radius:9px;background:rgba(var(--ink),.045);border-inline-start:3px solid var(--gold);font-size:12px;line-height:1.85;color:var(--txt2);font-weight:500}
+.qthumb{display:block;width:100%;max-height:120px;object-fit:cover;border-radius:10px;border:1px solid var(--line);margin-top:8px}
+
 /* ============ الوضع الداكن ============ */
 [data-theme="dark"]{
   --bg:#060807; --bg2:#090D0B; --card:#0B100D; --card2:#0F1512; --card3:#131A16;
@@ -2119,14 +2165,15 @@ function demoSeed() {
   ];
   exams.find(v => v.id === 'x2').lesson_id = (lessons.find(l => l.course_id === 'c2') || {}).id || null;
   const exam_questions = [
-    { id: 'q1', exam_id: 'x1', qtext: 'ناتج ٢ + ٣ = ؟', options: ['٤', '٥', '٦', '٧'], correct: 1, marks: 2, sort: 1 },
-    { id: 'q2', exam_id: 'x1', qtext: 'المشتقة الأولى لـ س² هي؟', options: ['٢س', 'س', '٢', 'س² ÷ ٢'], correct: 0, marks: 3, sort: 2 },
-    { id: 'q3', exam_id: 'x2', qtext: 'عدد حدود مفكوك (س + ١)⁴ هو؟', options: ['٤', '٥', '٦', '٧'], correct: 1, marks: 2, sort: 1 },
-    { id: 'q4', exam_id: 'x2', qtext: 'قيمة |٢ + ٣ت| تساوي؟', options: ['٥', 'جذر ١٣', '١', '١٣'], correct: 1, marks: 3, sort: 2 }
+    { id: 'q1', exam_id: 'x1', qtext: 'ناتج ٢ + ٣ = ؟', options: ['٤', '٥', '٦', '٧'], correct: 1, marks: 2, sort: 1, image_url: '', img_title: '', option_notes: ['٤ مش ناتج جمع ٢ و٣', '', '٦ أكبر من الناتج بواحد', ''] },
+    { id: 'q2', exam_id: 'x1', qtext: 'المشتقة الأولى لـ س² هي؟', options: ['٢س', 'س', '٢', 'س² ÷ ٢'], correct: 0, marks: 3, sort: 2, image_url: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc2NDAnIGhlaWdodD0nMzYwJyB2aWV3Qm94PScwIDAgNjQwIDM2MCc+PHJlY3Qgd2lkdGg9JzY0MCcgaGVpZ2h0PSczNjAnIGZpbGw9JyNmNmYzZWMnLz48ZyBzdHJva2U9JyNjZGMzYWQnIHN0cm9rZS13aWR0aD0nMic+PGxpbmUgeDE9JzkwJyB5MT0nNDAnIHgyPSc5MCcgeTI9JzMwMCcvPjxsaW5lIHgxPSc3MCcgeTE9JzMwMCcgeDI9JzU4MCcgeTI9JzMwMCcvPjwvZz48cGF0aCBkPSdNOTAgMzAwIFEgMzM1IC0zMCA1ODAgMzAwJyBmaWxsPSdub25lJyBzdHJva2U9JyM4YjFlMmQnIHN0cm9rZS13aWR0aD0nNCcvPjxjaXJjbGUgY3g9JzkwJyBjeT0nMzAwJyByPSc1JyBmaWxsPScjOGIxZTJkJy8+PHRleHQgeD0nMzIwJyB5PSczNDAnIGZvbnQtZmFtaWx5PSdzYW5zLXNlcmlmJyBmb250LXNpemU9JzE3JyBmaWxsPScjNmI2MjUwJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJz55ID0geF4yPC90ZXh0Pjwvc3ZnPg==', img_title: 'شكل (١) — منحنى الدالة', option_notes: ['', 'س لوحدها مش مشتقة س²', '٢ مشتقة س² لازم فيها س', ''] },
+    { id: 'q3', exam_id: 'x2', qtext: 'عدد حدود مفكوك (س + ١)⁴ هو؟', options: ['٤', '٥', '٦', '٧'], correct: 1, marks: 2, sort: 1, image_url: '', img_title: '' },
+    { id: 'q4', exam_id: 'x2', qtext: 'قيمة |٢ + ٣ت| تساوي؟', options: ['٥', 'جذر ١٣', '١', '١٣'], correct: 1, marks: 3, sort: 2, image_url: '', img_title: '' }
   ];
   const exam_attempts = [];
+  const exam_sessions = [];   // { exam_id, user_id, status: open|paused|done, remaining_seconds, spent_seconds, paused_at, deadline_at }
   const settings = { payment_mode: 'trial' };
-  return { grades, courses, lessons, items, profiles, enrollments, progress, exams, exam_questions, exam_attempts, settings };
+  return { grades, courses, lessons, items, profiles, enrollments, progress, exams, exam_questions, exam_attempts, exam_sessions, settings };
 }
 
 function loadScript(src) {
@@ -2162,6 +2209,8 @@ const api = {
         if (saved.extraLessons) this.demo.lessons.push(...saved.extraLessons);
         if (saved.extraItems) this.demo.items.push(...saved.extraItems);
         if (saved.settings) Object.assign(this.demo.settings, saved.settings);
+        if (Array.isArray(saved.exam_sessions)) this.demo.exam_sessions = saved.exam_sessions;
+        if (Array.isArray(saved.exam_attempts)) this.demo.exam_attempts = saved.exam_attempts;
       }
       const logged = saved && saved.session;
       if (DEMO_ROLE === 'admin') this.session = { id: 'u-admin', name: 'أ. حجازي الرائد', phone: '01000000000', role: 'admin', grade_id: null };
@@ -2261,7 +2310,8 @@ const api = {
     try {
       localStorage.setItem(LS_KEY, JSON.stringify({
         session: this.session, enrollments: d.enrollments, progress: d.progress,
-        courses: changedCourses, extraLessons, extraItems, settings: d.settings
+        courses: changedCourses, extraLessons, extraItems, settings: d.settings,
+        exam_sessions: d.exam_sessions || [], exam_attempts: d.exam_attempts || []
       }));
     } catch (e) { }
   },
@@ -2520,11 +2570,51 @@ const api = {
     if (this.mode === 'demo') {
       return this.demo.exam_questions.filter(q => q.exam_id === examId)
         .sort((a, b) => a.sort - b.sort)
-        .map(q => ({ id: q.id, qtext: q.qtext, options: q.options, marks: q.marks, sort: q.sort }));
+        .map(q => ({ id: q.id, qtext: q.qtext, options: q.options, marks: q.marks, sort: q.sort, image_url: q.image_url || '', img_title: q.img_title || '' }));
     }
     const { data, error } = await this.sb.rpc('exam_take', { p_exam: examId });
     if (error) throw error;
     return data || [];
+  },
+  // مراجعة بعد التسليم: السؤال + اللي اختاره + الصح + ملاحظة الاختيار الغلط
+  async examReview(examId) {
+    if (this.mode === 'demo') {
+      const uid = this.session && this.session.id;
+      const at = this.demo.exam_attempts.filter(a => String(a.exam_id) === String(examId) && a.user_id === uid)
+        .sort((a, b) => String(b.submitted_at).localeCompare(String(a.submitted_at)))[0];
+      if (!at) return [];
+      const answers = at.answers || {};
+      return this.demo.exam_questions.filter(q => String(q.exam_id) === String(examId)).sort((a, b) => a.sort - b.sort).map(q => {
+        const chosen = (answers[q.id] === undefined || answers[q.id] === null) ? null : Number(answers[q.id]);
+        const notes = q.option_notes || [];
+        const note = (chosen !== null && chosen !== Number(q.correct)) ? (notes[chosen] || '') : '';
+        return { id: q.id, qtext: q.qtext, options: q.options || [], correct: Number(q.correct), chosen: chosen, marks: q.marks, image_url: q.image_url || '', img_title: q.img_title || '', note: note, sort: q.sort };
+      });
+    }
+    try {
+      const { data, error } = await this.sb.rpc('exam_review', { p_exam: examId });
+      if (error) return [];
+      return data || [];
+    } catch (e) { return []; }
+  },
+  // صور الأسئلة: RPC منفصل عشان exam_take تفضل زي ما هي
+  async examQImages(examId) {
+    const o = {};
+    if (this.mode === 'demo') {
+      this.demo.exam_questions.forEach(q => {
+        if (String(q.exam_id) !== String(examId) || !q.image_url) return;
+        o[String(q.id)] = { image_url: q.image_url, img_title: q.img_title || '' };
+      });
+      return o;
+    }
+    try {
+      const { data, error } = await this.sb.rpc('exam_take_images', { p_exam: examId });
+      if (error) return o;
+      (data || []).forEach(r => {
+        if (r && r.id && r.image_url) o[String(r.id)] = { image_url: r.image_url, img_title: r.img_title || '' };
+      });
+    } catch (e) { }
+    return o;
   },
   async examSubmit(examId, answers) {
     if (this.mode === 'demo') {
@@ -2537,6 +2627,88 @@ const api = {
     const { data, error } = await this.sb.rpc('exam_submit', { p_exam: examId, p_answers: answers });
     if (error) throw error;
     return data || [];
+  },
+  /* --- جلسة الامتحان: وقفة/استكمال/إنهاء (بتتخزن على السيرفر) --- */
+  _demoSession(examId) {
+    const rows = this.demo.exam_sessions || (this.demo.exam_sessions = []);
+    const uid = this.session && this.session.id;
+    let r = rows.find(x => String(x.exam_id) === String(examId) && x.user_id === uid);
+    if (!r) {
+      r = { exam_id: String(examId), user_id: uid, status: 'open', remaining_seconds: null, spent_seconds: 0, paused_at: null, deadline_at: null, updated_at: new Date().toISOString() };
+      rows.push(r);
+    }
+    return r;
+  },
+  async examSessionOpen(examId) {
+    if (this.mode === 'demo') {
+      const r = this._demoSession(examId);
+      const wasPaused = r.status === 'paused';
+      r.status = 'open'; r.paused_at = null; r.updated_at = new Date().toISOString();
+      this.demoPersist();
+      return { status: 'open', remaining_seconds: r.remaining_seconds, spent_seconds: r.spent_seconds || 0, deadline_at: r.deadline_at || null, resumed: wasPaused };
+    }
+    try {
+      const { data, error } = await this.sb.rpc('exam_session_open', { p_exam: examId });
+      if (error) return null;
+      const r = Array.isArray(data) ? data[0] : data;
+      return r || null;
+    } catch (e) { return null; }
+  },
+  async examSessionPause(examId, remaining, spent) {
+    if (this.mode === 'demo') {
+      const r = this._demoSession(examId);
+      Object.assign(r, { status: 'paused', remaining_seconds: Number(remaining) || 0, spent_seconds: Number(spent) || 0, paused_at: new Date().toISOString(), updated_at: new Date().toISOString() });
+      this.demoPersist();
+      return true;
+    }
+    try {
+      const { error } = await this.sb.rpc('exam_session_pause', { p_exam: examId, p_remaining: Number(remaining) || 0, p_spent: Number(spent) || 0 });
+      return !error;
+    } catch (e) { return false; }
+  },
+  async examSessionFinish(examId, spent) {
+    if (this.mode === 'demo') {
+      const r = this._demoSession(examId);
+      Object.assign(r, { status: 'done', remaining_seconds: 0, spent_seconds: Number(spent) || 0, paused_at: null, updated_at: new Date().toISOString() });
+      this.demoPersist();
+      return true;
+    }
+    try {
+      const { error } = await this.sb.rpc('exam_session_finish', { p_exam: examId, p_spent: Number(spent) || 0 });
+      return !error;
+    } catch (e) { return false; }
+  },
+  async myExamSessions() {
+    const o = {};
+    if (this.mode === 'demo') {
+      const uid = this.session && this.session.id;
+      (this.demo.exam_sessions || []).forEach(r => { if (r.user_id === uid) o[String(r.exam_id)] = r; });
+      return o;
+    }
+    try {
+      const { data, error } = await this.sb.rpc('exam_sessions_mine');
+      if (error) return o;
+      (data || []).forEach(r => { if (r && r.exam_id) o[String(r.exam_id)] = r; });
+    } catch (e) { }
+    return o;
+  },
+  async adminExamSessions(examId) {
+    if (this.mode === 'demo') {
+      const rows = this.demo.exam_sessions || [];
+      return rows.filter(r => String(r.exam_id) === String(examId)).map(r => {
+        const p = this.demo.profiles.find(x => x.id === r.user_id) || {};
+        return {
+          user_id: r.user_id, student_name: p.full_name || '', phone: p.phone || '',
+          status: r.status, paused_at: r.paused_at || null, remaining_seconds: r.remaining_seconds,
+          spent_seconds: r.spent_seconds, deadline_at: r.deadline_at || null, updated_at: r.updated_at || null
+        };
+      });
+    }
+    try {
+      const { data, error } = await this.sb.rpc('admin_exam_sessions', { p_exam: examId });
+      if (error) return [];
+      return data || [];
+    } catch (e) { return []; }
   },
   async adminExams() {
     if (this.mode === 'demo') {
@@ -2594,7 +2766,17 @@ const api = {
     }
     const { data, error } = await this.sb.rpc('admin_questions', { p_exam: examId });
     if (error) throw error;
-    return data || [];
+    const rows = data || [];
+    // صور الأسئلة من RPC منفصل (لو لسه ما اتعملش، الأسئلة بتفضل زي ما هي)
+    try {
+      const r2 = await this.sb.rpc('admin_question_images', { p_exam: examId });
+      if (!r2.error && Array.isArray(r2.data)) {
+        const m = {};
+        r2.data.forEach(r => { if (r && r.id) m[String(r.id)] = r; });
+        rows.forEach(r => { const x = m[String(r.id)]; r.image_url = x ? (x.image_url || '') : ''; r.img_title = x ? (x.img_title || '') : ''; r.option_notes = x ? (x.option_notes || []) : []; });
+      }
+    } catch (e) { }
+    return rows;
   },
   async adminQuestionSave(q) {
     if (this.mode === 'demo') {
@@ -2609,6 +2791,21 @@ const api = {
       p_options: q.options, p_correct: Number(q.correct) || 0, p_marks: Number(q.marks) || 1
     });
     if (error) throw error;
+    // الصورة والعنوان: بنحفظهم بعد ما السؤال يتعمل، عشان admin_question_save تفضل زي ما هي
+    if (q.image_url !== undefined || q.img_title !== undefined || q.option_notes !== undefined) {
+      let qid = q.id || null;
+      if (typeof data === 'string' && data) qid = data;
+      else if (data && typeof data === 'object' && data.id) qid = data.id;
+      if (!qid) {
+        try { const list = await this.adminQuestions(q.exam_id); if (list.length) qid = list[list.length - 1].id; } catch (e) { }
+      }
+      if (qid) {
+        try {
+          const r2 = await this.sb.rpc('admin_question_image', { p_id: qid, p_image_url: q.image_url || '', p_img_title: q.img_title || '', p_option_notes: q.option_notes || null });
+          if (r2.error) console.warn('question image', r2.error.message);
+        } catch (err) { console.warn('question image', err && err.message); }
+      }
+    }
     return data;
   },
   async adminQuestionDel(id) {
@@ -3081,6 +3278,7 @@ function gradeName(id) { const g = S.grades.find(x => x.id === id); return g ? g
 function gradeShort(id) { const g = S.grades.find(x => x.id === id); return g ? g.name.replace('الصف ', '').replace(' الثانوي', '') : ''; }
 function disc(c) { const o = Number(c.old_price || 0), p = Number(c.price || 0); if (!o || o <= p) return 0; return Math.round((1 - p / o) * 100); }
 function fmtDate(d) { if (!d) return ''; try { return new Date(d).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return d; } }
+function fmtDateTime(d) { if (!d) return ''; try { return new Date(d).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return d; } }
 function initials(n) { return String(n || '؟').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join(''); }
 
 function parseHash() {
@@ -3279,7 +3477,7 @@ function renderHeader() {
         <span class="nm">${esc(s.name)}</span>
         <span class="av">${esc(initials(s.name))}</span>
       </a>
-      <button class="btn btn-g btn-sm" data-act="logout" title="خروج" style="padding:8px 10px">${ic('logout')}</button>`;
+      ${s.role === 'admin' ? `<button class="btn btn-g btn-sm" data-act="logout" title="خروج" style="padding:8px 10px">${ic('logout')}</button>` : ''}`;
   } else {
     el.innerHTML = `${th}<a class="btn btn-g btn-sm" href="#/login">ادخل</a><a class="btn btn-p btn-sm" href="#/signup">اعمل حساب</a>`;
   }
@@ -3575,12 +3773,23 @@ async function viewGrade(id, query) {
 }
 
 /* ---------- 12. صفحة الكورس ---------- */
+var EXAMSESS = {};   // جلسات الامتحانات بتاعة الطالب: { examId: {status, remaining_seconds, ...} }
+// الوقت المتبقي في محاولة واقفة: من الجهاز أولاً، وبعدين من السيرفر
+function examPausedRemaining(examId) {
+  const p = examPauseGet(examId);
+  if (p && Number(p.remaining) > 0) return Number(p.remaining);
+  const x = EXAMSESS[String(examId)];
+  if (x && x.status === 'paused' && Number(x.remaining_seconds) > 0) return Number(x.remaining_seconds);
+  return 0;
+}
 function examItemRow(e) {
+  const rem = examPausedRemaining(e.id);
   return `<div class="item" style="cursor:default">
         <span class="ic">${ic('doc')}</span>
         <span class="t">${esc(e.title)} <small style="color:var(--muted)">${arNum(e.questions_count)} سؤال · ${arNum(Number(e.total_marks) || 0)} درجة${e.duration_minutes ? ' · ' + arNum(e.duration_minutes) + ' دقيقة' : ''}</small></span>
+        ${rem ? `<span class="pill gold" style="flex:none">فاضل ${examCdText(rem)}</span>` : ''}
         ${e.my_at ? `<span class="pill g" style="flex:none">درجتك ${arNum(Number(e.my_score))} من ${arNum(Number(e.my_total))}</span>` : ''}
-        <a class="btn btn-p btn-xs" style="flex:none" href="#/exam/${e.id}">ادخل الامتحان</a>
+        <a class="btn btn-p btn-xs" style="flex:none" href="#/exam/${e.id}">${rem ? 'كمّل الامتحان' : 'ادخل الامتحان'}</a>
       </div>`;
 }
 function examGroup(list) {
@@ -3592,6 +3801,8 @@ async function viewCourse(id) {
   const c = await api.course(id);
   if (!c) return `<div class="wrap">${lockedPanel('الكورس مش موجود', 'يمكن اتحذف أو اللينك غلط.', `<a class="btn btn-p" href="#/grades">كل الكورسات</a>`)}</div>`;
   const s = api.session;
+  // جلسات الامتحانات (عشان «كمّل الامتحان» لو فيه محاولة واقفة)
+  try { EXAMSESS = s ? await api.myExamSessions() : {}; } catch (e) { EXAMSESS = {}; }
   const pub = !!c.is_public;
   const isAdm = !!(s && s.role === 'admin');   // المدرس/الأدمن بيشوف كورسه كامل
   let outline = await api.outline(id);
@@ -5965,12 +6176,14 @@ document.addEventListener('click', async (e) => {
       await examQuestionsModal(el.dataset.exam, el.dataset.name);
       render(); return;
     }
-    if (act === 'q-jump') {
-      const idx = Number(el.dataset.idx) || 0;
-      const card = document.querySelectorAll('#examForm .qcard')[idx];
-      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
+    if (act === 'exam-review') {
+      examPauseNow();
+      examGuardAllow();
+      go('/exam-review/' + el.dataset.id); render(); return;
     }
+    if (act === 'q-jump') { examQSet(Number(el.dataset.idx) || 0, true); return; }
+    if (act === 'q-prev') { examQSet(EXAMQ.idx - 1, true); return; }
+    if (act === 'q-next') { examQSet(EXAMQ.idx + 1, true); return; }
     if (act === 'exam-submit') {
       const f = document.getElementById('examForm');
       if (!f) return;
@@ -5978,6 +6191,7 @@ document.addEventListener('click', async (e) => {
       f.querySelectorAll('input[type="radio"]:checked').forEach(r => { answers[r.name.slice(2)] = Number(r.value); });
       const qcount = f.querySelectorAll('.qcard').length;
       const force = EXAMFORCE;
+      const spentNow = EXAMTIMER ? Math.max(0, Number(EXAMTIMER.total) - Number(EXAMTIMER.left)) : (EXAMSPENT || 0);
       if (!force && Object.keys(answers).length < qcount && !confirm('فيه أسئلة مش جاوبت عليها. تسلّم كده؟')) return;
       examTimerStop();
       el.disabled = true;
@@ -6000,10 +6214,13 @@ document.addEventListener('click', async (e) => {
         return;
       }
       examCdClear(el.dataset.id);
+      examPauseClear(el.dataset.id);
+      examGuardAllow();
       EXAMFORCE = false;
-      EXAMRES = { id: el.dataset.id, title: el.dataset.title || '', score: Number(row.score), total: Number(row.total) };
+      EXAMRES = { id: el.dataset.id, title: el.dataset.title || '', score: Number(row.score), total: Number(row.total), course: el.dataset.course || '' };
+      try { await api.examSessionFinish(el.dataset.id, spentNow); } catch (e) { }
       toast(force ? 'وقتك خلص .. تم حفظ اجاباتك بنجاح' : ('تم التسليم — درجتك ' + EXAMRES.score + ' من ' + EXAMRES.total));
-      go(el.dataset.course ? '/course/' + el.dataset.course : '/dashboard'); render(); return;
+      go('/exam-review/' + el.dataset.id); render(); return;
     }
     if (act === 'kicked-login') {
       const k = $('#kicked'); if (k) k.remove();
@@ -6053,6 +6270,10 @@ document.addEventListener('change', async (e) => {
       const url = await api.uploadCover(f);
       const input = el.closest('form').querySelector('[name="cover_url"]');
       input.value = url; toast('الصورة اترفعت');
+      const pv = el.closest('form').querySelector('[data-cover-preview]');
+      if (pv) { pv.src = url; pv.style.display = ''; }
+      const kn = el.closest('form').querySelector('[name="img_known"]');
+      if (kn) kn.value = '1';
     } catch (err) { toast('الرفع فشل: ' + (err.message || ''), 'err'); }
     return;
   }
@@ -6150,7 +6371,11 @@ document.addEventListener('submit', async (e) => {
       if (options.filter(Boolean).length < 2) throw new Error('اكتب اختيارين على الأقل');
       const correct = Number(fd.correct) || 0;
       if (!options[correct]) throw new Error('الإجابة الصح لازم تكون اختيار مكتوب');
-      await api.adminQuestionSave({ id: fd.id || null, exam_id: fd.exam_id, qtext: fd.qtext, options, correct, marks: Number(fd.marks) || 1 });
+      const imgUrl = String(fd.cover_url || '').trim(), imgTitle = String(fd.img_title || '').trim();
+      const notes = [0, 1, 2, 3].map(i => String(fd['note' + i] || '').trim());
+      const qPatch = { id: fd.id || null, exam_id: fd.exam_id, qtext: fd.qtext, options, correct, marks: Number(fd.marks) || 1 };
+      if (fd.img_known === '1' || imgUrl || notes.some(Boolean)) { qPatch.image_url = imgUrl; qPatch.img_title = imgTitle; qPatch.option_notes = notes; }
+      await api.adminQuestionSave(qPatch);
       toast('السؤال اتحفظ');
       await examQuestionsModal(fd.exam_id, fd.exam_title || '');
       render(); return;
@@ -6230,6 +6455,7 @@ async function examQuestionsModal(examId, examTitle) {
     <div style="max-height:56vh;overflow:auto;margin-bottom:12px">
       ${qs.length ? qs.map((q, i) => `<div class="qcard">
         <div class="qm">سؤال ${arNum(i + 1)} · ${arNum(Number(q.marks))} درجة</div>
+        ${q.image_url ? `<div class="qimg sm"><img src="${esc(q.image_url)}" alt="" loading="lazy">${q.img_title ? `<div class="qimg-t">${esc(q.img_title)}</div>` : ''}</div>` : ''}
         <div class="qt">${esc(q.qtext)}</div>
         ${(q.options || []).map((o, k) => `<div class="qopt ${Number(q.correct) === k ? 'ok' : ''}"><b>${arNum(k + 1)}</b><span>${esc(o)}</span>${Number(q.correct) === k ? '<span style="margin-inline-start:auto;color:var(--green);font-size:11px;font-weight:700">الصح</span>' : ''}</div>`).join('')}
         <div style="display:flex;gap:8px;margin-top:9px">
@@ -6245,7 +6471,7 @@ async function examQuestionsModal(examId, examTitle) {
 }
 
 function questionForm(examId, examTitle, q) {
-  const x = q || { id: null, qtext: '', options: ['', '', '', ''], correct: 0, marks: 1 };
+  const x = q || { id: null, qtext: '', options: ['', '', '', ''], correct: 0, marks: 1, image_url: '', img_title: '', option_notes: [] };
   const opts = (x.options || []).slice(0, 4);
   while (opts.length < 4) opts.push('');
   openModal(`<div class="mbox-hd"><h3>${q ? 'تعديل سؤال' : 'سؤال جديد'}</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
@@ -6253,29 +6479,76 @@ function questionForm(examId, examTitle, q) {
       <input type="hidden" name="id" value="${esc(x.id || '')}">
       <input type="hidden" name="exam_id" value="${esc(examId)}">
       <input type="hidden" name="exam_title" value="${esc(examTitle || '')}">
+      <input type="hidden" name="img_known" value="${q && q.image_url !== undefined ? '1' : '0'}">
       <div class="field"><label>نص السؤال</label><textarea class="input" name="qtext" rows="3" placeholder="اكتب السؤال هنا">${esc(x.qtext || '')}</textarea></div>
       <div class="field"><label>الاختيارات</label>
-        ${[0, 1, 2, 3].map(i => `<input class="input" name="opt${i}" value="${esc(opts[i] || '')}" placeholder="الاختيار ${arNum(i + 1)}" style="margin-bottom:7px">`).join('')}
+        ${[0, 1, 2, 3].map(i => `<div class="optrow">
+          <input class="input" name="opt${i}" value="${esc(opts[i] || '')}" placeholder="الاختيار ${arNum(i + 1)}">
+          <input class="input optnote" name="note${i}" value="${esc((x.option_notes || [])[i] || '')}" placeholder="ملاحظة تظهر للطالب لو اختار الغلط ده (اختياري)">
+        </div>`).join('')}
       </div>
       <div class="field"><label>الإجابة الصح</label>
         <select class="input" name="correct">${[0, 1, 2, 3].map(i => `<option value="${i}" ${Number(x.correct) === i ? 'selected' : ''}>الاختيار ${arNum(i + 1)}</option>`).join('')}</select></div>
       <div class="field"><label>الدرجة</label><input class="input num" name="marks" type="number" min="1" step="0.5" value="${Number(x.marks) || 1}"></div>
+      <div class="field"><label>صورة السؤال (اختياري)</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <input class="input" name="cover_url" value="${esc(x.image_url || '')}" placeholder="لينك الصورة" style="flex:1;min-width:160px">
+          <label class="btn btn-g btn-sm" style="cursor:pointer">${ic('download')} ارفع صورة
+            <input type="file" accept="image/*" data-act="upload" style="display:none">
+          </label>
+        </div>
+        <img data-cover-preview class="qthumb" src="${esc(x.image_url || '')}" alt="" style="${x.image_url ? '' : 'display:none'}">
+      </div>
+      <div class="field"><label>عنوان الصورة (بيظهر فوق الصورة)</label><input class="input" name="img_title" maxlength="140" value="${esc(x.img_title || '')}" placeholder="مثال: شكل (١) — منحنى الدالة"></div>
       <div class="mbox-ft"><button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button><button class="btn btn-p" type="submit">حفظ</button></div>
     </form>`);
 }
 
 async function examResultsModal(examId, title) {
   const rows = await api.adminExamResults(examId);
+  let sess = [];
+  try { sess = await api.adminExamSessions(examId); } catch (e) { sess = []; }
   const avg = rows.length ? Math.round(rows.reduce((t, r) => t + Number(r.score), 0) / rows.length * 10) / 10 : 0;
+  const byPhone = {};
+  (sess || []).forEach(x => { const k = String(x.phone || '').trim(); if (k) byPhone[k] = x; });
+  const used = {};
+  const list = (rows || []).map(r => {
+    const k = String(r.phone || '').trim();
+    // الجلسة بتتحط على أحدث صف للطالب بس
+    const x = (!used[k] && byPhone[k]) ? byPhone[k] : null;
+    if (x) used[k] = true;
+    return { name: r.student_name || '', phone: r.phone || '', score: r.score, total: r.total, at: r.submitted_at, s: x };
+  });
+  // طلبة لسه بيمتحنوا أو واقفين مؤقتاً ومفيش ليهم تسليم
+  (sess || []).forEach(x => {
+    const k = String(x.phone || '').trim();
+    if (k && used[k]) return;
+    if (x.status === 'done') return;
+    list.push({ name: x.student_name || '', phone: x.phone || '', score: null, total: null, at: x.updated_at || null, s: x });
+  });
+  const stPill = (st) => {
+    if (st === 'paused') return '<span class="pill gold">متوقف مؤقتاً</span>';
+    if (st === 'open') return '<span class="pill">لسه بيمتحن</span>';
+    if (st === 'done') return '<span class="pill g">سلّم</span>';
+    return '<span class="pill mut">—</span>';
+  };
+  const secs = (v) => (v === null || v === undefined || v === '') ? '—' : examCdText(Math.max(0, Math.round(Number(v))));
   openModal(`<div class="mbox-hd"><h3>نتايج: ${esc(title || '')}</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
     <div style="padding:0 0 10px">${stuSearchBox('examres')}</div>
-    <div style="max-height:58vh;overflow:auto">
-      <table class="tbl"><thead><tr><th>الطالب</th><th>الموبايل</th><th>الدرجة</th><th>التاريخ</th></tr></thead>
-      <tbody>${rows.map(r => `<tr data-stu="${esc((r.student_name || '') + ' ' + (r.phone || ''))}">
-        <td class="nm">${esc(r.student_name || '—')}</td>
-        <td class="num sub" dir="ltr" style="text-align:right">${esc(r.phone || '')}</td>
-        <td class="num"><b>${arNum(Number(r.score))}</b> <span class="sub">من ${arNum(Number(r.total))}</span></td>
-        <td class="sub">${esc(fmtDate(r.submitted_at))}</td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted)">لسه محدش سلّم الامتحان.</td></tr>'}</tbody></table>
+    <div class="sub" style="margin:0 0 6px">اسحب الجدول يمين/شمال عشان تشوف باقي الأعمدة.</div>
+    <div style="max-height:58vh;overflow:auto;-webkit-overflow-scrolling:touch">
+      <table class="tbl tbl-sm" style="min-width:560px"><thead><tr><th>الطالب</th><th>الدرجة</th><th>متوقف؟</th><th>وقت التوقف</th><th>المتبقي</th><th>استغرق</th><th>التاريخ</th></tr></thead>
+      <tbody>${list.map(r => {
+        const st = r.s ? r.s.status : 'done';
+        return `<tr data-stu="${esc((r.name || '') + ' ' + (r.phone || ''))}">
+        <td class="nm">${esc(r.name || '—')}<div class="sub" dir="ltr" style="text-align:right">${esc(r.phone || '')}</div></td>
+        <td class="num">${r.score === null || r.score === undefined ? '<span class="sub">—</span>' : `<b>${arNum(Number(r.score))}</b> <span class="sub">من ${arNum(Number(r.total))}</span>`}</td>
+        <td>${stPill(st)}</td>
+        <td class="sub">${r.s && r.s.paused_at ? esc(fmtDateTime(r.s.paused_at)) : '—'}${r.s && r.s.deadline_at ? `<div class="sub" style="margin-top:3px">آخر ميعاد: ${esc(fmtDateTime(r.s.deadline_at))}</div>` : ''}</td>
+        <td class="num">${r.s ? secs(r.s.remaining_seconds) : '—'}</td>
+        <td class="num">${r.s ? secs(r.s.spent_seconds) : '—'}</td>
+        <td class="sub">${r.at ? esc(fmtDate(r.at)) : '—'}</td></tr>`;
+      }).join('') || '<tr><td colspan="7" style="color:var(--muted)">لسه محدش سلّم الامتحان.</td></tr>'}</tbody></table>
     </div>
     <div class="mbox-ft"><span class="sub" style="margin-inline-end:auto">${arNum(rows.length)} تسليم${rows.length ? ' · المتوسط ' + arNum(avg) : ''}</span><button class="btn btn-g" type="button" onclick="closeModal()">إغلاق</button></div>`);
   stuSearchRestore();
@@ -6327,14 +6600,115 @@ function examNavBind() {
   EXAMNAV.bound = true;
 }
 
+var EXAMQ = { idx: 0, n: 0, exam: '' };
+// سؤال واحد بس ظاهر في الصفحة. كل الكروت في الـ DOM (الإجابات بتفضل محفوظة)، والباقي مخفي.
+function examQSet(idx, scroll) {
+  const f = document.getElementById('examForm');
+  if (!f) { EXAMQ.idx = 0; EXAMQ.n = 0; return; }
+  const cards = Array.from(f.querySelectorAll('.qcard'));
+  const n = cards.length;
+  if (!n) return;
+  let i = Math.round(Number(idx));
+  if (!isFinite(i)) i = 0;
+  i = Math.max(0, Math.min(n - 1, i));
+  EXAMQ.idx = i; EXAMQ.n = n;
+  cards.forEach((c, k) => c.classList.toggle('q-hidden', k !== i));
+  const pos = document.getElementById('examQPos');
+  if (pos) pos.textContent = 'سؤال ' + arNum(i + 1) + ' من ' + arNum(n);
+  const mk = document.getElementById('examQMk');
+  if (mk) mk.textContent = arNum(Number(cards[i].dataset.marks) || 0) + ' درجة';
+  document.querySelectorAll('[data-act="q-jump"]').forEach((b, k) => b.classList.toggle('cur', k === i));
+  const pv = document.getElementById('examPrevBtn');
+  if (pv) pv.disabled = i <= 0;
+  const last = i >= n - 1;
+  const nx = document.getElementById('examNextBtn');
+  const sb = document.getElementById('examSubmitBtn');
+  if (nx) nx.hidden = last;
+  if (sb) sb.hidden = !last;
+  if (scroll) {
+    const card = f.closest('.examcard') || f;
+    const hdr = document.querySelector('.hdr');
+    const off = (hdr ? hdr.getBoundingClientRect().height : 0) + 8;
+    const y = card.getBoundingClientRect().top + window.pageYOffset - off;
+    try { window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
+  }
+}
+
+function examQBoot() {
+  const f = document.getElementById('examForm');
+  if (!f) { EXAMQ.idx = 0; EXAMQ.n = 0; return; }
+  const n = f.querySelectorAll('.qcard').length;
+  // لو الصفحة اتعملها render تاني ونفس الامتحان: نفضل على نفس السؤال
+  const exId = String(f.dataset.exam || '');
+  const keep = (EXAMQ.exam === exId && EXAMQ.n === n && EXAMQ.idx < n) ? EXAMQ.idx : 0;
+  EXAMQ.exam = exId;
+  examQSet(keep, false);
+}
+
+/* --- وقفة/استئناف: الوقت المتبقي محفوظ محلياً وبيروح للسيرفر لو الدوال مركّبة --- */
+function examAnswersCollect() {
+  const f = document.getElementById('examForm');
+  const o = {};
+  if (!f) return o;
+  f.querySelectorAll('input[type="radio"]:checked').forEach(r => { o[r.name.slice(2)] = Number(r.value); });
+  return o;
+}
+function examAnswersRestore(ans) {
+  const f = document.getElementById('examForm');
+  if (!f || !ans) return 0;
+  let n = 0;
+  Object.keys(ans).forEach(qid => {
+    const v = ans[qid];
+    if (v === null || v === undefined) return;
+    const r = f.querySelector('input[name="q-' + qid + '"][value="' + v + '"]');
+    if (r) { r.checked = true; n++; }
+  });
+  return n;
+}
+
+function examPauseKey(id) { return 'raed_exam_pause_' + id; }
+function examPauseGet(id) {
+  try {
+    const o = JSON.parse(localStorage.getItem(examPauseKey(id)) || 'null');
+    return (o && Number(o.remaining) > 0) ? o : null;
+  } catch (e) { return null; }
+}
+function examPauseSet(id, o) { try { localStorage.setItem(examPauseKey(id), JSON.stringify(o)); } catch (e) { } }
+function examPauseClear(id) { try { localStorage.removeItem(examPauseKey(id)); } catch (e) { } }
+
+function examHdrVar() {
+  const hdr = document.querySelector('.hdr');
+  const h = hdr ? Math.round(hdr.getBoundingClientRect().height) : 60;
+  document.documentElement.style.setProperty('--exam-hdr', (h > 0 ? h : 60) + 'px');
+}
+window.addEventListener('resize', () => { if (document.getElementById('examCountdown')) examHdrVar(); });
+
+function examArcSet(left, total) {
+  const arc = document.getElementById('examCdArc');
+  if (!arc) return;
+  const C = 276.46;   // محيط دايرة نصف قطرها ٤٤
+  const frac = total > 0 ? Math.max(0, Math.min(1, left / total)) : 0;
+  arc.setAttribute('stroke-dashoffset', String(C * (1 - frac)));
+}
+
 function examTimerBoot() {
   examNavBind();
   examStatsSync();
+  examQBoot();
+  examHdrVar();
   const box = document.getElementById('examCountdown');
-  if (!box) { examTimerStop(); EXAMFORCE = false; return; }
+  if (!box) { examTimerStop(); EXAMFORCE = false; examGuardOff(); return; }
   const id = box.dataset.exam;
   const total = Math.round(Number(box.dataset.minutes) * 60);
-  if (!(total > 0)) { examTimerStop(); return; }
+  if (!(total > 0)) { examTimerStop(); examGuardOff(); return; }
+  // استئناف بعد وقفة: بنزحزح بداية الامتحان عشان يفضل نفس الوقت المتبقي بالظبط
+  const p = examPauseGet(id);
+  if (p) {
+    const rem = Math.max(1, Math.min(total, Number(p.remaining) || 0));
+    examCdSet(id, Date.now() - (total - rem) * 1000);
+    if (p.answers) { examAnswersRestore(p.answers); examStatsSync(); }
+    examPauseClear(id);
+  }
   const now = Date.now();
   let start = examCdGet(id);
   // مفيش بداية محفوظة، أو الوقت خلص قبل كده، أو المفتاح قديم: نبدأ من الأول
@@ -6342,25 +6716,104 @@ function examTimerBoot() {
   const deadline = start + total * 1000;
   examTimerStop();
   const val = document.getElementById('examCdVal');
-  const fill = document.getElementById('examCdFill');
   const paint = () => {
     const left = Math.max(0, Math.round((deadline - Date.now()) / 1000));
+    if (EXAMTIMER) EXAMTIMER.left = left;
     if (val) val.textContent = examCdText(left);
-    if (fill) fill.style.width = Math.min(100, Math.max(0, Math.round(left / total * 100))) + '%';
+    examArcSet(left, total);
     // أقل من 10 دقايق برتقالي، وأقل من 5 دقايق أحمر، غير كده عادي وأخضر
     box.classList.toggle('w-amber', left < 600 && left >= 300);
     box.classList.toggle('w-red', left < 300);
-    if (left <= 0) { examTimerStop(); examTimeUp(); }
+    if (left <= 0) { examTimeUp(); examTimerStop(); }
   };
+  EXAMTIMER = { examId: id, total: total, left: Math.max(0, Math.round((deadline - now) / 1000)), iv: null };
+  EXAMSPENT = 0;
   paint();
-  EXAMTIMER = { examId: id, iv: setInterval(paint, 1000) };
+  EXAMTIMER.iv = setInterval(paint, 1000);
+  examGuardOn(id);
+  api.examSessionOpen(id).then(r => {
+    // لو السيرفر عنده وقفة محفوظة (من جهاز تاني مثلاً): نمشي على وقته
+    if (!r || !r.resumed) return;
+    const rem = Number(r.remaining_seconds);
+    if (!(rem > 0) || !EXAMTIMER || EXAMTIMER.examId !== id) return;
+    if (rem >= EXAMTIMER.left) return;
+    examCdSet(id, Date.now() - (total - Math.min(total, rem)) * 1000);
+    examTimerBoot();
+  }).catch(() => { });
 }
 
+/* --- حارس الخروج من الامتحان --- */
+var EXAMGUARD = { on: false, allow: false, examId: '', path: '' };
+function examGuardOn(id) { EXAMGUARD.on = true; EXAMGUARD.allow = false; EXAMGUARD.examId = String(id); EXAMGUARD.path = '/exam/' + id; }
+function examGuardOff() { EXAMGUARD.on = false; EXAMGUARD.allow = false; }
+function examGuardAllow() { EXAMGUARD.allow = true; EXAMGUARD.on = false; }
+
+function examPauseNow() {
+  const t = EXAMTIMER;
+  if (!t) return false;
+  const rem = Math.max(0, Math.min(t.total, Number(t.left) || 0));
+  if (rem <= 0) return false;
+  const spent = Math.max(0, t.total - rem);
+  examPauseSet(t.examId, { remaining: rem, spent: spent, at: Date.now(), answers: examAnswersCollect() });
+  examCdClear(t.examId);
+  examTimerStop();
+  api.examSessionPause(t.examId, rem, spent);
+  return true;
+}
+
+function examLeaveAsk(target) {
+  if (document.getElementById('examLeave')) return;
+  const d = document.createElement('div');
+  d.id = 'examLeave';
+  d.className = 'modal';
+  d.innerHTML = `<div class="mbox" style="max-width:430px">
+    <div class="mbox-hd"><h3>هتسيب الامتحان؟</h3><button class="mbox-x" type="button" id="examLeaveX">${ic('close')}</button></div>
+    <div style="padding:12px 0 2px;font-size:13px;line-height:2;color:var(--txt2)">لو خرجت دلوقتي، وقتك هيقف، وتقدر ترجع تكمل من نفس اللحظة اللي وقفت عندها.</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
+      <button class="btn btn-p btn-block" type="button" id="examLeaveLater">سأكمل لاحقاً</button>
+      <button class="btn btn-d btn-block" type="button" id="examLeaveEnd">إنهاء الاختبار</button>
+      <button class="btn btn-g btn-block" type="button" id="examLeaveStay">أكمل الامتحان</button>
+    </div>
+  </div>`;
+  document.body.appendChild(d);
+  document.body.style.overflow = 'hidden';
+  const close = () => { d.remove(); document.body.style.overflow = ''; };
+  const stay = () => close();
+  d.querySelector('#examLeaveStay').onclick = stay;
+  d.querySelector('#examLeaveX').onclick = stay;
+  d.querySelector('#examLeaveLater').onclick = () => {
+    const to = target || '/dashboard';
+    examPauseNow();
+    close();
+    examGuardAllow();
+    go(to); render();
+  };
+  d.querySelector('#examLeaveEnd').onclick = () => {
+    close();
+    if (!confirm('تسلّم الامتحان وتقفله خلاص؟')) return;
+    examGuardAllow();
+    const btn = document.getElementById('examSubmitBtn') || document.querySelector('[data-act="exam-submit"]');
+    if (btn) btn.click();
+  };
+}
+
+window.addEventListener('beforeunload', (e) => {
+  if (!EXAMGUARD.on || EXAMGUARD.allow) return;
+  examPauseNow();
+  const msg = 'لو خرجت دلوقتي، وقت الامتحان هيقف وهتكمل من نفس اللحظة بعدين.';
+  e.preventDefault();
+  e.returnValue = msg;
+  return msg;
+});
+
+var EXAMSPENT = 0;   // الوقت اللي الطالب قعدّه فعلاً، محفوظ لحظة ما الوقت يخلص
 function examTimeUp() {
   if (EXAMFORCE) return;
   const btn = document.querySelector('[data-act="exam-submit"]');
   if (!btn) return;
+  if (EXAMTIMER) EXAMSPENT = Math.max(0, Number(EXAMTIMER.total) - Number(EXAMTIMER.left));
   EXAMFORCE = true;
+  examGuardAllow();
   examAutoErrHide();
   btn.click();
 }
@@ -6402,6 +6855,10 @@ async function viewExam(id) {
     <div class="examh"><h1 style="font-size:20px">${esc(ex.title)}</h1></div>
     <div class="panel"><div class="panel-bd" style="font-size:13px;color:var(--muted);line-height:2">الامتحان لسه من غير أسئلة.</div></div>
   </div>`;
+  try {
+    const imgs = await api.examQImages(id);
+    qs.forEach(q => { const m = imgs[String(q.id)]; if (m) { q.image_url = m.image_url; q.img_title = m.img_title || ''; } });
+  } catch (e) { }
   const total = qs.reduce((t, q) => t + Number(q.marks), 0);
   qs.forEach(q => {
     QMAP[String(q.id)] = { qtext: q.qtext, options: q.options || [], exam_id: String(ex.id), exam_title: ex.title, course_id: ex.course_id || null };
@@ -6410,12 +6867,23 @@ async function viewExam(id) {
     <a class="link" href="${ex.course_id ? '#/course/' + esc(ex.course_id) : '#/dashboard'}" style="display:inline-block;margin-bottom:12px">→ ${ex.course_id ? 'رجوع للكورس' : 'رجوع لكورساتي'}</a>
     <div class="examh" style="max-width:672px;margin-inline:auto"><h1 style="font-size:20px">${esc(ex.title)}</h1><span class="pill g">${arNum(qs.length)} سؤال · ${arNum(total)} درجة</span></div>
     ${ex.description ? `<p class="sub" style="max-width:672px;margin-inline:auto;margin-bottom:14px;line-height:2">${esc(ex.description)}</p>` : ''}
-    ${ex.my_at ? `<div class="panel" style="max-width:672px;margin-inline:auto;margin-bottom:14px"><div class="panel-bd" style="font-size:12.5px;color:var(--muted);line-height:2">عندك محاولة قبل كده بدرجة <b style="color:var(--gold)">${arNum(Number(ex.my_score))}</b> من ${arNum(Number(ex.my_total))}.</div></div>` : ''}
+    ${ex.my_at ? `<div class="panel" style="max-width:672px;margin-inline:auto;margin-bottom:14px"><div class="panel-bd" style="font-size:12.5px;color:var(--muted);line-height:2;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <span>عندك محاولة قبل كده بدرجة <b style="color:var(--gold)">${arNum(Number(ex.my_score))}</b> من ${arNum(Number(ex.my_total))}.</span>
+      <button class="btn btn-g btn-xs" type="button" data-act="exam-review" data-id="${esc(String(ex.id))}">${ic('book')} شوف إجاباتك</button>
+    </div></div>` : ''}
     <div class="examcard">
-    ${Number(ex.duration_minutes) > 0 ? `<div id="examCountdown" class="examcd" data-exam="${esc(String(ex.id))}" data-minutes="${Number(ex.duration_minutes)}">
-      <div class="examcd-row"><span class="examcd-lbl">الوقت المتبقي :</span><span class="examcd-num" id="examCdVal">--:--</span></div>
-      <div class="examcd-track"><div class="examcd-fill" id="examCdFill" style="width:100%"></div></div>
-    </div>` : ''}
+    <div class="examcd-bar" id="examCdBar">
+      ${Number(ex.duration_minutes) > 0 ? `<div id="examCountdown" class="examcd" data-exam="${esc(String(ex.id))}" data-minutes="${Number(ex.duration_minutes)}" title="الوقت المتبقي">
+        <div class="examcd-ring">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="examcd-bg" cx="50" cy="50" r="44"></circle><circle class="examcd-arc" id="examCdArc" cx="50" cy="50" r="44"></circle></svg>
+          <span class="examcd-num" id="examCdVal">--:--</span>
+        </div>
+      </div>` : ''}
+      <div class="examcd-info">
+        <span class="examqpos" id="examQPos">سؤال ${arNum(1)} من ${arNum(qs.length)}</span>
+        <span class="examqmk" id="examQMk">${arNum(Number(qs[0].marks))} درجة</span>
+      </div>
+    </div>
     <div class="examstats">
       <div class="examstat"><div class="examstat-l">الأسئلة</div><div class="examstat-v">${arNum(qs.length)}</div></div>
       <div class="examstat"><div class="examstat-l">الدرجات</div><div class="examstat-v">${arNum(total)}</div></div>
@@ -6425,16 +6893,19 @@ async function viewExam(id) {
     <div class="examnav">
       ${qs.map((q, i) => `<button type="button" class="qnav" data-act="q-jump" data-idx="${i}">${arNum(i + 1)}</button>`).join('')}
     </div>
-    <form id="examForm" onsubmit="return false">
-      ${qs.map((q, i) => `<div class="qcard">
-        <div class="qm" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-          <span>سؤال ${arNum(i + 1)} · ${arNum(Number(q.marks))} درجة</span>
-          <button class="btn btn-g btn-xs" type="button" data-act="qb-save" data-qid="${esc(String(q.id))}">${ic('book')} احفظ في البنك</button>
-        </div>
+    <form id="examForm" data-exam="${esc(String(ex.id))}" onsubmit="return false">
+      ${qs.map((q, i) => `<div class="qcard" data-qidx="${i}" data-marks="${Number(q.marks)}">
         <div class="qt">${esc(q.qtext)}</div>
+        ${q.image_url ? `<div class="qimg"><img src="${esc(q.image_url)}" alt="${esc(q.img_title || '')}" loading="lazy">${q.img_title ? `<div class="qimg-t">${esc(q.img_title)}</div>` : ''}</div>` : ''}
         ${(q.options || []).map((o, k) => `<label class="qopt"><input type="radio" name="q-${esc(q.id)}" value="${k}"><b>${arNum(k + 1)}</b><span>${esc(o)}</span></label>`).join('')}
+        <div class="qfoot"><button class="btn btn-g btn-xs" type="button" data-act="qb-save" data-qid="${esc(String(q.id))}">${ic('book')} احفظ في البنك</button></div>
       </div>`).join('')}
     </form>
+    <div class="examqbar">
+      <button class="btn btn-g" type="button" data-act="q-prev" id="examPrevBtn">السابق</button>
+      <button class="btn btn-p" type="button" data-act="q-next" id="examNextBtn">التالي</button>
+      <button class="btn btn-p" type="button" data-act="exam-submit" id="examSubmitBtn" hidden data-id="${esc(ex.id)}" data-title="${esc(ex.title)}" data-course="${esc(ex.course_id || '')}">${ic('checkCircle')} سلّم الامتحان</button>
+    </div>
     <div id="examAutoErr" class="panel" style="display:none;margin-top:14px;border-color:rgba(214,69,61,.45)">
       <div class="panel-bd" style="font-size:13px;line-height:2">
         <b style="color:var(--red)">الوقت خلص</b>
@@ -6442,7 +6913,60 @@ async function viewExam(id) {
         <button class="btn btn-p" type="button" data-act="exam-submit" data-id="${esc(ex.id)}" data-title="${esc(ex.title)}" data-course="${esc(ex.course_id || '')}">جرّب تاني</button>
       </div>
     </div>
-    <button class="btn btn-p btn-lg btn-block" style="margin-top:6px" data-act="exam-submit" data-id="${esc(ex.id)}" data-title="${esc(ex.title)}" data-course="${esc(ex.course_id || '')}">${ic('checkCircle')} سلّم الامتحان</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- 18د. مراجعة الامتحان بعد التسليم ---------- */
+async function viewExamReview(id) {
+  const s = api.session;
+  if (!s) return `<div class="wrap">${lockedPanel('لازم تدخل الأول', 'سجّل دخولك الأول عشان تشوف المراجعة.', `<a class="btn btn-p" href="#/login">دخول</a>`)}</div>`;
+  let rows = [], ex = null;
+  try { rows = await api.examReview(id); } catch (e) { rows = []; }
+  try { ex = await api.examGet(id); } catch (e) { ex = null; }
+  const backHref = (ex && ex.course_id) ? '#/course/' + esc(ex.course_id) : '#/dashboard';
+  const backLabel = (ex && ex.course_id) ? 'رجوع للكورس' : 'رجوع لكورساتي';
+  if (!rows.length) return `<div class="wrap">
+    <a class="link" href="${backHref}" style="display:inline-block;margin-bottom:12px">→ ${backLabel}</a>
+    ${lockedPanel('مفيش مراجعة', 'المراجعة بتظهر بعد ما تسلّم الامتحان.', `<a class="btn btn-p" href="${backHref}">${backLabel}</a>`)}
+  </div>`;
+  const score = (EXAMRES && String(EXAMRES.id) === String(id)) ? Number(EXAMRES.score) : (ex && ex.my_score !== null && ex.my_score !== undefined ? Number(ex.my_score) : null);
+  const total = (EXAMRES && String(EXAMRES.id) === String(id)) ? Number(EXAMRES.total) : (ex && ex.my_total !== null && ex.my_total !== undefined ? Number(ex.my_total) : rows.reduce((t, r) => t + Number(r.marks || 0), 0));
+  const right = rows.filter(r => r.chosen !== null && Number(r.chosen) === Number(r.correct)).length;
+  return `<div class="wrap">
+    <a class="link" href="${backHref}" style="display:inline-block;margin-bottom:12px">→ ${backLabel}</a>
+    <div class="examh" style="max-width:672px;margin-inline:auto"><h1 style="font-size:20px">مراجعة: ${esc((ex && ex.title) || (EXAMRES && EXAMRES.title) || '')}</h1>
+      ${score !== null ? `<span class="pill g">${arNum(score)} من ${arNum(total)}</span>` : ''}</div>
+    <div class="examcard">
+      <div class="examstats">
+        <div class="examstat"><div class="examstat-l">الأسئلة</div><div class="examstat-v">${arNum(rows.length)}</div></div>
+        <div class="examstat"><div class="examstat-l">صح</div><div class="examstat-v st-done">${arNum(right)}</div></div>
+        <div class="examstat"><div class="examstat-l">غلط</div><div class="examstat-v st-todo">${arNum(rows.length - right)}</div></div>
+      </div>
+      ${rows.map((r, i) => {
+        const ok = r.chosen !== null && Number(r.chosen) === Number(r.correct);
+        const skip = r.chosen === null || r.chosen === undefined;
+        return `<div class="qcard">
+          <div class="qm" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span>سؤال ${arNum(i + 1)} · ${arNum(Number(r.marks) || 0)} درجة</span>
+            <span class="pill ${ok ? 'g' : (skip ? 'mut' : 'red')}">${ok ? 'صح' : (skip ? 'مش مجاوب' : 'غلط')}</span>
+          </div>
+          <div class="qt">${esc(r.qtext)}</div>
+          ${r.image_url ? `<div class="qimg"><img src="${esc(r.image_url)}" alt="${esc(r.img_title || '')}" loading="lazy">${r.img_title ? `<div class="qimg-t">${esc(r.img_title)}</div>` : ''}</div>` : ''}
+          ${(r.options || []).map((o, k) => {
+            const isOk = Number(k) === Number(r.correct);
+            const isBad = !skip && Number(k) === Number(r.chosen) && !isOk;
+            const note = isBad ? String(r.note || '') : '';
+            return `<div class="qopt ${isOk ? 'ok' : ''} ${isBad ? 'bad' : ''}" style="cursor:default">
+              <b>${arNum(k + 1)}</b><span>${esc(o)}</span>
+              ${isOk ? '<span class="qtick ok">الصح</span>' : ''}
+              ${isBad ? '<span class="qtick bad">اختيارك</span>' : ''}
+              ${note ? `<div class="qnote">${esc(note)}</div>` : ''}
+            </div>`;
+          }).join('')}
+        </div>`;
+      }).join('')}
+      <a class="btn btn-p btn-block" style="margin-top:6px" href="${backHref}">${backLabel}</a>
     </div>
   </div>`;
 }
@@ -6488,6 +7012,7 @@ async function route() {
   else if (p0 === 'dashboard') { html = await viewDashboard(); active = 'home'; }
   else if (p0 === 'exams') { html = await viewDashboard(); active = 'home'; }
   else if (p0 === 'exam') { html = await viewExam(parts[1]); active = 'courses'; BARE = true; }
+  else if (p0 === 'exam-review') { html = await viewExamReview(parts[1]); active = 'courses'; BARE = true; }
   else if (p0 === 'forum') { html = await viewForum(); active = 'forum'; }
   else if (p0 === 'thread') { html = await viewThread(parts[1]); active = 'forum'; }
   else if (p0 === 'qbank') { html = await viewQBank(); active = 'qbank'; }
@@ -6504,8 +7029,14 @@ async function route() {
 async function render() {
   const t = ++RTOKEN;
   const { path } = parseHash();
+  // حارس الخروج: أي محاولة سيب للامتحان بتترد هنا قبل ما الصفحة تتغير
+  if (EXAMGUARD.on && !EXAMGUARD.allow && EXAMGUARD.path && path !== EXAMGUARD.path) {
+    try { history.replaceState(null, '', '#' + EXAMGUARD.path); } catch (e) { }
+    examLeaveAsk(path);
+    return;
+  }
   // بانر الدرجة بيفضل لحد ما الطالب يسيب صفحة الامتحان/الكورس
-  if (!path.startsWith('/exam/') && !path.startsWith('/course/')) EXAMRES = null;
+  if (!path.startsWith('/exam/') && !path.startsWith('/course/') && !path.startsWith('/exam-review/')) EXAMRES = null;
   setNav(path);
   renderHeader();
   brandLogos();
