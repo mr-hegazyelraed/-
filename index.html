@@ -479,11 +479,37 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .ftr-soc a{display:flex; align-items:center; gap:8px; color:var(--muted)}
 .ftr-soc a:hover{color:var(--maroon)}
 .ftr-soc .sic{display:grid; place-items:center; width:26px; height:26px; border-radius:7px; border:1px solid var(--line2); background:var(--card); color:var(--maroon); flex:none}
+.ftr-soc a[data-soc="facebook"] .sic{background:#1877F2; border-color:#1877F2; color:#fff}
+.ftr-soc a[data-soc="instagram"] .sic{background:linear-gradient(45deg,#F9CE34,#EE2A7B 52%,#6228D7); border-color:transparent; color:#fff}
+.ftr-soc a[data-soc="youtube"] .sic{background:#FF0000; border-color:#FF0000; color:#fff}
+.ftr-soc a[data-soc="facebook"]:hover .sic{background:#0f62cc}
+.ftr-soc a[data-soc="instagram"]:hover .sic{filter:brightness(.94)}
+.ftr-soc a[data-soc="youtube"]:hover .sic{background:#d90000}
 .ftr-soc svg{width:14px; height:14px}
-.ftr-help h4{font-size:13px; color:var(--txt2); font-weight:800; line-height:1.9; margin-bottom:12px}
-.ftr-sup{display:inline-block; font-size:14px; font-weight:800; color:var(--gold); border-bottom:1px solid currentColor; padding-bottom:2px}
-.ftr-sup:hover{color:var(--maroon)}
-.ftr-dev .dev-name{color:var(--red); font-weight:800; font-size:16px; letter-spacing:.2px; text-decoration:none}
+.ftr-help h4{font-size:14px; color:var(--txt2); font-weight:800; line-height:1.9; margin-bottom:12px}
+.ftr-sup{display:inline-block; font-size:20px; font-weight:80; color:var(--gold); border:.5px solid currentColor; border-radius:10px; padding:0.5px 80px; text-decoration:none; transition:background .2s,color .2s}
+.ftr-sup:hover{color:var(--maroon); background:rgba(168,124,34,.07)}
+@media (max-width:640px){
+    .ftr-help{
+        text-align: center;
+    }
+
+    .ftr-sup{
+        display: block;
+        width: fit-content;
+        margin: 4px auto 0;
+        padding: 0.5px 45px;
+        font-size: 16px;
+    }
+}
+
+.ftr-dev .dev-name{
+    color: var(--red);
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: .2px;
+    text-decoration: none;
+}
 .ftr-dev .dev-name:hover{text-decoration:underline}
 .ftr-dev .dev-tag{font-size:10.5px; color:var(--muted2); border:1px solid var(--line2); border-radius:6px; padding:1px 6px; letter-spacing:.6px}
 .help-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
@@ -1859,6 +1885,22 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 }
 .mbox.wide{max-width:900px}
 .mbox.wide .tbl th,.mbox.wide .tbl td{white-space:nowrap}
+
+/* ---- موبايل: تحسينات ٢٤/١٢ ---- */
+@media (max-width:900px){
+  /* على الموبايل: شريط الأقسام اتشال، والتنقل من زرار ☰ بس */
+  .sbar{display:none!important}
+}
+@media (max-width:640px){
+  .qimg{overflow:visible}
+  .qimg-t{position:static; background:var(--card3); color:var(--txt2); text-shadow:none; padding:8px 10px; border-top:1px solid var(--line)}
+}
+@media (max-width:820px){
+  .tbl-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px}
+  .tbl-wrap::-webkit-scrollbar{height:6px}
+  .tbl-wrap::-webkit-scrollbar-thumb{background:var(--line3); border-radius:3px}
+  .tbl-wrap::-webkit-scrollbar-track{background:transparent}
+}
 </style>
 <script>try{var _t=localStorage.getItem('raed_theme');document.documentElement.setAttribute('data-theme',_t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
 </head>
@@ -1933,7 +1975,7 @@ window.SOCIAL_LINKS = [
       </div>
       <div class="ftr-col ftr-help">
         <h4>تواصل مع دعم أ. حجازي الرائد</h4>
-        <a class="ftr-sup" href="#" data-sup="1">المساعدة</a>
+        <a class="ftr-sup" href="#" data-sup="1">المساعده</a>
       </div>
     </div>
   </div>
@@ -4025,11 +4067,15 @@ async function viewCourse(id) {
   const c = await api.course(id);
   if (!c) return `<div class="wrap">${lockedPanel('الكورس مش متاح', 'يمكن يكون لكورس في صف تاني، أو اتحذف، أو اللينك غلط.', `<a class="btn btn-p" href="#/grades">كل الكورسات</a>`)}</div>`;
   const s = api.session;
-  // جلسات الامتحانات (عشان «كمّل الامتحان» لو فيه محاولة واقفة)
-  try { EXAMSESS = s ? await api.myExamSessions() : {}; } catch (e) { EXAMSESS = {}; }
   const pub = !!c.is_public;
   const isAdm = !!(s && s.role === 'admin');   // المدرس/الأدمن بيشوف كورسه كامل
-  let outline = await api.outline(id);
+  // جلسات الامتحانات + ملخص الدروس مع بعض بدل واحدة ورا التانية
+  const [sessRes, outlineRes] = await Promise.all([
+    s ? api.myExamSessions().catch(() => ({})) : Promise.resolve({}),
+    api.outline(id).catch(() => [])
+  ]);
+  EXAMSESS = sessRes || {};
+  let outline = outlineRes || [];
   if (pub && s && !outline.length) {
     // كورس عام: لو ملخص الدروس رجع فاضي، بنبنيه من الدروس نفسها
     const ls0 = await api.lessons(id);
@@ -4151,7 +4197,7 @@ async function viewCourse(id) {
           ${pending ? `<div class="owned" style="background:rgba(228,193,115,.09);border-color:rgba(228,193,115,.35);color:var(--gold)">${ic('clock')} طلبك مستني موافقة المدرس</div>` : ''}
           ${ended ? `<div class="owned" style="background:rgba(196,84,84,.08);border-color:rgba(196,84,84,.35);color:#c45454">${ic('clock')} مدة اشتراكك خلصت</div>` : ''}
 
-          ${pub ? '' : `<div class="lbl" style="margin-top:14px">سعر الكورس</div>
+          ${(pub || active) ? '' : `<div class="lbl" style="margin-top:14px">سعر الكورس</div>
           <div class="pr"><b>${money(c.price)}<i>ج.م</i></b></div>
           ${d ? `<div class="prsub"><s>${money(c.old_price)} ج.م</s><span class="save">وفّر ${arNum(d)}%</span></div>` : ''}`}
 
@@ -4251,23 +4297,20 @@ async function viewDashboard() {
   const [enr, prog, grades, all] = await Promise.all([api.myEnrollments(), api.myProgress(), api.grades(), api.courses()]);
   S.grades = grades;
   const activeEnr = enr.filter(enrActive);
-  const courses = [];
-  for (const e of activeEnr) {
-    const c = await api.course(e.course_id);
-    if (c) courses.push(c);
-  }
+  const courses = (await Promise.all(activeEnr.map(e => api.course(e.course_id).catch(() => null)))).filter(Boolean);
   const byCourse = {};
   prog.forEach(p => { (byCourse[p.course_id] = byCourse[p.course_id] || []).push(p); });
 
+  const lessonLists = await Promise.all(courses.map(c => api.lessons(c.id).catch(() => [])));
   const rows = [];
-  for (const c of courses) {
-    const ls = await api.lessons(c.id);
+  courses.forEach((c, i) => {
+    const ls = lessonLists[i] || [];
     const pr = byCourse[c.id] || [];
     const done = pr.filter(p => p.completed).length;
     const percent = ls.length ? Math.round(done / ls.length * 100) : 0;
     const nextL = ls.find(l => !pr.some(p => p.lesson_id === l.id && p.completed)) || ls[0];
     rows.push({ c, ls, pr, done, percent, nextL, total: ls.length });
-  }
+  });
   const totalDone = rows.reduce((a, r) => a + r.done, 0);
   const totalLessons = rows.reduce((a, r) => a + r.total, 0);
   const overall = totalLessons ? Math.round(totalDone / totalLessons * 100) : 0;
@@ -7403,7 +7446,7 @@ async function viewExam(id) {
     QMAP[String(q.id)] = { qtext: q.qtext, options: q.options || [], exam_id: String(ex.id), exam_title: ex.title, course_id: ex.course_id || null };
   });
   return `<div class="wrap">
-    <a class="link" href="${ex.course_id ? '#/course/' + esc(ex.course_id) : '#/dashboard'}" style="display:inline-block;margin-bottom:12px">→ ${ex.course_id ? 'رجوع للكورس' : 'رجوع لكورساتي'}</a>
+    ${(COURSE_OPEN && COURSE_OPEN.kind === 'exam') ? '' : `<a class="link" href="${ex.course_id ? '#/course/' + esc(ex.course_id) : '#/dashboard'}" style="display:inline-block;margin-bottom:12px">→ ${ex.course_id ? 'رجوع للكورس' : 'رجوع لكورساتي'}</a>`}
     <div class="examh" style="max-width:672px;margin-inline:auto"><h1 style="font-size:20px">${esc(ex.title)}</h1><span class="pill g">${arNum(qs.length)} سؤال · ${arNum(total)} درجة</span></div>
     ${ex.description ? `<p class="sub" style="max-width:672px;margin-inline:auto;margin-bottom:14px;line-height:2">${esc(ex.description)}</p>` : ''}
     ${ex.my_at ? `<div class="panel" style="max-width:672px;margin-inline:auto;margin-bottom:14px"><div class="panel-bd" style="font-size:12.5px;color:var(--muted);line-height:2;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
