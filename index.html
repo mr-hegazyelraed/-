@@ -1,5 +1,4 @@
 <!doctype html>
-<!--BUILD:2026-12-09-an-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -20,7 +19,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-/* ============ الرائد — design tokens ============ */
 :root{
   --bg:#F5F8F5; --bg2:#EDF2EE; --card:#FFFFFF; --card2:#F8FBF8; --card3:#EFF5F0;
   --line:rgba(var(--ink),.10); --line2:rgba(var(--ink),.17); --line3:rgba(var(--ink),.26);
@@ -64,7 +62,6 @@ ul{margin:0; padding:0; list-style:none}
 .wrap{width:100%; max-width:var(--max); margin-inline:auto; padding-inline:18px; position:relative; z-index:1}
 .num{font-variant-numeric:tabular-nums; font-feature-settings:"tnum"}
 
-/* ============ header ============ */
 .trialbar{
   position:relative; z-index:60; text-align:center; font-size:12px; font-weight:600;
   padding:7px 14px; color:var(--accentInk); background:rgba(var(--accentRgb),.13);
@@ -93,7 +90,6 @@ ul{margin:0; padding:0; list-style:none}
 .burger{display:grid; place-items:center; width:40px; height:40px; border-radius:11px; border:1px solid var(--line2); background:rgba(var(--ink),0.034); cursor:pointer}
 .nav a[hidden]{display:none!important}
 
-/* ============ buttons ============ */
 .btn{
   display:inline-flex; align-items:center; justify-content:center; gap:8px;
   padding:12px 20px; border-radius:12px; border:1px solid transparent;
@@ -117,7 +113,6 @@ ul{margin:0; padding:0; list-style:none}
 .link svg{width:14px; height:14px}
 .link:hover{text-decoration:underline}
 
-/* ============ generic blocks ============ */
 .sec{padding:38px 0}
 .sec-hd{display:flex; align-items:flex-end; justify-content:space-between; gap:14px; margin-bottom:20px}
 .sec-hd .link{flex:none; white-space:nowrap; font-size:13px}
@@ -136,7 +131,6 @@ ul{margin:0; padding:0; list-style:none}
 @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
 .hr{height:1px; background:var(--line); border:0; margin:22px 0}
 
-/* ============ hero ============ */
 .hero{position:relative; padding:34px 0 18px; overflow:hidden}
 .hero-grid{display:grid; gap:26px; align-items:center}
 .hero-logo-wrap{position:relative; justify-self:center; width:min(230px,58vw); aspect-ratio:1; display:grid; place-items:center}
@@ -157,7 +151,6 @@ ul{margin:0; padding:0; list-style:none}
 .hstat b{display:block; font-size:19px; line-height:1.2; color:#fff}
 .hstat span{font-size:11px; color:var(--muted)}
 
-/* ============ grades ============ */
 .grades{display:grid; gap:12px}
 .grade-card{display:flex; align-items:center; gap:14px; padding:16px 16px 16px 14px; border-radius:var(--r); border:1px solid var(--line); background:linear-gradient(180deg,rgba(var(--ink),0.046),rgba(var(--ink),0.011)); transition:.2s; position:relative; overflow:hidden}
 .grade-card:hover{border-color:rgba(var(--accentRgb),.4); transform:translateY(-2px); background:linear-gradient(180deg,rgba(var(--accentRgb),.08),rgba(var(--ink),0.011))}
@@ -167,7 +160,6 @@ ul{margin:0; padding:0; list-style:none}
 .grade-card .ar{margin-inline-start:auto; color:var(--muted2); flex:none}
 .grade-card:hover .ar{color:var(--green2)}
 
-/* ============ course cards ============ */
 .courses{display:grid; gap:14px; grid-template-columns:1fr}
 .ccard{display:flex; flex-direction:column; border-radius:var(--r); border:1px solid var(--line); background:var(--card); overflow:hidden; transition:.22s; position:relative}
 .ccard:hover{transform:translateY(-3px); border-color:var(--line2); box-shadow:var(--sh)}
@@ -192,7 +184,6 @@ ul{margin:0; padding:0; list-style:none}
 .price b i{font-style:normal; font-size:11.5px; color:var(--muted); font-weight:500; margin-inline-start:2px}
 .price s{font-size:12px; color:var(--muted2)}
 
-/* ============ page head ============ */
 .phead{padding:26px 0 8px}
 .crumbs{display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted); flex-wrap:wrap}
 .crumbs a:hover{color:var(--txt)}
@@ -204,7 +195,6 @@ ul{margin:0; padding:0; list-style:none}
 .tabs button{flex:1 1 auto; padding:8px 12px; border-radius:9px; border:0; background:transparent; color:var(--muted); font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; transition:.15s}
 .tabs button.on{background:var(--green); color:#fff}
 
-/* ============ course page ============ */
 .cpage{display:grid; gap:22px; padding:18px 0 50px}
 .cmain{min-width:0}
 .chero{position:relative; border-radius:20px; overflow:hidden; border:1px solid var(--line); aspect-ratio:16/9; background:var(--brand3)}
@@ -236,7 +226,6 @@ ul{margin:0; padding:0; list-style:none}
 .gchip svg{width:14px; height:14px; color:var(--muted2)}
 .gchip b{margin-inline-start:auto; font-size:11.5px; color:var(--muted); font-weight:600}
 
-/* lessons accordion */
 .lessons{margin-top:22px; display:grid; gap:9px}
 .lrow{border:1px solid var(--line); border-radius:14px; background:var(--card); overflow:hidden; transition:.18s}
 .lrow.open{border-color:var(--line2); background:var(--card2)}
@@ -293,7 +282,6 @@ ul{margin:0; padding:0; list-style:none}
 .item.done .t{color:var(--muted)}
 .item .done-ic{color:var(--green); display:flex}
 
-/* ============ dashboard ============ */
 .kpis{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:18px}
 .kpi{padding:14px; border-radius:14px; border:1px solid var(--line); background:linear-gradient(180deg,rgba(var(--ink),0.046),rgba(var(--ink),0.011))}
 .kpi .lb{font-size:11.5px; color:var(--muted); display:flex; align-items:center; gap:5px}
@@ -323,7 +311,6 @@ ul{margin:0; padding:0; list-style:none}
 .cont .tx small{font-size:11.5px; color:var(--muted)}
 .cont .tx b{display:block; font-size:15px; margin-top:2px}
 
-/* ============ player ============ */
 .player{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; padding:14px 0 40px}
 .stage{border-radius:18px; overflow:hidden; border:1px solid var(--line2); background:#000; position:relative; aspect-ratio:16/9}
 .stage iframe,.stage video{width:100%; height:100%; border:0; display:block; background:#000}
@@ -352,9 +339,6 @@ ul{margin:0; padding:0; list-style:none}
 .vmenu button.on{background:rgba(var(--accentRgb),.45)}
 .vmenu[hidden]{display:none}
 @media (max-width:620px){ .vmenu{gap:0; padding:5px} .vmenu button{padding:6px 10px} }
-/* مشغل جوجل درايف بيحط شريط التحكم بتاعه تحت الفيديو، فالمربع لازم يبقى أطول
-   من 16/9 وإلا الشريط بيتقص */
-/* مشغل درايف: 3/2 على الشاشات الكبيرة و56vh على الموبايل، والـiframe بيملا الإطار */
 .stage.drive{width:100%; aspect-ratio:3/2; min-height:280px; height:auto; padding:0}
 @media (max-width:620px){ .stage.drive{aspect-ratio:auto; height:56vh; min-height:0} }
 .stage.drive iframe{position:absolute; inset:0; width:100%; height:100%}
@@ -378,7 +362,6 @@ ul{margin:0; padding:0; list-style:none}
 .sl.isdone .ck{display:flex}
 .sl.locked{opacity:.5; cursor:not-allowed}
 
-/* ============ auth ============ */
 .auth{min-height:calc(100vh - 66px); display:grid; place-items:center; padding:28px 18px 50px; position:relative; z-index:1}
 .auth-card{width:100%; max-width:420px; padding:24px; border-radius:22px; border:1px solid var(--line2); background:linear-gradient(180deg,rgba(var(--ink),0.057),rgba(var(--ink),0.014)); box-shadow:var(--sh)}
 .auth-card .lg{width:96px; height:96px; border-radius:50%; object-fit:contain; border:none; margin:0 auto 14px; filter:drop-shadow(0 14px 22px rgba(var(--brandRgb),.28))}
@@ -398,7 +381,6 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .auth-foot{text-align:center; font-size:13px; color:var(--muted); margin-top:16px}
 .demo-hint{font-size:11.5px; color:var(--muted2); text-align:center; margin-top:14px; line-height:1.7; border-top:1px solid var(--line); padding-top:12px}
 
-/* ============ admin ============ */
 .adm{padding:20px 0 50px}
 .adm-hd{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px}
 .adm-hd h1{font-size:22px}
@@ -441,7 +423,6 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .seg button{padding:6px 11px; border:0; border-radius:7px; background:transparent; color:var(--muted); font-size:12.5px; font-weight:600; cursor:pointer}
 .seg button.on{background:var(--card); color:var(--txt); box-shadow:0 2px 8px -4px rgba(var(--brandRgb),.4)}
 
-/* modal */
 .modal{position:fixed; inset:0; z-index:100; display:grid; place-items:end center; background:rgba(var(--brandRgb),.42); backdrop-filter:blur(6px); padding:0}
 .modal[hidden]{display:none}
 .mbox{width:100%; max-width:560px; max-height:92vh; overflow:auto; background:var(--card2); border:1px solid var(--line2); border-radius:20px 20px 0 0; padding:18px; animation:up .22s ease}
@@ -452,7 +433,6 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .mbox-ft{display:flex; gap:8px; margin-top:16px}
 .mbox-ft .btn{flex:1}
 
-/* toasts */
 #toasts{position:fixed; inset-inline:0; bottom:18px; z-index:200; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; padding:0 16px}
 .toast{background:var(--brand3); border:1px solid var(--line3); color:#fff; font-size:13px; padding:11px 16px; border-radius:12px; box-shadow:0 18px 40px -16px rgba(0,0,0,.9); animation:tin .22s ease; max-width:420px; display:flex; align-items:center; gap:8px}
 .toast.err{border-color:rgba(var(--redRgb),.45)}
@@ -460,7 +440,6 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .toast.err svg{color:#FFA39D}
 @keyframes tin{from{transform:translateY(10px); opacity:0}to{transform:none; opacity:1}}
 
-/* footer */
 .ftr{border-top:1px solid var(--line); margin-top:40px; padding:30px 0 26px; position:relative; z-index:1}
 .ftr-in{display:block}
 .ftr-top{display:grid; grid-template-columns:1.5fr 1fr 1fr 1.2fr; gap:26px; align-items:start; text-align:start}
@@ -526,7 +505,6 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 }
 @media (max-width:359px){ .ftr-top{grid-template-columns:1fr} }
 
-/* bulk delete (sales) */
 .bulk-list{display:flex; flex-direction:column; gap:8px; max-height:46vh; overflow:auto; margin:6px 0 14px; padding:2px}
 .bulk-row{display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--card); font-size:13px; cursor:pointer}
 .bulk-row:hover{border-color:var(--line2)}
@@ -538,7 +516,6 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .bulk-row .bp{flex:none}
 .tbl input[type=checkbox]{width:16px; height:16px; accent-color:var(--red); cursor:pointer}
 
-/* course page v2 */
 .cpage{grid-template-columns:minmax(0,1fr)}
 @media (min-width:900px){ .cpage{grid-template-columns:minmax(0,1fr) 340px; align-items:start} }
 .ccard{padding:0!important; overflow:hidden; border-radius:20px}
@@ -567,14 +544,12 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .lessons .lrow-hd .pill{background:rgba(255,255,255,.55); color:#3E2405; border-color:rgba(62,36,5,.2)}
 .lessons .lrow .lrow-bd{background:var(--card); border:1px solid var(--line); border-top:0; border-radius:0 0 14px 14px; padding:12px 14px 14px}
 
-/* inline player + exam overlay */
 .mvwrap{position:relative; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; margin-bottom:12px}
 .mvwrap iframe,.mvwrap video{width:100%; height:100%; border:0; display:block}
 .examov{position:fixed; inset:0; z-index:320; background:var(--bg); overflow:auto; -webkit-overflow-scrolling:touch}
 .examov-bar{position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; background:rgba(var(--pageRgb),.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
 .examov-bd{padding:14px 0 40px}
 
-/* course page v3: pane + lessons box */
 .lbox{border:1px solid var(--line); border-radius:18px; padding:12px; background:var(--card)}
 .lbox-hd{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; font-size:12px; color:var(--muted)}
 .lbox-bar{height:6px; border-radius:99px; background:rgba(var(--ink),.08); overflow:hidden; margin-bottom:12px}
@@ -594,12 +569,10 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .cpane-file{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
 .lk2{flex:none; border:0; border-radius:8px; padding:6px 12px; font-size:11.5px; font-weight:800; color:#FFF6E8; background:linear-gradient(180deg,#1B4A73,#123152); cursor:pointer}
 
-/* مشغل الدرس باللون الأصفر */
 .stage{border:2px solid var(--gold); box-shadow:0 0 0 4px rgba(var(--accentRgb),.10), 0 18px 40px -30px rgba(var(--accentRgb),.9); background:#000}
 .stage .ph .ic{background:rgba(var(--accentRgb),.16); border-color:var(--gold); color:var(--gold)}
 .learn-nav .btn-p, .lbar .btn-p{background:linear-gradient(180deg,var(--accentL),var(--accentD)); border-color:var(--accentLine); color:var(--onAccent)}
 
-/* setup warning */
 .setup{max-width:620px; margin:40px auto; padding:22px; border-radius:18px; border:1px solid rgba(var(--accent2Rgb),.35); background:rgba(var(--accent2Rgb),.06)}
 .setup h2{font-size:18px; color:var(--gold); margin-bottom:8px}
 .setup p{font-size:13.5px; color:var(--txt2); margin-bottom:8px}
@@ -649,7 +622,6 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 @media (min-width:1100px){
   .myc{grid-template-columns:repeat(3,1fr)}
 }
-/* ============ شاشة قفل الجهاز + كلمة السر ============ */
 .kicked{position:fixed; inset:0; z-index:300; display:grid; place-items:center; padding:22px; background:rgba(var(--pageRgb),.95); backdrop-filter:blur(10px)}
 .kicked-card{max-width:440px; width:100%; text-align:center; background:var(--card2); border:1px solid var(--line2); border-radius:22px; padding:26px 20px; box-shadow:var(--sh); animation:up .24s ease}
 .kicked-ic{width:54px; height:54px; margin:0 auto 14px; border-radius:16px; display:grid; place-items:center; background:rgba(var(--redRgb),.12); color:#C8382F; border:1px solid rgba(var(--redRgb),.3); font-size:26px}
@@ -664,7 +636,6 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .pwbox .row .btn{flex:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
 
-/* ============ PWA: شريط التثبيت + ورقة تعليمات الآيفون ============ */
 .installbar{position:relative; z-index:45; background:rgba(var(--accentRgb),.13); border-bottom:1px solid rgba(var(--accentRgb),.28)}
 .installbar[hidden]{display:none!important}
 .installbar-in{display:flex; align-items:center; gap:10px; min-height:46px; padding-block:7px}
@@ -741,7 +712,6 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
   .examnav{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 
-/* ---------- الامتحان: سؤال سؤال + صورة السؤال ---------- */
 #examForm .qcard.q-hidden{display:none}
 .examnav .qnav.cur{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
 .examqpos-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:0 2px}
@@ -755,7 +725,6 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .qimg img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain}
 .qimg-t{position:absolute;inset-inline:0;bottom:0;padding:18px 12px 9px;font-size:12.5px;font-weight:700;line-height:1.7;color:#fff;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.8);background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.28) 52%,rgba(0,0,0,.92) 100%);word-break:break-word;overflow-wrap:anywhere}
 .qimg.sm img{max-height:150px;object-fit:cover}
-/* الساعة الدائرية — بتفضل مثبتة فوق وهو بيتنقل بين الأسئلة */
 .examcd-bar{position:sticky;top:var(--exam-hdr,60px);z-index:7;display:flex;align-items:center;gap:11px;
   margin:-16px -16px 12px;padding:8px 14px;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0;
   background:rgba(var(--paper),.88);-webkit-backdrop-filter:blur(12px) saturate(1.15);backdrop-filter:blur(12px) saturate(1.15)}
@@ -787,7 +756,6 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .qnote{flex-basis:100%;margin-top:7px;padding:8px 10px;border-radius:9px;background:rgba(var(--ink),.045);border-inline-start:3px solid var(--gold);font-size:12px;line-height:1.85;color:var(--txt2);font-weight:500}
 .qthumb{display:block;width:100%;max-height:120px;object-fit:cover;border-radius:10px;border:1px solid var(--line);margin-top:8px}
 
-/* ============ الوضع الداكن ============ */
 [data-theme="dark"]{
   --bg:#060807; --bg2:#090D0B; --card:#0B100D; --card2:#0F1512; --card3:#131A16;
   --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.14); --line3:rgba(255,255,255,.22);
@@ -821,10 +789,6 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .themebtn:hover{color:var(--txt); border-color:var(--line3)}
 .themebtn svg{width:18px; height:18px}
 
-/* ============================================================
-   الرائد — الواجهة الجديدة (ماروني × ذهبي)
-   طبقة فوق التصميم الأصلي: نفس البنية، شكل جديد
-   ============================================================ */
 :root{
   --bg:#FFFCF6; --bg2:#FFF6E7; --card:#FFFDF9; --card2:#FFF8EC; --card3:#FAF0DC;
   --line:rgba(74,15,15,.10); --line2:rgba(200,149,42,.40); --line3:rgba(200,149,42,.66);
@@ -846,7 +810,6 @@ body::before{
 }
 body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),.10) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--accentRgb),.10) 1px,transparent 1px)}
 
-/* ---------- الهيدر ---------- */
 .hdr{background:rgba(255,253,249,.95); border-bottom:1px solid var(--line2); box-shadow:0 10px 26px -26px rgba(var(--brandRgb),.6)}
 .hdr-in{height:76px; max-width:none; padding-inline:20px; gap:12px}
 .brand-logo{width:46px; height:46px; border:none; box-shadow:0 8px 18px -10px rgba(var(--brandRgb),.6)}
@@ -864,7 +827,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .burger{background:var(--surface); border-color:var(--line2); color:var(--maroon)}
 .trialbar{background:var(--tint); color:var(--accentInk); border-bottom:1px solid var(--line2)}
 
-/* ---------- الأزرار ---------- */
 .btn{border-radius:10px; font-weight:700; letter-spacing:0}
 .btn-p{background:linear-gradient(180deg,var(--brand2),var(--brand3)); color:var(--onBrand); border:1px solid var(--brandLine); box-shadow:0 12px 24px -18px rgba(var(--brandRgb),.95)}
 .btn-p:hover{background:linear-gradient(180deg,var(--brand2),var(--brand3)); transform:translateY(-1px)}
@@ -879,7 +841,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .link{color:var(--gold); font-weight:700}
 .link:hover{color:var(--maroon)}
 
-/* ---------- الأسطح والكروت ---------- */
 .panel,.card,.ccard,.mcard,.grade-card,.kpi,.qcard,.auth-card,.mbox{
   background:var(--card); border:1px solid var(--line2);
   box-shadow:0 18px 34px -30px rgba(var(--brandRgb),.55);
@@ -900,7 +861,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .pill.gold{background:var(--tint); border-color:var(--line2); color:var(--accentInk)}
 .pill.mut{background:var(--card2); color:var(--muted)}
 
-/* ---------- الهيكل: سايدبار + محتوى ---------- */
 .shell{display:grid; grid-template-columns:250px minmax(0,1fr); position:relative; z-index:1; min-height:calc(100vh - 76px)}
 .shell.min{grid-template-columns:80px minmax(0,1fr)}
 .sbar{
@@ -950,7 +910,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .smain{padding:22px 26px 64px; min-width:0}
 .smain .wrap{padding-inline:0; max-width:none}
 
-/* ---------- لوحة (board) ماروني ---------- */
 .board{
   position:relative; overflow:hidden; color:var(--onBrand); border-radius:26px; padding:26px 28px;
   background:radial-gradient(120% 150% at 88% -10%, var(--brandGlow) 0%, var(--brand2) 52%, var(--brand3) 100%);
@@ -967,7 +926,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .board .btn-ghost{background:rgba(255,255,255,.07); border:1px solid rgba(var(--accent2Rgb),.4); color:var(--onBrand)}
 .board .btn-ghost:hover{background:rgba(255,255,255,.12)}
 
-/* ---------- صدر الصفحة الرئيسية: الكورس الحالي + أقرب امتحان ---------- */
 .hgreet{display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:4px 2px 14px}
 .hgreet h1{font-size:23px; font-weight:800; color:var(--txt); line-height:1.4}
 .hgreet h1 span{color:var(--maroon)}
@@ -995,8 +953,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 @media (max-width:820px){ .hnow{grid-template-columns:1fr} .hgreet h1{font-size:20px} }
 @media (max-width:520px){ .hcur-th{display:none} .hact .btn{flex:1 1 100%; justify-content:center} }
 
-
-/* ---------- كروت الإحصاء ---------- */
 .stats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
 .stat{
   display:flex; align-items:center; gap:12px; padding:16px 18px; border-radius:16px;
@@ -1007,7 +963,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .stat b{display:block; font-size:24px; line-height:1.15; color:var(--maroon); font-weight:800}
 .stat small{font-size:12px; color:var(--muted); font-weight:700}
 
-/* ---------- الرسم البياني ---------- */
 .chart{display:flex; align-items:flex-end; gap:10px; height:168px; padding-top:6px}
 .chart .col{flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; height:100%; justify-content:flex-end}
 .chart .bar2{
@@ -1018,7 +973,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .chart .bar2 em{position:absolute; top:-19px; inset-inline:0; text-align:center; font-style:normal; font-size:11px; font-weight:800; color:var(--maroon)}
 .chart .cl{font-size:10.5px; color:var(--muted); text-align:center; line-height:1.35; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 
-/* ---------- حلقة التقدم ---------- */
 .ring-wrap{display:flex; align-items:center; gap:18px}
 .ring{
   width:118px; height:118px; border-radius:50%; display:grid; place-items:center; flex:none;
@@ -1029,7 +983,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .ring b{font-size:22px; color:var(--maroon); font-weight:800; line-height:1}
 .ring small{font-size:10px; color:var(--muted); font-weight:700}
 
-/* ---------- شرائح وفلاتر ---------- */
 .chips{display:flex; gap:8px; flex-wrap:wrap}
 .chip{
   display:inline-flex; align-items:center; gap:7px; padding:8px 14px; border-radius:999px;
@@ -1042,7 +995,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .tabs button:hover{border-color:var(--gold); color:var(--maroon)}
 .tabs button.on{background:linear-gradient(180deg,var(--brand2),var(--brand3)); color:var(--onBrand); border-color:var(--brandLine)}
 
-/* ---------- كارت الكورس ---------- */
 .ccard{overflow:hidden; border-radius:18px; background:var(--card); border:1px solid var(--line2); transition:.2s}
 .ccard:hover{transform:translateY(-3px); box-shadow:0 26px 44px -34px rgba(var(--brandRgb),.8); border-color:var(--gold)}
 .ccard .cv{position:relative; aspect-ratio:16/9; overflow:hidden; background:var(--tint)}
@@ -1062,19 +1014,16 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .pg .bar span{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--accentD),var(--accentL))}
 .pg em{font-style:normal; font-size:11.5px; font-weight:800; color:var(--gold)}
 
-/* ---------- كارت كورس في الداشبورد ---------- */
 .mcard{border-radius:16px; background:var(--card); border:1px solid var(--line2)}
 .mcard:hover{border-color:var(--gold)}
 .mcard h4{color:var(--maroon); font-weight:800}
 .mcard .ar{color:var(--gold)}
 
-/* ---------- كارت الصف ---------- */
 .grade-card{border-radius:16px; background:var(--card); border:1px solid var(--line2)}
 .grade-card:hover{border-color:var(--gold); box-shadow:0 24px 40px -34px rgba(var(--brandRgb),.8)}
 .grade-card h3{color:var(--maroon); font-weight:800}
 .grade-num{background:linear-gradient(180deg,var(--tint),var(--track)); color:var(--accentInk); border:1px solid var(--line2); font-weight:800}
 
-/* ---------- KPI قديم ---------- */
 .kpi{border-radius:16px; background:var(--card); border:1px solid var(--line2)}
 .kpi .lb{color:var(--muted)}
 .kpi b{color:var(--maroon)}
@@ -1084,13 +1033,11 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .cont .ic{background:var(--tint); color:var(--gold); border:1px solid var(--line2)}
 .cont .tx b{color:var(--maroon)}
 
-/* ---------- الجداول ---------- */
 .tbl th{background:var(--tint); color:var(--accentInk); border-bottom:1px solid var(--line2); font-weight:800}
 .tbl td{border-bottom:1px solid var(--line); color:var(--txt2)}
 .tbl tr:hover td{background:var(--card2)}
 .tbl .nm{color:var(--maroon)}
 
-/* ---------- الحقول ---------- */
 .input,.field input,.field select,.field textarea,input[type=text],input[type=password],input[type=tel],textarea,select{
   background:var(--card); border:1px solid var(--line2); color:var(--txt); border-radius:10px;
 }
@@ -1102,7 +1049,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .switch .track{background:var(--track)}
 .switch.on .track{background:var(--gold)}
 
-/* ---------- فاضي / مقفول ---------- */
 .empty{
   border:1px dashed var(--line2); background:var(--surface); color:var(--muted);
   border-radius:18px; padding:26px 18px; text-align:center;
@@ -1117,7 +1063,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .medal svg{width:34px; height:34px}
 .skl{background:linear-gradient(90deg,var(--tint),var(--card2),var(--tint)); border-radius:12px}
 
-/* ---------- المودال ---------- */
 .modal{background:rgba(var(--brandRgb),.55); backdrop-filter:blur(3px)}
 .mbox{border-radius:18px; border:1px solid var(--line2); background:var(--card)}
 .mbox-hd{border-bottom:1px solid var(--line2); background:var(--surface); border-radius:18px 18px 0 0}
@@ -1125,7 +1070,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .mbox-x{color:var(--gold)}
 .mbox-ft{border-top:1px solid var(--line2); background:var(--surface)}
 
-/* ---------- الامتحانات ---------- */
 .examh h1{color:var(--maroon); font-weight:800}
 .qcard{background:var(--card); border:1px solid var(--line2); border-radius:14px}
 .qm{color:var(--gold); font-weight:800}
@@ -1135,29 +1079,24 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .qopt b{color:var(--gold)}
 .qopt input:checked + b{color:var(--maroon)}
 
-/* ---------- المشغّل ---------- */
 .player .stage{background:#0A1D33; border:2px solid var(--gold); box-shadow:0 0 0 4px rgba(var(--accentRgb),.10), 0 18px 40px -30px rgba(var(--accentRgb),.9)}
 .pl-bar{background:var(--surface); border:1px solid var(--line2)}
 .side{background:var(--card); border:1px solid var(--line2)}
 .side .sl.cur{background:var(--tint); color:var(--maroon)}
 
-/* ---------- الفوتر ---------- */
 .ftr{background:var(--surface); border-top:1px solid var(--line2); color:var(--muted)}
 .ftr b{color:var(--maroon)}
 .ftr nav a:hover{color:var(--gold)}
 .ftr .cp{color:var(--muted2)}
 
-/* ---------- صفحة الدخول ---------- */
 .auth-card{border-radius:20px; background:var(--card); border:1px solid var(--line2); box-shadow:0 30px 60px -50px rgba(var(--brandRgb),.9)}
 .auth-card h1,.auth-card h2{color:var(--maroon)}
 .auth .lg{background:transparent}
 
-/* ---------- إنجازات/تفاصيل صغيرة ---------- */
 .fact{background:var(--card); border:1px solid var(--line2)}
 .gold{color:var(--gold)}
 .btn-block{width:100%}
 
-/* ---------- استجابة ---------- */
 @media (max-width:1024px){
   .stats{grid-template-columns:1fr 1fr}
   .shell{grid-template-columns:minmax(0,1fr)}
@@ -1174,7 +1113,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
   .ring-wrap{flex-direction:column; align-items:flex-start}
 }
 
-/* ---------- الوضع الداكن ---------- */
 [data-theme="dark"]{
   --bg:#140C0A; --bg2:#1A100D; --card:#1D1210; --card2:#241611; --card3:#2A1A14;
   --line:rgba(226,195,98,.14); --line2:rgba(226,195,98,.24); --line3:rgba(226,195,98,.4);
@@ -1234,7 +1172,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 [data-theme="dark"] .chart .bar2{background:linear-gradient(180deg,var(--accentL),var(--accent))}
 [data-theme="dark"] .chart .bar2 em{color:var(--accent3)}
 
-/* ============ طبقة إضافية: الداشبورد الجديد ============ */
 .dash{display:flex; flex-direction:column; gap:16px}
 .dash-grid{display:grid; grid-template-columns:1.35fr 1fr; gap:14px}
 .dash-sec{margin-top:6px}
@@ -1271,7 +1208,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 
 .mycard .th{position:relative}
 
-/* ============ صفحة الحساب + تفاصيل ============ */
 .acc-head{display:flex; align-items:center; gap:14px; padding:4px 0 14px; border-bottom:1px solid var(--line)}
 .acc-av{
   width:64px; height:64px; border-radius:50%; display:grid; place-items:center; flex:none;
@@ -1300,7 +1236,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .acc-note{display:flex; gap:9px; align-items:flex-start; font-size:12px; color:var(--muted); line-height:1.9; background:var(--surface); border:1px solid var(--line2); border-radius:12px; padding:12px}
 .acc-note svg{width:16px; height:16px; color:var(--gold); flex:none; margin-top:3px}
 
-/* صفحات عامة */
 .phead{margin-bottom:18px}
 .phead h1{font-size:24px}
 .sec-hd{margin-bottom:16px}
@@ -1314,7 +1249,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 }
 @media (max-width:460px){ .courses{grid-template-columns:1fr} }
 
-/* تصغير النافذة */
 .sbar-min2{display:flex; align-items:center; justify-content:center; gap:7px; width:100%; padding:9px 10px;
   border-radius:11px; border:1px solid var(--line2); background:var(--card); color:var(--accentInk); font-size:11.5px; font-weight:700; cursor:pointer}
 .sbar-min2:hover{border-color:var(--gold); color:var(--maroon)}
@@ -1322,16 +1256,13 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .shell.min .sbar-min2 span{display:none}
 .shell.min .sbar-min2{padding:9px 6px}
 
-/* كارت الشراء */
 .buy{background:linear-gradient(180deg,var(--card2),var(--card) 60%); border-color:var(--line2); border-radius:18px}
 .buy .pr b{color:var(--maroon)}
 .buy .lbl{color:var(--muted); font-weight:700}
 
-/* الرسم البياني: أعمدة مش واسعة */
 .chart .col{max-width:118px; margin-inline:auto}
 .chart{justify-content:space-around; border-bottom:1px solid var(--line2); padding-bottom:6px}
 
-/* كروت الامتحانات */
 .exam-list{display:flex; flex-direction:column; gap:10px}
 .exam-card{display:flex; align-items:center; gap:14px; padding:14px 16px; border-radius:15px;
   background:var(--card); border:1px solid var(--line2); transition:.16s}
@@ -1346,7 +1277,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .exam-score b{display:block; font-size:20px; color:var(--gold); font-weight:800; line-height:1.1}
 .exam-score small{font-size:10.5px; color:var(--muted)}
 
-/* زخرفة داخل الكروت الكبيرة */
 .dcard{position:relative}
 .dcard::before{content:""; position:absolute; inset:6px; border:1px solid rgba(var(--accentRgb),.16); border-radius:14px; pointer-events:none}
 .dcard > *{position:relative; z-index:1}
@@ -1357,8 +1287,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 [data-theme="dark"] .buy{background:linear-gradient(180deg,var(--surface),var(--card) 60%)}
 [data-theme="dark"] .sbar-min2{background:var(--surface); border-color:var(--line2); color:var(--accent2)}
 
-
-/* ============ الأقسام الجديدة ============ */
 .f-stack{display:flex; flex-direction:column; gap:10px}
 .thread-list{display:flex; flex-direction:column; gap:9px}
 .thread{display:flex; align-items:flex-start; gap:11px; padding:12px 13px; border-radius:13px;
@@ -1448,8 +1376,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 [data-theme="dark"] .tav{background:linear-gradient(180deg,var(--accentL),var(--accent)); color:var(--onAccent)}
 .thread .tt b em.pin, em.pin{display:inline-block; width:auto; margin:0; font-size:9.5px; line-height:1.6}
 
-
-/* ============ امتحان خاص بيك + زرار البنك العايم ============ */
 .pq-card{margin:4px 0 14px}
 .pq-card .pq-dsc{font-size:12.5px; color:var(--muted); line-height:2; margin:0 0 12px}
 .pq-card .chips{margin-bottom:12px}
@@ -1491,7 +1417,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
   .pq-res .link{margin-inline-start:0}
 }
 
-/* ============ تحديث النسخة: شريط "في تحديث جديد" ============ */
 .updbar{position:relative; z-index:46; background:linear-gradient(180deg,var(--brand2),var(--brand3)); border-bottom:1px solid var(--brandLine); color:var(--onBrand)}
 .updbar[hidden]{display:none!important}
 .updbar-in{display:flex; align-items:center; gap:10px; min-height:48px; padding-block:7px}
@@ -1505,10 +1430,7 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .updbar-x:hover{color:#fff; background:rgba(255,255,255,.14)}
 @media (max-width:520px){ .updbar-t span{display:none} .updbar-t{font-size:12px} }
 
-
-/* ============ موبايل: كل حاجة تفضل جوّه الشاشة ============ */
 @media (max-width:900px){
-  /* الحقول: select و textarea كانوا واخدين عرض المحتوى بتاعهم وبيوسّعوا الصفحة */
   .field{min-width:0}
   .field select,
   .field textarea,
@@ -1519,23 +1441,17 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
   .dash-grid{grid-template-columns:minmax(0,1fr)!important}
   .dash-grid > *{min-width:0}
   textarea,select{max-width:100%}
-  /* التوست: ميتعدّاش عرض الشاشة */
   #toasts{box-sizing:border-box; bottom:calc(74px + env(safe-area-inset-bottom))}
   .toast{max-width:calc(100vw - 32px); min-width:0; overflow-wrap:anywhere}
-  /* زرار البنك العايم: دايرة صغيرة تحت وبره المحتوى */
   .bank-fab{left:12px; bottom:calc(12px + env(safe-area-inset-bottom));
     width:48px; height:48px; padding:0; justify-content:center; border-radius:50%}
   .bank-fab span{display:none}
   .bank-fab svg{width:19px; height:19px}
-  /* شريط الأقسام الأفقي: تلاشي على الطرف عشان يبان إن فيه كمان */
   .sbar{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 22px),transparent)}
-  /* مساحة أمان تحت (آيفون) */
   .ftr-in{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
-  /* شبكة أمان: مفيش سحب أفقي */
   body{overflow-x:clip}
 }
 
-/* ============ درج القائمة على الموبايل ============ */
 .auth-brand{text-align:center; font-size:12px; font-weight:800; color:var(--gold); letter-spacing:.3px; margin-bottom:6px}
 .drawer-bd{position:fixed; inset:0; z-index:120; background:rgba(var(--cardRgb),.52);
   opacity:0; visibility:hidden; transition:opacity .24s ease, visibility .24s ease}
@@ -1573,7 +1489,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 [data-theme="dark"] .ftr-soc a{background:var(--surface); border-color:var(--line2); color:var(--accent2)}
 @media (min-width:901px){ .drawer,.drawer-bd{display:none!important} }
 
-/* ============ المنتدى في لوحة التحكم ============ */
 .af-list{display:flex; flex-direction:column; gap:10px}
 .af-item{border:1px solid var(--line2); border-radius:14px; padding:12px 14px; background:var(--page);
   display:flex; flex-direction:column; gap:8px; min-width:0}
@@ -1593,7 +1508,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 [data-theme="dark"] .af-item,[data-theme="dark"] .af-rep{background:var(--card); border-color:var(--line2)}
 [data-theme="dark"] .af-t,[data-theme="dark"] .af-title{color:var(--accent2)}
 
-/* ============ الهيدر: الاسم الطويل ميزاحمش أي حاجة ============ */
 .hdr-in{min-width:0; gap:14px}
 .brand{flex:0 1 auto; min-width:0}
 .brand-txt{flex:1 1 auto; min-width:0; overflow:hidden}
@@ -1611,7 +1525,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .installbar-t{overflow-wrap:anywhere}
 @media (max-width:1100px){ .hdr-user .nm{max-width:64px} }
 
-/* ============ صفوف الصورة + الاسم: الصورة عنصر مستقل والاسم بيتقصّ ============ */
 .thread-hd{align-items:center; gap:12px}
 .thread-hd .tt{flex:1 1 auto; min-width:0}
 .thread-hd .th-t{display:block; font-size:16px; color:var(--maroon); font-weight:800; line-height:1.55; overflow-wrap:anywhere}
@@ -1637,10 +1550,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 @media (max-width:560px){ .brand{flex:0 0 auto} .hdr-act{gap:8px} }
 @media (max-width:380px){ .brand-logo{width:38px; height:38px} }
 
-/* ============================================================
-   الهوية البصرية — نسختين. المتغير BRAND في الجافاسكريبت بيختار
-   [data-brand="a"] = كحلي × نحاسي · [data-brand="b"] = توتي × تركواز
-   ============================================================ */
 [data-brand="a"]{
   --page:#F7F4ED; --bg:#F7F4ED; --bg2:#EFEAE0; --card:#FFFFFF; --card2:#FAF7F1; --card3:#F2EDE3;
   --surface:#F1EDE4; --tint:#EFE4D2; --track:#EDE6DA;
@@ -1840,14 +1749,12 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
   --red:#F0736A; --blue:#7FAEF5; --ink:255,255,255; --paper:11,11,13;
   --sh:0 24px 60px -40px rgba(0,0,0,.9);
 }
-/* الهوية f: الأسطح رمادي/أسود والزرار الأساسي هو اللون الحيّ الوحيد */
 [data-brand="f"] .btn-p,[data-brand="f"][data-theme="dark"] .btn-p{
   background:linear-gradient(180deg,#7C3AED,#5B21B6); color:#fff; border-color:#5B21B6;
 }
 [data-brand="f"] .btn-p:hover,[data-brand="f"][data-theme="dark"] .btn-p:hover{
   background:linear-gradient(180deg,#8B5CF6,#6D28D9); transform:translateY(-1px);
 }
-/* مساحات اللمس: على الموبايل والتابلت كل زرار/حقل 40px على الأقل */
 @media (max-width:820px), (pointer:coarse){
   .btn-sm,.btn-xs{min-height:42px; min-width:40px; padding-top:8px; padding-bottom:8px}
   .vbtn{width:42px; height:42px}
@@ -1856,7 +1763,6 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
   input[type=radio],input[type=checkbox],.qopt input{width:22px; height:22px}
   .qopt{min-height:44px; cursor:pointer}
 }
-/* ---- lesson page: top strip + side card ---- */
 .pl-top{display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 10px}
 .pl-brand{display:flex; align-items:center; gap:8px; font-weight:800; font-size:15px; color:var(--txt); white-space:nowrap}
 .pl-brand i{font-style:normal; color:var(--gold)}
@@ -1886,9 +1792,7 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .mbox.wide{max-width:900px}
 .mbox.wide .tbl th,.mbox.wide .tbl td{white-space:nowrap}
 
-/* ---- موبايل: تحسينات ٢٤/١٢ ---- */
 @media (max-width:900px){
-  /* على الموبايل: شريط الأقسام اتشال، والتنقل من زرار ☰ بس */
   .sbar{display:none!important}
 }
 @media (max-width:640px){
@@ -1901,6 +1805,30 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
   .tbl-wrap::-webkit-scrollbar-thumb{background:var(--line3); border-radius:3px}
   .tbl-wrap::-webkit-scrollbar-track{background:transparent}
 }
+
+@media (max-width: 640px) {
+  .ftr-help {
+    grid-column: 1 / -1;
+    width: 100%;
+    text-align: center;
+  }
+
+  .ftr-help h4 {
+    white-space: nowrap;
+    font-size: clamp(12px, 3.6vw, 16px);
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .ftr-sup {
+    display: block;
+    width: fit-content;
+    margin: 10px auto 0;
+    padding: 6px 45px;
+    font-size: 16px;
+  }
+}
+
 </style>
 <script>try{var _t=localStorage.getItem('raed_theme');document.documentElement.setAttribute('data-theme',_t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
 </head>
@@ -1941,16 +1869,12 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 
 <main id="app"></main>
 
-<!-- ============================================================
-     لينكات السوشيال ميديا — بدّل علامة # بلينك صفحتك، وحفظ، خلاص.
-     سطر لكل لينك: فيسبوك / إنستجرام / يوتيوب / واتساب.
-     ============================================================ -->
 <script>
-window.SUPPORT_URL = '';   /* ← لينك التواصل بتاع الدعم (تليجرام أو واتساب)، مثال: https://t.me/xxxx */
+window.SUPPORT_URL = '';
 window.SOCIAL_LINKS = [
-  { k: 'facebook',  t: 'فيسبوك',   href: '#' },  /* ← لينك فيسبوك المنصة (بتاع أ. حجازي) */
-  { k: 'instagram', t: 'إنستجرام', href: '#' },  /* ← لينك إنستجرام هنا */
-  { k: 'youtube',   t: 'يوتيوب',   href: '#' }   /* ← لينك قناة اليوتيوب هنا */
+  { k: 'facebook',  t: 'فيسبوك',   href: '#' },
+  { k: 'instagram', t: 'إنستجرام', href: '#' },
+  { k: 'youtube',   t: 'يوتيوب',   href: '#' }
 ];
 </script>
 
@@ -2011,21 +1935,15 @@ window.SOCIAL_LINKS = [
 </div>
 
 <script>
-/* ============================================================
-   الرائد — منصة أ. حجازي الرائد
-   ملف واحد: واجهة + منطق. الخلفية Supabase.
-   ============================================================ */
 'use strict';
 
-/* ---------- 1. الإعدادات ---------- */
 const CONFIG = {
-  DEMO_FORCE: false,   // true = ?demo= شغال على أي دومين (بعد ما تخلص تجاربك رجّعها false)
-  SUPABASE_URL: 'https://ntrcrgxxplygpjyjatku.supabase.co',            // مثال: https://xxxxx.supabase.co
-  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im50cmNyZ3h4cGx5Z3BqeWphdGt1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Njk4MDQsImV4cCI6MjExMjI0NTgwNH0.usZrSReHZDZc5ik_jV4zLDO0UQTi44tjLdBA3w4p6wk'        // مفتاح anon public من Project Settings > API
+  DEMO_FORCE: false,
+  SUPABASE_URL: 'https://ntrcrgxxplygpjyjatku.supabase.co',
+  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im50cmNyZ3h4cGx5Z3BqeWphdGt1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Njk4MDQsImV4cCI6MjExMjI0NTgwNH0.usZrSReHZDZc5ik_jV4zLDO0UQTi44tjLdBA3w4p6wk'
 };
 
 const QS = new URLSearchParams(location.search);
-// ?demo= مفتوح على اللوكال هوست بس، أو لو حطيت raed_demo_ok في المتصفح، أو لو CONFIG.DEMO_FORCE = true
 function demoAllowed() {
   if (CONFIG.DEMO_FORCE) return true;
   try {
@@ -2037,13 +1955,12 @@ function demoAllowed() {
 }
 const DEMO = QS.has('demo') && demoAllowed();
 const DEMO_ROLE = DEMO ? (QS.get('demo') === 'admin' ? 'admin' : 'student') : null;
-const EMAIL_DOMAIN = '@students.alraed.app';   // الإيميل الداخلي المبني من رقم الموبايل
-const TRIAL_TEXT = '';   // فاضي = مفيش شريط فوق
-const SESS_KEY = 'raed_sess_v1';        // توكن الجهاز الحالي { uid, token }
+const EMAIL_DOMAIN = '@students.alraed.app';
+const TRIAL_TEXT = '';
+const SESS_KEY = 'raed_sess_v1';
 const DEMO_SESS_KEY = 'raed_demo_sessions_v1';
-const POLL_MS = 25000;                  // كل قد إيه نسأل: الحساب لسه مفتوح على الجهاز ده؟
+const POLL_MS = 25000;
 
-/* ---------- 2. أدوات عامة ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2054,12 +1971,11 @@ const AR2EN = (v) => String(v == null ? '' : v)
   .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
 const normPhone = (p) => AR2EN(p).replace(/[^\d+]/g, '').replace(/^\+?20/, '0');
 const emailFor = (phone) => normPhone(phone).replace(/^0/, '') + EMAIL_DOMAIN;
-const PHONE_RE = /^01[0125][0-9]{8}$/;              // مصري: 11 رقم ويبدأ بـ 010 / 011 / 012 / 015
+const PHONE_RE = /^01[0125][0-9]{8}$/;
 const PHONE_MSG = 'يوجد خطأ في رقم الهاتف.';
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const hashStr = (s) => { let h = 0; for (let i = 0; i < String(s).length; i++) h = (h * 31 + String(s).charCodeAt(i)) >>> 0; return h; };
 
-// توكن عشوائي للجلسة
 function randToken() {
   const a = new Uint8Array(24);
   if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(a);
@@ -2067,7 +1983,6 @@ function randToken() {
   return Array.from(a).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-// اسم الجهاز بشكل مفهوم
 function deviceLabel() {
   const ua = navigator.userAgent || '';
   const os = /iPhone/i.test(ua) ? 'آيفون'
@@ -2084,7 +1999,6 @@ function deviceLabel() {
   return os + ' · ' + br;
 }
 
-// من كام وقت كان آخر نشاط
 function agoText(iso) {
   if (!iso) return 'مش معروف';
   const t = new Date(iso).getTime();
@@ -2100,7 +2014,6 @@ function agoText(iso) {
   return fmtDate(iso);
 }
 
-// كلمة سر مؤقتة سهلة تتكتب وتتبعت على واتساب
 function genPassword() {
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ', N = '23456789';
   const bytes = new Uint8Array(12);
@@ -2188,7 +2101,6 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
-/* ---------- 3. صور الأغلفة ---------- */
 const GLYPHS = ['∫', 'Σ', 'π', '√', 'θ', 'Δ', 'lim', 'x²'];
 function genCover(course) {
   const h = hashStr(course.title || 'raed');
@@ -2229,7 +2141,6 @@ function posterFor(title) {
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 
-/* ---------- 4. بيانات الديمو ---------- */
 function demoSeed() {
   const grades = [
     { id: 'g1', name: 'الصف الأول الثانوي', slug: 'first', sort: 1 },
@@ -2294,7 +2205,6 @@ function demoSeed() {
       ])
   ];
 
-  // توليد الدروس والعناصر
   const lessons = [], items = [];
   let li = 0, ii = 0;
   const YT = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
@@ -2328,7 +2238,7 @@ function demoSeed() {
     { user_id: 'u-student', course_id: 'c1', lesson_id: 'l3', completed: false, position_seconds: 312 },
     { user_id: 'u-student', course_id: 'c4', lesson_id: 'l14', completed: true, position_seconds: 0 }
   ];
-  courses.find(c => c.id === 'c2').is_public = true;   // كورس عام للتجربة: مفتوح لأي حساب
+  courses.find(c => c.id === 'c2').is_public = true;
   const exams = [
     { id: 'x1', course_id: 'c1', title: 'امتحان الوحدة الأولى', description: 'على الدرس الأول والتاني', duration_minutes: 20, is_published: true, sort: 1, created_at: '2026-12-01T10:00:00Z' },
     { id: 'x2', course_id: 'c2', title: 'الامتحان العام', description: 'مفتوح لأي طالب عنده حساب على المنصة', duration_minutes: 15, is_published: true, sort: 1, created_at: '2026-12-08T10:00:00Z' }
@@ -2341,7 +2251,7 @@ function demoSeed() {
     { id: 'q4', exam_id: 'x2', qtext: 'قيمة |٢ + ٣ت| تساوي؟', options: ['٥', 'جذر ١٣', '١', '١٣'], correct: 1, marks: 3, sort: 2, image_url: '', img_title: '' }
   ];
   const exam_attempts = [];
-  const exam_sessions = [];   // { exam_id, user_id, status: open|paused|done, remaining_seconds, spent_seconds, paused_at, deadline_at }
+  const exam_sessions = [];
   const settings = { payment_mode: 'trial' };
   return { grades, courses, lessons, items, profiles, enrollments, progress, exams, exam_questions, exam_attempts, exam_sessions, settings };
 }
@@ -2356,15 +2266,14 @@ function loadScript(src) {
   });
 }
 
-/* ---------- 5. طبقة البيانات ---------- */
 const LS_KEY = 'raed_demo_v1';
 const api = {
   mode: DEMO ? 'demo' : 'live',
   sb: null,
-  session: null,     // { id, name, phone, role, grade_id }
+  session: null,
   demo: null,
-  sessToken: null,   // توكن الجهاز ده
-  kicked: false,     // الحساب اتفتح في مكان تاني
+  sessToken: null,
+  kicked: false,
   pollTimer: null,
 
   async init() {
@@ -2398,7 +2307,6 @@ const api = {
     try {
       const ku = localStorage.getItem('kicked_uid');
       if (ku && this.session && String(this.session.id) === ku) {
-        // اتطرد قبل كده: لازم يدخل بالباسورد تاني
         await this.sb.auth.signOut({ scope: 'local' });
         this.session = null; this.sessToken = null; this.sessOk = false; this.kicked = true;
         this.clearSess(); localStorage.removeItem('kicked_uid');
@@ -2406,7 +2314,6 @@ const api = {
     } catch (e) { }
     if (this.session) await this.startSession();
     this.sb.auth.onAuthStateChange((_e, s) => {
-      // supabase-js بتحذّر من await جوه الكولباك: ممكن يعمل deadlock مع تجديد التوكن
       setTimeout(async () => {
         try {
           const changed = (s && s.user ? s.user.id : null) !== (this.session && this.session.id);
@@ -2416,8 +2323,6 @@ const api = {
       }, 0);
     });
   },
-  // بيسأل قاعدة البيانات: الحساب ده لسه موجود في جدول profiles؟
-  // { row } موجود · { missing:true } اتأكدنا إنه متمسوح · { error:true } الشبكة/الصلاحيات مش سامحة (منقفلش الحساب بسببها)
   async profileRow(uid) {
     if (this.mode !== 'live' || !this.sb || !uid) return { error: true };
     for (let i = 0; i < 3; i++) {
@@ -2430,11 +2335,9 @@ const api = {
     }
     return { missing: true };
   },
-  // الحارس: بيتنادى مع كل تنقل في المنصة، وبيسأل: الحساب لسه موجود؟
   async ensureActive() {
     if (this.mode !== 'live' || !this.session) return true;
     if (this._signupUid && this._signupUid === this.session.id) {
-      // بعد التسجيل مباشرة الصف ممكن يكون لسه بيتكتب — بنستنى ثواني وبعدها الحارس بيرجع يشتغل
       if (!this._signupAt) this._signupAt = Date.now();
       if (Date.now() - this._signupAt < 20000) return true;
       this._signupUid = null;
@@ -2446,7 +2349,6 @@ const api = {
     if (r.missing) return false;
     return true;
   },
-  // الحساب اتشال من قاعدة البيانات: نقفل الجلسة ونطلّعه بره
   async expireAccount() {
     if (this._expired) return;
     this._expired = true;
@@ -2495,7 +2397,6 @@ const api = {
     } catch (e) { }
   },
 
-  /* --- استعلامات --- */
   async grades() {
     if (this.mode === 'demo') return [...this.demo.grades].sort((a, b) => a.sort - b.sort);
     const { data, error } = await this.sb.from('grades').select('id,name,slug,sort').order('sort');
@@ -2528,7 +2429,7 @@ const api = {
     if (this.mode === 'demo') return this.demo.courses.find(c => c.id === id) || null;
     const isAdmin = !!(api.session && api.session.role === 'admin');
     let q = this.sb.from('courses').select('*').eq('id', id);
-    if (!isAdmin) q = q.eq('is_published', true);   // الكورس المخفي ميتفتحش باللينك للطالب
+    if (!isAdmin) q = q.eq('is_published', true);
     const { data, error } = await q.maybeSingle();
     if (error) throw error; return data;
   },
@@ -2549,7 +2450,6 @@ const api = {
     return data || [];
   },
   async outline(courseId) {
-    // ملخص الدروس + عدد عناصر كل خانة (بدون روابط) — يشتغل قبل الشراء
     if (this.mode === 'demo') {
       const lessons = this.demo.lessons.filter(l => l.course_id === courseId).sort((a, b) => a.sort - b.sort);
       return lessons.map(l => {
@@ -2569,7 +2469,6 @@ const api = {
     if (error) throw error; return data || [];
   },
   async adminItems(lessonIds) {
-    // نسخة الأدمن: من غير فلتر is_published عشان يقدر يرجّع ينشر عنصر مخفي
     if (this.mode === 'demo') return this.demo.items.filter(i => lessonIds.includes(i.lesson_id)).sort((a, b) => a.sort - b.sort);
     const { data, error } = await this.sb.from('lesson_items').select('*').in('lesson_id', lessonIds).order('sort');
     if (error) throw error; return data || [];
@@ -2622,7 +2521,6 @@ const api = {
       const src = st === 'active' ? 'trial' : 'purchase';
       const ex = this.demo.enrollments.find(e => e.user_id === this.session.id && e.course_id === courseId);
       if (ex) {
-        // طلب معلّق أو اشتراك ساري ⇒ موجود. المنتهي بيتجدّد.
         if (ex.status === 'pending' || enrActive(ex)) return 'exists';
         ex.status = st; ex.source = src; ex.expires_at = null; ex.created_at = new Date().toISOString().slice(0, 10);
       } else {
@@ -2651,7 +2549,6 @@ const api = {
     if (error) throw error;
   },
 
-  /* --- الامتحانات --- */
   async exams() {
     if (this.mode === 'demo') {
       const uid = this.session && this.session.id;
@@ -2697,7 +2594,6 @@ const api = {
       const { data, error } = await this.sb.rpc('course_exams', { p_course: courseId });
       if (error) return [];
       const rows = data || [];
-      // الدرس اللي الامتحان جواه: course_exams مش بترجّعه، بنجيبه من جدول exams
       try {
         const map = await this.examLessons(courseId);
         rows.forEach(r => { const m = map[String(r.id)]; r.lesson_id = m ? m.lesson_id : null; });
@@ -2706,7 +2602,6 @@ const api = {
     } catch (e) { return []; }
   },
   async examLessons(courseId) {
-    // { examId: { lesson_id, lesson_title } } — أو null لو الامتحان مش جوه درس
     if (this.mode === 'demo') {
       const m = {};
       this.demo.exams.forEach(e => {
@@ -2720,7 +2615,6 @@ const api = {
     if (courseId) q = q.eq('course_id', courseId);
     let { data, error } = await q;
     if (error) {
-      // لو الـ join مع lessons وقع (PostgREST لسه مش شايف العلاقة) بنقرا lesson_id لوحده
       let q2 = this.sb.from('exams').select('id,lesson_id');
       if (courseId) q2 = q2.eq('course_id', courseId);
       const r2 = await q2;
@@ -2771,7 +2665,6 @@ const api = {
     if (error) throw error;
     return data || [];
   },
-  // مراجعة بعد التسليم: السؤال + اللي اختاره + الصح + ملاحظة الاختيار الغلط
   async examReview(examId) {
     if (this.mode === 'demo') {
       const uid = this.session && this.session.id;
@@ -2792,7 +2685,6 @@ const api = {
       return data || [];
     } catch (e) { return []; }
   },
-  // صور الأسئلة: RPC منفصل عشان exam_take تفضل زي ما هي
   async examQImages(examId) {
     const o = {};
     if (this.mode === 'demo') {
@@ -2823,7 +2715,6 @@ const api = {
     if (error) throw error;
     return data || [];
   },
-  /* --- جلسة الامتحان: وقفة/استكمال/إنهاء (بتتخزن على السيرفر) --- */
   _demoSession(examId) {
     const rows = this.demo.exam_sessions || (this.demo.exam_sessions = []);
     const uid = this.session && this.session.id;
@@ -2949,7 +2840,6 @@ const api = {
       p_published: !!e.is_published
     });
     if (error) throw error;
-    // الدرس اللي الامتحان جواه: admin_exam_save مش بتاخده، فبنكتبه على الجدول مباشرة
     const targetId = data || e.id;
     if (targetId && e.lesson_id !== undefined) {
       try {
@@ -2971,7 +2861,6 @@ const api = {
     const { data, error } = await this.sb.rpc('admin_questions', { p_exam: examId });
     if (error) throw error;
     const rows = data || [];
-    // صور الأسئلة من RPC منفصل (لو لسه ما اتعملش، الأسئلة بتفضل زي ما هي)
     try {
       const r2 = await this.sb.rpc('admin_question_images', { p_exam: examId });
       if (!r2.error && Array.isArray(r2.data)) {
@@ -2995,7 +2884,6 @@ const api = {
       p_options: q.options, p_correct: Number(q.correct) || 0, p_marks: Number(q.marks) || 1
     });
     if (error) throw error;
-    // الصورة والعنوان: بنحفظهم بعد ما السؤال يتعمل، عشان admin_question_save تفضل زي ما هي
     if (q.image_url !== undefined || q.img_title !== undefined || q.option_notes !== undefined) {
       let qid = q.id || null;
       if (typeof data === 'string' && data) qid = data;
@@ -3049,7 +2937,6 @@ const api = {
     return data || [];
   },
 
-  /* --- حساب --- */
   async signUp({ name, phone, password, grade_id, guardian_phone }) {
     const p = normPhone(phone);
     const gp = normPhone(guardian_phone || '');
@@ -3081,7 +2968,6 @@ const api = {
       const gpRes = await this.sb.rpc('set_guardian_phone', { p_phone: gp });
       if (gpRes && gpRes.error) console.warn('set_guardian_phone', gpRes.error.message);
     } catch (e) { console.warn('set_guardian_phone', e && e.message); }
-    // حساب جديد = جهاز جديد، من غير ما ناخد توكن قديم متسجّل على نفس المتصفح
     this.clearSess(); this.sessToken = null; this.kicked = false;
     await this.startSession();
     this.startPoll();
@@ -3105,13 +2991,11 @@ const api = {
     this._expired = false; this._gone = false; this._signupUid = null;
     await this.applyAuth(data.session);
     if (!this.session) {
-      // كلمة السر صح في Supabase، بس مفيش صف للطالب في profiles = الحساب متمسوح
       this._gone = true;
       try { await this.sb.auth.signOut({ scope: 'local' }); } catch (e) { }
       this.clearSess();
       throw new Error('الحساب ده مش موجود أو غير مسجل');
     }
-    // دخول بكلمة السر = جهاز جديد. بنبطّل أي توكن قديم على المتصفح ده عشان الحساب ميقفلش على نفسه
     this.clearSess(); this.sessToken = null; this.kicked = false;
     await this.startSession();
     this.startPoll();
@@ -3126,15 +3010,12 @@ const api = {
     this.session = null;
   },
 
-
-  /* --- جلسة الجهاز الواحد --- */
   demoSessions() { try { return JSON.parse(localStorage.getItem(DEMO_SESS_KEY) || '{}'); } catch (e) { return {}; } },
   saveDemoSessions(d) { try { localStorage.setItem(DEMO_SESS_KEY, JSON.stringify(d)); } catch (e) { } },
   readSess() { try { return JSON.parse(localStorage.getItem(SESS_KEY) || 'null'); } catch (e) { return null; } },
   saveSess(uid, token) { try { localStorage.setItem(SESS_KEY, JSON.stringify({ uid: uid, token: token })); } catch (e) { } },
   clearSess() { try { localStorage.removeItem(SESS_KEY); } catch (e) { } },
 
-  // أول ما يدخل: يا بياخد توكنه القديم (لو لسه هو الشغّال)، يا بيسجّل جهاز جديد ويقفل القديم
   async startSession() {
     if (!this.session) return;
     const uid = this.session.id;
@@ -3154,8 +3035,7 @@ const api = {
     if (saved && saved.uid === uid && saved.token) {
       const ok = await this.checkSession(saved.token);
       if (ok === true) { this.sessToken = saved.token; this.sessOk = true; return; }
-      if (ok === null) { this.sessToken = saved.token; this.sessOk = false; return; }   // مش عارفين: منقفلش حد
-      // التوكن مرفوض: بنسجّل توكن جديد بدل ما نطرد على طول
+      if (ok === null) { this.sessToken = saved.token; this.sessOk = false; return; }
     }
 
     const tok = randToken();
@@ -3167,12 +3047,9 @@ const api = {
     this.sessToken = tok; this.saveSess(uid, tok);
     this.sessOk = false;
     if (!started) return;
-    // لازم التوكن يتسجل فعلًا في السيرفر قبل ما نشغّل الطرد
     try { this.sessOk = (await this.checkSession(tok)) === true; } catch (e) { this.sessOk = false; }
   },
 
-  // هل التوكن ده لسه هو الشغّال على الحساب؟
-  // بيرجع true (التوكن هو الشغّال) أو false (اتلغى) أو null (مش عارفين: شبكة أو صلاحيات)
   async checkSession(tok) {
     if (!tok) return false;
     if (this.mode === 'demo') {
@@ -3185,7 +3062,7 @@ const api = {
         const msg = String(error.message || '') + ' ' + String(error.code || '');
         if (/PGRST202|Could not find|not find the function|schema cache|does not exist/i.test(msg)) return true;
         console.warn('session_check', error.message || msg);
-        return null;   // مش هنطرد حد بسبب خطأ شبكة أو صلاحيات
+        return null;
       }
       return data === true;
     } catch (e) { console.warn('session_check', e && e.message); return null; }
@@ -3204,10 +3081,10 @@ const api = {
     if (!(await this.ensureActive())) { await this.expireAccount(); return; }
     const ok = await this.checkSession(this.sessToken);
     if (ok === true) { this.sessOk = true; this._strikes = 0; return; }
-    if (ok === null) return;      // شبكة أو صلاحيات: مش سبب للطرد
-    if (!this.sessOk) return;     // القفل نفسه مش متأكد إنه شغال: منطردش حد
+    if (ok === null) return;
+    if (!this.sessOk) return;
     this._strikes = (this._strikes || 0) + 1;
-    if (this._strikes >= 2) await this.kickOut();   // لازم نتيجتين ورا بعض
+    if (this._strikes >= 2) await this.kickOut();
   },
 
   async kickOut() {
@@ -3219,11 +3096,10 @@ const api = {
     this.sessToken = null;
     try { if (this.mode !== 'demo' && this.sb) await this.sb.auth.signOut({ scope: 'local' }); } catch (e) { }
     this.session = null;
-    if (this.mode === 'demo') this.demoPersist();   // عشان الريفريش ميرجّعش الجلسة في وضع التجربة
+    if (this.mode === 'demo') this.demoPersist();
     showKicked();
   },
 
-  /* --- أدمن --- */
   async saveGrade(g) {
     if (this.mode === 'demo') {
       if (g.id) { Object.assign(this.demo.grades.find(x => x.id === g.id), g); }
@@ -3251,7 +3127,6 @@ const api = {
 
   async isAdmin() { return this.session && this.session.role === 'admin'; },
 
-  // كل الأجهزة الشغّالة (للمدرس بس)
   async adminDevices() {
     if (this.mode === 'demo') {
       const d = this.demoSessions();
@@ -3267,7 +3142,6 @@ const api = {
     } catch (e) { return []; }
   },
 
-  // قفل جلسة طالب من لوحة التحكم
   async kickDevice(userId) {
     if (this.mode === 'demo') {
       const d = this.demoSessions();
@@ -3279,7 +3153,6 @@ const api = {
     if (error) throw error;
   },
 
-  // تغيير كلمة سر طالب — عن طريق دالة admin-set-password على سوبابيز
   async setStudentPassword(userId, password) {
     if (this.mode === 'demo') return { ok: true, demo: true };
     const { error } = await this.sb.rpc('admin_set_password', { p_user: userId, p_password: password });
@@ -3382,7 +3255,6 @@ const api = {
     if (error) throw error; return data || [];
   },
 
-  // الإيراد + عدد الاشتراكات المفتوحة، من غير سقف الصفحات (دالة SQL لو مركّبة)
   async revenue() {
     if (this.mode === 'demo') {
       const live = this.demo.enrollments.filter(e => enrActive(e));
@@ -3396,7 +3268,6 @@ const api = {
     if (error) {
       const m = String(error.message || '') + ' ' + String(error.code || '');
       if (!/PGRST202|Could not find|not find the function/i.test(m)) throw error;
-      // الدالة مش مركّبة لسه: نحسب من كل الاشتراكات السارية (بدون سقف 200)
       const r2 = await this.sb.from('enrollments').select('status,source,expires_at,course:courses(price)').eq('status', 'active');
       if (r2.error) throw r2.error;
       const live = (r2.data || []).filter(e => enrActive(e));
@@ -3501,7 +3372,6 @@ function arAuthError(msg) {
   return m || 'حصل خطأ، جرّب تاني.';
 }
 
-/* ---------- 6. حالة عامة ومساعدات ---------- */
 const S = { grades: [], coursesCache: null };
 let AFTER = null;
 let RTOKEN = 0;
@@ -3525,11 +3395,7 @@ function parseHash() {
 }
 function go(h) { location.hash = h; }
 
-/* ---------- 7. الهيدر ---------- */
-
-/* ---------- الوضع الداكن / الفاتح ---------- */
-/* ===== الهوية البصرية: غيّر الحرف ده بس عشان تبدّل النسخة ('a' أو 'b') ===== */
-const BRAND = 'a';  /* a · b · c · d · e · f */
+const BRAND = 'a';
 const BRAND_META = {
   a: { light: '#F7F4ED', dark: '#0A1220' }, b: { light: '#F8F5F8', dark: '#0D0714' },
   c: { light: '#F6F4EC', dark: '#12150C' }, d: { light: '#F4F8FC', dark: '#071A2B' },
@@ -3577,7 +3443,6 @@ function toggleTheme() {
 function shell(inner, active, bare) {
   const s = api.session;
   if (!s || s.role === 'admin') return inner;
-  // صفحات من غير سايدبار (صفحة الامتحان) — كارت في النص بس
   if (bare) return `<div class="smain">${inner}</div><a class="bank-fab" href="#/qbank" aria-label="البنك بتاعي" title="البنك بتاعي">${ic('doc')}<span>البنك بتاعي</span></a>`;
   const logoEl = $('.brand-logo');
   const logo = logoEl ? logoEl.src : '';
@@ -3608,7 +3473,6 @@ function shell(inner, active, bare) {
   </div>`;
 }
 
-/* ---------- درج القائمة (موبايل) ---------- */
 const SOCIAL_LINKS = window.SOCIAL_LINKS || [];
 const SOC_ICONS = {
   facebook: '<path d="M14.6 21v-7.6h2.6l.4-3h-3V8.6c0-.9.3-1.6 1.7-1.6H17.7V4.3A22 22 0 0 0 15.4 4c-2.3 0-3.9 1.4-3.9 4v2.4H9v3h2.5V21"/>',
@@ -3762,7 +3626,6 @@ function setNav(path) {
   closeDrawer();
 }
 
-/* ---------- 8. مكوّنات مشتركة ---------- */
 function courseCard(c, opts = {}) {
   const d = disc(c), owned = !!opts.owned, pub = !!c.is_public;
   const nLessons = c.lessons_count != null ? c.lessons_count : null;
@@ -3816,7 +3679,6 @@ function lockedPanel(title, sub, cta) {
   </div>`;
 }
 
-/* ---------- 9. الرئيسية ---------- */
 async function viewHome() {
   const [gradesAll, coursesAll, counts] = await Promise.all([api.grades(), api.courses(), api.lessonCounts()]);
   S.grades = gradesAll;
@@ -3835,7 +3697,6 @@ async function viewHome() {
   const activeEnr = enrolled.filter(enrActive);
   const ownedIds = activeEnr.map(e => e.course_id);
 
-  /* الكورس اللي الطالب واقف فيه دلوقتي */
   let cur = null;
   for (const e of activeEnr) {
     const c = await api.course(e.course_id);
@@ -3850,7 +3711,6 @@ async function viewHome() {
     if (!cur || (row.touched && !cur.touched) || (!cur.touched && row.percent > cur.percent)) cur = row;
   }
 
-  /* أقرب امتحان لسه ما اتعملش — من امتحانات كورساته */
   const pool = [];
   for (const en of activeEnr) {
     try {
@@ -3976,7 +3836,6 @@ async function viewHome() {
   </section>`;
 }
 
-/* ---------- 10. الصفوف ---------- */
 async function viewGrades() {
   const [gradesAll, coursesAll] = await Promise.all([api.grades(), api.courses()]);
   S.grades = gradesAll;
@@ -4005,7 +3864,6 @@ async function viewGrades() {
   </div>`;
 }
 
-/* ---------- 11. صفحة صف ---------- */
 async function viewGrade(id, query) {
   const [grades, all, counts] = await Promise.all([api.grades(), api.courses({ grade_id: id }), api.lessonCounts()]);
   S.grades = grades;
@@ -4038,9 +3896,7 @@ async function viewGrade(id, query) {
   </div>`;
 }
 
-/* ---------- 12. صفحة الكورس ---------- */
-var EXAMSESS = {};   // جلسات الامتحانات بتاعة الطالب: { examId: {status, remaining_seconds, ...} }
-// الوقت المتبقي في محاولة واقفة: من الجهاز أولاً، وبعدين من السيرفر
+var EXAMSESS = {};
 function examPausedRemaining(examId) {
   const p = examPauseGet(examId);
   if (p && Number(p.remaining) > 0) return Number(p.remaining);
@@ -4068,8 +3924,7 @@ async function viewCourse(id) {
   if (!c) return `<div class="wrap">${lockedPanel('الكورس مش متاح', 'يمكن يكون لكورس في صف تاني، أو اتحذف، أو اللينك غلط.', `<a class="btn btn-p" href="#/grades">كل الكورسات</a>`)}</div>`;
   const s = api.session;
   const pub = !!c.is_public;
-  const isAdm = !!(s && s.role === 'admin');   // المدرس/الأدمن بيشوف كورسه كامل
-  // جلسات الامتحانات + ملخص الدروس مع بعض بدل واحدة ورا التانية
+  const isAdm = !!(s && s.role === 'admin');
   const [sessRes, outlineRes] = await Promise.all([
     s ? api.myExamSessions().catch(() => ({})) : Promise.resolve({}),
     api.outline(id).catch(() => [])
@@ -4077,7 +3932,6 @@ async function viewCourse(id) {
   EXAMSESS = sessRes || {};
   let outline = outlineRes || [];
   if (pub && s && !outline.length) {
-    // كورس عام: لو ملخص الدروس رجع فاضي، بنبنيه من الدروس نفسها
     const ls0 = await api.lessons(id);
     const its0 = await api.items(ls0.map(l => l.id));
     outline = ls0.map(l => {
@@ -4108,7 +3962,6 @@ async function viewCourse(id) {
       items = await api.items(freeIds);
     }
   } else if (freeIds.length) {
-    // زائر: الدروس المجانية هي اللي بتبيع الكورس، لازم يشوف محتواها
     try { items = await api.items(freeIds); } catch (e) { }
   }
   const active = enrActive(enr);
@@ -4223,7 +4076,6 @@ async function viewCourse(id) {
 
   const crumbs = `<div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span><a href="#/grade/${c.grade_id}">${esc(gradeName(c.grade_id))}</a><span class="sep">/</span><span>${esc(c.title)}</span></div>`;
 
-  // محتوى مفتوح جوه صفحة الكورس (فيديو / ملف / امتحان)
   if (COURSE_OPEN) {
     let pane = '';
     const o = COURSE_OPEN;
@@ -4263,7 +4115,6 @@ async function viewCourse(id) {
   </div>`;
 }
 
-/* ---------- 13. حساب جديد / دخول ---------- */
 async function viewAuth(kind) {
   const grades = kind === 'signup' ? await api.grades() : [];
   S.grades = grades;
@@ -4288,7 +4139,6 @@ async function viewAuth(kind) {
   </div>`;
 }
 
-/* ---------- 14. لوحة الطالب ---------- */
 async function viewDashboard() {
   const s = api.session;
   if (!s) return `<div class="wrap">${lockedPanel('لازم تدخل الأول', 'سجّل دخولك برقم موبايلك عشان تشوف كورساتك.', `<a class="btn btn-p" href="#/login">دخول</a> <a class="btn btn-g" href="#/signup">حساب جديد</a>`)}</div>`;
@@ -4454,8 +4304,6 @@ async function viewAccount() {
   </div>`;
 }
 
-
-/* ---------- 15. المشغّل ---------- */
 function embedInfo(url) {
   if (!url) return null;
   const yt = String(url).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/);
@@ -4477,7 +4325,6 @@ function embedInfo(url) {
   return { type: 'link', src: url };
 }
 
-/* لو يوتيوب رفض يشغّل الفيديو جوه المنصة (خطأ 153 أو الفيديو مانع الـ embed) */
 const YT_BLOCKED = 'الفيديو ده مش بيسمح بالتشغيل جوه المنصة، افتحه على يوتيوب';
 window.addEventListener('message', function (e) {
   if (!/^https:\/\/(www\.)?youtube(-nocookie)?\.com$/.test(String(e.origin))) return;
@@ -4492,7 +4339,6 @@ window.addEventListener('message', function (e) {
     `<div style="margin-top:14px"><a class="btn btn-p" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${ic('external')} فتح في يوتيوب</a></div></div></div>`;
 });
 
-/* ---------- 15.2 أدوات التحكم في فيديو الملف المباشر ---------- */
 function vidBoot(v) {
   const st = v.closest('.stage');
   const bar = st && st.querySelector('[data-vctl]');
@@ -4657,7 +4503,7 @@ async function viewPlayer(courseId, lessonId, query) {
   const ended = !!(enr && enr.status === 'active' && enrEnded(enr));
   const enrolled = enrActive(enr);
   const pub = !!c.is_public;
-  const isAdm = !!(s && s.role === 'admin');   // المدرس/الأدمن بيشوف كورسه كامل
+  const isAdm = !!(s && s.role === 'admin');
   const open = enrolled || pub || isAdm;
   const [lessons, prog] = await Promise.all([api.lessons(courseId), api.myProgress()]);
   if (!lessons.length) return `<div class="wrap">${lockedPanel('مفيش دروس لسه', 'المدرس لسه مضافش دروس للكورس ده.', `<a class="btn btn-p" href="#/dashboard">كورساتي</a>`)}</div>`;
@@ -4681,7 +4527,6 @@ async function viewPlayer(courseId, lessonId, query) {
   const nextL = lessons[idx + 1], prevL = lessons[idx - 1];
   const resume = Number(prCur.position_seconds || 0);
 
-  // امتحانات الكورس — لباج الدرجة على عنصر الكويز ولحالة الوصول
   const canExam = !!(enrolled || pub || isAdm);
   const cExams = canExam ? await api.courseExams(courseId) : [];
   const exMap = {};
@@ -4849,7 +4694,6 @@ async function viewPlayer(courseId, lessonId, query) {
   </div>`;
 }
 
-/* ---------- المنتدى في لوحة التحكم ---------- */
 const forumAdmin = {
   async list() {
     if (api.mode === 'demo') {
@@ -5027,9 +4871,8 @@ async function admForumThread(id, students, allCourses) {
   </div>`;
 }
 
-/* ---------- 16. لوحة التحكم ---------- */
 let COURSE_CACHE = null;
-let COURSE_OPEN = null;      // { kind:'video'|'file'|'exam', url, title, examId, courseId }
+let COURSE_OPEN = null;
 let OPEN_LESSONS = new Set();
 let SALES_SEL = new Set();
 let SALES_ROWS = [];
@@ -5069,7 +4912,6 @@ async function admSuggestions() {
   </div>`;
 }
 
-/* ---------- 15ب. بحث الطلبة بالاسم أو رقم الموبايل ---------- */
 var STUQ = { students: '', sales: '', follow: '', examres: '' };
 
 function stuNorm(v) {
@@ -5081,7 +4923,6 @@ function stuNorm(v) {
     .toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
-// مطابقة رقم الموبايل من غير فواصل، ومع اختلاف مقدمة الدولة (+20 / 0)
 function stuPhoneHit(text, q) {
   const qd = String(q || '').replace(/[^0-9]/g, '');
   if (qd.length < 3) return false;
@@ -5141,7 +4982,6 @@ function stuSearchRestore() {
   });
 }
 
-/* تضييق قايمة الطلاب جوه نافذة «ضيف طالب لكورس» */
 function grantFilter(inp) {
   const form = inp && inp.closest ? inp.closest('form') : null;
   if (!form) return;
@@ -5177,7 +5017,6 @@ async function viewAdmin(tab, query, sub) {
 
   let body = '';
   if (tab === 'overview') {
-    // كل الطلبات مع بعض بدل واحدة ورا التانية
     const [sales, stats, lessonLists] = await Promise.all([
       api.purchases().catch(() => []),
       api.revenue().catch(() => null),
@@ -5427,7 +5266,7 @@ async function viewAdmin(tab, query, sub) {
 
   if (tab === 'settings') {
     const st = await api.getSettings();
-    const manual = (st.payment_mode || 'manual') === 'manual';   // الإعداد الناقص = موافقة يدوية، زي السيرفر
+    const manual = (st.payment_mode || 'manual') === 'manual';
     body = `<div class="panel">
       <div class="panel-hd"><h3>طريقة فتح الكورسات</h3></div>
       <div class="panel-bd">
@@ -5618,18 +5457,15 @@ function enrEnded(enr) {
   return !!t && Date.now() > t;
 }
 
-// اشتراك شغال فعلاً: مفتوح ومش منتهي
 function enrActive(enr) {
   return !!(enr && enr.status === 'active' && !enrEnded(enr));
 }
 
-// صف الطالب اللي اختاره وقت التسجيل — الأدمن والزائر من غير صف
 function myGradeId() {
   const s = api.session;
   return (s && s.role === 'student' && s.grade_id) ? String(s.grade_id) : null;
 }
 
-// هل الطالب عنده كورس مفتوح؟ (المنتدى بيتفتح بعد أول اشتراك)
 async function hasOpenCourse() {
   const s = api.session;
   if (!s) return false;
@@ -5646,7 +5482,6 @@ function statusPill(st) {
   return `<span class="pill mut">${esc(st || '—')}</span>`;
 }
 
-/* ---------- 17. نوافذ الأدمن ---------- */
 function courseForm(c) {
   const isNew = !c;
   c = c || { title: '', grade_id: (S.grades[0] || {}).id, track: 'both', price: '', old_price: '', description: '', cover_url: '', is_published: true, is_public: false, starts_on: '', ends_on: '', sort: 0 };
@@ -5800,9 +5635,6 @@ async function itemsModal(lessonId, courseId) {
     <div class="mbox-ft"><button class="btn btn-g" type="button" onclick="closeModal()">تم</button></div>`);
 }
 
-/* ============================================================
-   20. الأقسام الجديدة: المنتدى · البنك بتاعي · مراجعة أخطائي · مقترحاتي
-   ============================================================ */
 const SOC_KEY = 'raed_demo_social_v1';
 const QMAP = {};
 
@@ -6037,7 +5869,6 @@ function courseName(id) {
   return c ? c.title : '';
 }
 
-/* ---------- المنتدى ---------- */
 async function viewForum() {
   const s = api.session;
   if (!s) return `<div class="wrap">${lockedPanel('لازم تدخل الأول', 'سجّل دخولك عشان تشارك في المنتدى.', `<a class="btn btn-p" href="#/login">دخول</a>`)}</div>`;
@@ -6121,7 +5952,6 @@ async function viewThread(id) {
   </div>`;
 }
 
-/* ---------- البنك بتاعي ---------- */
 async function viewQBank() {
   const s = api.session;
   if (!s) return `<div class="wrap">${lockedPanel('لازم تدخل الأول', 'سجّل دخولك عشان تشوف أسئلتك المحفوظة.', `<a class="btn btn-p" href="#/login">دخول</a>`)}</div>`;
@@ -6147,7 +5977,6 @@ async function viewQBank() {
   </div>`;
 }
 
-/* ---------- مراجعة أخطائي ---------- */
 async function viewMistakes() {
   const s = api.session;
   if (!s) return `<div class="wrap">${lockedPanel('لازم تدخل الأول', 'سجّل دخولك عشان تراجع أخطاءك.', `<a class="btn btn-p" href="#/login">دخول</a>`)}</div>`;
@@ -6181,7 +6010,6 @@ async function viewMistakes() {
   </div>`;
 }
 
-/* ---------- مقترحاتي ---------- */
 async function viewSuggestions() {
   const s = api.session;
   if (!s) return `<div class="wrap">${lockedPanel('لازم تدخل الأول', 'سجّل دخولك عشان تبعت اقتراح.', `<a class="btn btn-p" href="#/login">دخول</a>`)}</div>`;
@@ -6216,11 +6044,6 @@ async function viewSuggestions() {
   </div>`;
 }
 
-
-/* ============================================================
-   21. امتحان خاص بيك (من غلطاتك، من غير وقت)
-   ============================================================ */
-
 function pqOptions(n) {
   const out = [5, 10, 20].filter(x => x < n);
   out.push(n || 1);
@@ -6236,8 +6059,6 @@ function pqShuffle(a) {
   return r;
 }
 
-/* تسجيل نتيجة الامتحان في نفس بيانات الأخطاء:
-   صح ← يتشال من قائمة المراجعة · غلط تاني ← يفضل فيها بإجابته الجديدة */
 async function practiceGrade(upd) {
   if (api.mode === 'demo') {
     const d = social._demoGet();
@@ -6286,9 +6107,6 @@ async function viewPractice(n) {
     <button class="btn btn-p btn-lg btn-block" style="margin-top:6px" data-act="pq-submit">${ic('checkCircle')} صحّح الامتحان</button>
   </div>`;
 }
-
-
-/* ---------- 18. الأحداث ---------- */
 
 document.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-act]');
@@ -6665,7 +6483,6 @@ document.addEventListener('click', async (e) => {
       const list = await api.adminExams();
       const e = list.find(x => x.id === el.dataset.id);
       if (e) {
-        // admin_exams مش بترجّع lesson_id — بنجيبه من جدول exams
         try { const m = await api.examLessons(); if (m[e.id]) e.lesson_id = m[e.id].lesson_id; } catch (err) {}
         await examForm(e);
       }
@@ -6837,7 +6654,6 @@ document.addEventListener('input', (e) => {
   if (el && el.matches && el.matches('[data-stu-search]')) stuSearchApply(el);
 });
 
-/* Enter جوه خانة كتابة في نوافذ الإدارة ميعملش حفظ — كان بيقفل النافذة وانت لسه بتكتب */
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter') return;
   const t = e.target;
@@ -6958,7 +6774,6 @@ document.addEventListener('submit', async (e) => {
   }
 });
 
-/* ---------- 18b. الامتحانات — مودالات المدرس ---------- */
 function examAudienceLabel(e) {
   if (e.course_id) return 'جوه كورس: ' + (e.course_title || '—');
   return '—';
@@ -7072,12 +6887,10 @@ async function examResultsModal(examId, title) {
   const used = {};
   const list = (rows || []).map(r => {
     const k = String(r.phone || '').trim();
-    // الجلسة بتتحط على أحدث صف للطالب بس
     const x = (!used[k] && byPhone[k] && byPhone[k].status === 'done') ? byPhone[k] : null;
     if (x) used[k] = true;
     return { name: r.student_name || '', phone: r.phone || '', score: r.score, total: r.total, at: r.submitted_at, s: x };
   });
-  // طلبة لسه بيمتحنوا أو واقفين مؤقتاً ومفيش ليهم تسليم
   (sess || []).forEach(x => {
     const k = String(x.phone || '').trim();
     if (k && used[k]) return;
@@ -7134,10 +6947,8 @@ async function examResultsModal(examId, title) {
   stuSearchRestore();
 }
 
-/* ---------- 17b. الامتحان — الطالب ---------- */
-/* ---------- 18ج. عداد وقت الامتحان ---------- */
-var EXAMTIMER = null;   // { examId, iv }
-var EXAMFORCE = false;  // التسليم الأوتوماتيك لما الوقت يخلص
+var EXAMTIMER = null;
+var EXAMFORCE = false;
 
 function examCdKey(id) { return 'raed_exam_start_' + id; }
 function examCdGet(id) { try { return Number(sessionStorage.getItem(examCdKey(id))) || 0; } catch (e) { return 0; } }
@@ -7181,7 +6992,6 @@ function examNavBind() {
 }
 
 var EXAMQ = { idx: 0, n: 0, exam: '' };
-// سؤال واحد بس ظاهر في الصفحة. كل الكروت في الـ DOM (الإجابات بتفضل محفوظة)، والباقي مخفي.
 function examQSet(idx, scroll) {
   const f = document.getElementById('examForm');
   if (!f) { EXAMQ.idx = 0; EXAMQ.n = 0; return; }
@@ -7218,14 +7028,12 @@ function examQBoot() {
   const f = document.getElementById('examForm');
   if (!f) { EXAMQ.idx = 0; EXAMQ.n = 0; return; }
   const n = f.querySelectorAll('.qcard').length;
-  // لو الصفحة اتعملها render تاني ونفس الامتحان: نفضل على نفس السؤال
   const exId = String(f.dataset.exam || '');
   const keep = (EXAMQ.exam === exId && EXAMQ.n === n && EXAMQ.idx < n) ? EXAMQ.idx : 0;
   EXAMQ.exam = exId;
   examQSet(keep, false);
 }
 
-/* --- وقفة/استئناف: الوقت المتبقي محفوظ محلياً وبيروح للسيرفر لو الدوال مركّبة --- */
 function examAnswersCollect() {
   const f = document.getElementById('examForm');
   const o = {};
@@ -7266,7 +7074,7 @@ window.addEventListener('resize', () => { if (document.getElementById('examCount
 function examArcSet(left, total) {
   const arc = document.getElementById('examCdArc');
   if (!arc) return;
-  const C = 276.46;   // محيط دايرة نصف قطرها ٤٤
+  const C = 276.46;
   const frac = total > 0 ? Math.max(0, Math.min(1, left / total)) : 0;
   arc.setAttribute('stroke-dashoffset', String(C * (1 - frac)));
 }
@@ -7281,7 +7089,6 @@ function examTimerBoot() {
   const id = box.dataset.exam;
   const total = Math.round(Number(box.dataset.minutes) * 60);
   if (!(total > 0)) { examTimerStop(); examGuardOff(); return; }
-  // استئناف بعد وقفة: بنزحزح بداية الامتحان عشان يفضل نفس الوقت المتبقي بالظبط
   const p = examPauseGet(id);
   if (p) {
     const rem = Math.max(1, Math.min(total, Number(p.remaining) || 0));
@@ -7291,7 +7098,6 @@ function examTimerBoot() {
   }
   const now = Date.now();
   let start = examCdGet(id);
-  // مفيش بداية محفوظة، أو الوقت خلص قبل كده، أو المفتاح قديم: نبدأ من الأول
   if (!start || start > now || now - start >= total * 1000) { start = now; examCdSet(id, start); }
   const deadline = start + total * 1000;
   examTimerStop();
@@ -7301,7 +7107,6 @@ function examTimerBoot() {
     if (EXAMTIMER) EXAMTIMER.left = left;
     if (val) val.textContent = examCdText(left);
     examArcSet(left, total);
-    // أقل من 10 دقايق برتقالي، وأقل من 5 دقايق أحمر، غير كده عادي وأخضر
     box.classList.toggle('w-amber', left < 600 && left >= 300);
     box.classList.toggle('w-red', left < 300);
     if (left <= 0) { examTimeUp(); examTimerStop(); }
@@ -7312,7 +7117,6 @@ function examTimerBoot() {
   EXAMTIMER.iv = setInterval(paint, 1000);
   examGuardOn(id);
   api.examSessionOpen(id).then(r => {
-    // لو السيرفر عنده وقفة محفوظة (من جهاز تاني مثلاً): نمشي على وقته
     if (!r || !r.resumed) return;
     const rem = Number(r.remaining_seconds);
     if (!(rem > 0) || !EXAMTIMER || EXAMTIMER.examId !== id) return;
@@ -7324,7 +7128,6 @@ function examTimerBoot() {
   }).catch(() => { });
 }
 
-/* --- حارس الخروج من الامتحان --- */
 var EXAMGUARD = { on: false, allow: false, examId: '', path: '' };
 function examGuardOn(id) { EXAMGUARD.on = true; EXAMGUARD.allow = false; EXAMGUARD.examId = String(id); EXAMGUARD.path = '/exam/' + id; }
 function examGuardOff() { EXAMGUARD.on = false; EXAMGUARD.allow = false; }
@@ -7388,7 +7191,7 @@ window.addEventListener('beforeunload', (e) => {
   return msg;
 });
 
-var EXAMSPENT = 0;   // الوقت اللي الطالب قعدّه فعلاً، محفوظ لحظة ما الوقت يخلص
+var EXAMSPENT = 0;
 function examTimeUp() {
   if (EXAMFORCE) return;
   const btn = document.querySelector('[data-act="exam-submit"]');
@@ -7402,7 +7205,6 @@ function examTimeUp() {
 
 function examAutoErrShow(msg) {
   const AR = 'مقدرناش نسلّم إجاباتك. جرّب تاني، ولو كرر معاك قول للمدرس.';
-  // بنعرض رسالة عربية بس؛ أي نص إنجليزي من السيرفر مش بنطلعه للطالب
   const txt = /[\u0600-\u06FF]/.test(msg || '') ? msg : AR;
   const box = document.getElementById('examAutoErr');
   if (!box) { toast(txt, 'err'); return; }
@@ -7499,7 +7301,6 @@ async function viewExam(id) {
   </div>`;
 }
 
-/* ---------- 18د. مراجعة الامتحان بعد التسليم ---------- */
 async function viewExamReview(id) {
   const s = api.session;
   if (!s) return `<div class="wrap">${lockedPanel('لازم تدخل الأول', 'سجّل دخولك الأول عشان تشوف المراجعة.', `<a class="btn btn-p" href="#/login">دخول</a>`)}</div>`;
@@ -7553,7 +7354,6 @@ async function viewExamReview(id) {
   </div>`;
 }
 
-/* ---------- 18ب. دخول المدرس على مسار مستقل ---------- */
 async function viewAdminLogin() {
   const s = api.session;
   if (s && s.role === 'admin') { go('/admin'); return skeleton(); }
@@ -7562,7 +7362,7 @@ async function viewAdminLogin() {
     <div class="auth-card">
       <div class="auth-brand">منصة أ. حجازي الرائد</div>
       <h1>دخول المدرس</h1>
-      <div class="sb">الشاشة دي للمدرس بس</div>
+      <div class="sb"> تسجيل دخول admin</div>
       <form data-form="adminlogin" novalidate>
         <div class="field"><label for="f-a-phone">رقم الموبايل</label><input class="input" id="f-a-phone" name="phone" type="tel" inputmode="numeric" maxlength="14" placeholder="01xxxxxxxxx" autocomplete="username" dir="ltr" style="text-align:right"></div>
         <div id="authMsg">${wrong ? '<div class="err">انت داخل بحساب طالب. سجّل بحساب المدرس.</div>' : ''}</div>
@@ -7574,7 +7374,6 @@ async function viewAdminLogin() {
   </div>`;
 }
 
-/* ---------- 19. الراوتر ---------- */
 async function route() {
   const { parts, path, query } = parseHash();
   const p0 = parts[0] || '';
@@ -7612,19 +7411,16 @@ async function route() {
 async function render() {
   const t = ++RTOKEN;
   const { path } = parseHash();
-  // داخل بالفعل وواقف على صفحة الدخول؟ حوّله على طول
   if (api.session && (path === '/login' || path === '/signup') && !window.__authRedirect) {
     window.__authRedirect = true;
     try { history.replaceState(null, '', '#' + (api.session.role === 'admin' ? '/admin' : '/dashboard')); } catch (e) { }
     window.__authRedirect = false;
   }
-  // حارس الخروج: أي محاولة سيب للامتحان بتترد هنا قبل ما الصفحة تتغير
   if (EXAMGUARD.on && !EXAMGUARD.allow && EXAMGUARD.path && path !== EXAMGUARD.path) {
     try { history.replaceState(null, '', '#' + EXAMGUARD.path); } catch (e) { }
     examLeaveAsk(path);
     return;
   }
-  // بانر الدرجة بيفضل لحد ما الطالب يسيب صفحة الامتحان/الكورس
   if (!path.startsWith('/exam/') && !path.startsWith('/course/') && !path.startsWith('/exam-review/')) EXAMRES = null;
   setNav(path);
   renderHeader();
@@ -7644,7 +7440,6 @@ async function render() {
     stuSearchRestore();
     brandLogos();
     window.scrollTo(0, 0);
-    // استكمال الفيديو من آخر نقطة (mp4 فقط)
     const v = document.getElementById('vid');
     if (v) {
       v.addEventListener('loadedmetadata', () => {
@@ -7679,7 +7474,6 @@ function renderTrial() {
   bar.textContent = TRIAL_TEXT;
 }
 
-/* ---------- 20. شاشة القفل ---------- */
 function showKicked() {
   const old = document.getElementById('kicked');
   if (old) old.remove();
@@ -7721,7 +7515,6 @@ function showExpired() {
   document.body.style.overflow = 'hidden';
 }
 
-/* ---------- 21. التشغيل ---------- */
 window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS = new Set(); render(); });
 
 (async function boot() {
@@ -7746,7 +7539,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
   if (_soc) _soc.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-soc]'); if (!a) return;
     const it = (SOCIAL_LINKS || []).find(x => x.k === a.dataset.soc);
-    if (it && it.href && it.href !== '#') return;   // لينك شغال: يفتح عادي
+    if (it && it.href && it.href !== '#') return;
     e.preventDefault();
     toast('لينك ' + ((it && it.t) || 'الحساب') + ' هيتضاف قريب');
   });
@@ -7774,7 +7567,6 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 
 </script>
 <script>
-/* ============ PWA: التثبيت على الموبايل + service worker ============ */
 (function () {
   var sheet = document.getElementById('pwaSheet');
   var deferred = null;
@@ -7852,9 +7644,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 })();
 </script>
 <script>
-/* ============ تحديث النسخة: كشف نسخة جديدة + شريط تحديث ============ */
 (function () {
-  /* الختم اللي فوق في أول الملف هو المصدر — والثابت ده احتياطي بس */
   var BUILD = '2026-12-09-an';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
@@ -7873,11 +7663,9 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
   var latest = null, dismissed = '';
   try { dismissed = localStorage.getItem(DKEY) || ''; } catch (e) { }
 
-  /* ممنوع نزعّج الطالب وهو في امتحان أو لسه بيكتب حاجة */
   function busy() {
     var p = (location.hash || '').replace(/^#/, '').split('?')[0];
     if (/^\/(exam|practice)(\/|$)/.test(p)) return true;
-    /* أي نافذة مفتوحة أو مؤشر جوه خانة كتابة = سيب المستخدم في حاله */
     var md = document.getElementById('modal');
     if (md && !md.hidden) return true;
     var ae = document.activeElement;
