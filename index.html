@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-24-d-->
+<!--BUILD:2026-12-24-e-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -5207,9 +5207,9 @@ async function viewAdmin(tab, query, sub) {
         </table></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
-        <button class="btn btn-p btn-sm" data-act="course-new">${ic('plus')} كورس جديد</button>
-        <a class="btn btn-g btn-sm" href="#/admin/lessons">${ic('book')} إدارة الدروس</a>
-        <a class="btn btn-g btn-sm" href="#/admin/settings">${ic('settings')} إعدادات فتح الكورسات</a>
+        ${can('courses.edit') ? `<button class="btn btn-p btn-sm" data-act="course-new">${ic('plus')} كورس جديد</button>` : ''}
+        ${can('lessons.edit') ? `<a class="btn btn-g btn-sm" href="#/admin/lessons">${ic('book')} إدارة الدروس</a>` : ''}
+        ${(can('settings.view') || can('settings.edit')) ? `<a class="btn btn-g btn-sm" href="#/admin/settings">${ic('settings')} إعدادات فتح الكورسات</a>` : ''}
       </div>`;
   }
 
@@ -6886,6 +6886,7 @@ document.addEventListener('click', async (e) => {
       if (nm.length < 3) { toast('اكتب اسم الأدمن كامل', 'err'); return; }
       if (!PHONE_RE.test(ph)) { toast(PHONE_MSG, 'err'); return; }
       if (api.mode === 'demo') { closeModal(); toast('الوضع التجريبي، مفيش حفظ'); return; }
+      if (!confirm('ترقّي ' + nm + ' (' + ph + ') أدمن بالصلاحيات المختارة؟')) return;
       el.disabled = true;
       try {
         await api.promoteStaff(ph, nm, perms);
@@ -8104,7 +8105,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-24-d';
+  var BUILD = '2026-12-24-e';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
