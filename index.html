@@ -5061,7 +5061,7 @@ function grantFilter(inp) {
 async function viewAdmin(tab, query, sub) {
   const s = api.session;
   if (!s) return `<div class="wrap">${lockedPanel('لازم تدخل الأول', 'سجّل دخولك بحساب المدرس.', `<a class="btn btn-p" href="#/login">دخول</a>`)}</div>`;
-  if (s.role !== 'admin') { go('/'); return skeleton(); }
+  if (s.role !== 'admin') return `<div class="wrap">${lockedPanel('الصفحة دي للمدرس', 'حسابك حساب طالب، مفيش صلاحية للوحة التحكم.', `<a class="btn btn-p" href="#/">الرئيسية</a>`)}</div>`;
   tab = tab || 'overview';
   const [grades, allCourses, students, counts] = await Promise.all([api.grades(), api.allCourses(), api.students(), api.lessonCounts()]);
   S.grades = grades;
