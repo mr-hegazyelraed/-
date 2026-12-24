@@ -512,6 +512,67 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .bulk-row .bp{flex:none}
 .tbl input[type=checkbox]{width:16px; height:16px; accent-color:var(--red); cursor:pointer}
 
+/* course page v2 */
+.cpage{grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){ .cpage{grid-template-columns:minmax(0,1fr) 340px; align-items:start} }
+.ccard{padding:0!important; overflow:hidden; border-radius:20px}
+.chero2{position:relative; aspect-ratio:16/10; background:var(--brand3); overflow:hidden}
+.chero2 img{width:100%; height:100%; object-fit:cover}
+.chero2 .shade{position:absolute; inset:0; background:linear-gradient(180deg,transparent 55%,rgba(var(--pageRgb),.8))}
+.chero2 .cv-gen{position:absolute; inset:0}
+.ccard-bd{padding:16px}
+.ctitle2{font-size:18.5px; line-height:1.55; margin:0; color:var(--maroon)}
+.freebox{display:flex; align-items:center; gap:8px; margin-top:12px; padding:11px 14px; border-radius:12px; background:rgba(43,182,115,.10); border:1px solid rgba(43,182,115,.35); color:var(--green); font-size:13px; font-weight:800}
+.freebox svg{width:16px; height:16px; flex:none}
+.clist{margin-top:18px; padding-top:14px; border-top:1px solid var(--line)}
+.clist-h{font-size:13px; font-weight:800; color:var(--maroon); margin-bottom:10px}
+.clist-row{display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--muted); padding:5px 0}
+.clist-row .dot{width:6px; height:6px; border-radius:50%; background:var(--gold); flex:none}
+.clist-row .t{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.clist-more{display:inline-block; margin-top:8px; font-size:12.5px; font-weight:800; color:var(--gold)}
+.lessons .lrow{border:0; background:transparent; border-radius:0}
+.lessons .lrow-hd{background:linear-gradient(180deg,#EDCF88,#C99C3F); border-radius:14px; color:#3E2405; padding:13px 15px; box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.lessons .lrow-hd h4{color:#3E2405; font-weight:800}
+.lessons .lrow-hd .n{background:rgba(255,255,255,.5); border-color:rgba(62,36,5,.18); color:#3E2405}
+.lessons .lrow.open .lrow-hd{border-radius:14px 14px 0 0}
+.lessons .lrow.open .lrow-hd .n{background:#123152; color:#F7E3B0; border-color:#123152}
+.lessons .lrow-hd .ch{color:rgba(62,36,5,.72)}
+.lessons .lrow.open .lrow-hd .ch{color:#3E2405}
+.lessons .lrow-hd .pill{background:rgba(255,255,255,.55); color:#3E2405; border-color:rgba(62,36,5,.2)}
+.lessons .lrow .lrow-bd{background:var(--card); border:1px solid var(--line); border-top:0; border-radius:0 0 14px 14px; padding:12px 14px 14px}
+
+/* inline player + exam overlay */
+.mvwrap{position:relative; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; margin-bottom:12px}
+.mvwrap iframe,.mvwrap video{width:100%; height:100%; border:0; display:block}
+.examov{position:fixed; inset:0; z-index:320; background:var(--bg); overflow:auto; -webkit-overflow-scrolling:touch}
+.examov-bar{position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; background:rgba(var(--pageRgb),.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+.examov-bd{padding:14px 0 40px}
+
+/* course page v3: pane + lessons box */
+.lbox{border:1px solid var(--line); border-radius:18px; padding:12px; background:var(--card)}
+.lbox-hd{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; font-size:12px; color:var(--muted)}
+.lbox-bar{height:6px; border-radius:99px; background:rgba(var(--ink),.08); overflow:hidden; margin-bottom:12px}
+.lbox-bar i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#C8952A,#A87C22)}
+@media (min-width:900px){
+  .cpage aside .lbox .lessons{max-height:calc(100vh - 210px); overflow:auto; padding-inline-end:4px}
+  .cpage aside .lbox .lessons::-webkit-scrollbar{width:6px}
+  .cpage aside .lbox .lessons::-webkit-scrollbar-thumb{background:rgba(var(--ink),.16); border-radius:99px}
+}
+.acc-t{font-size:11.5px; font-weight:800; color:rgba(255,246,232,.9); flex:none}
+.cpane{min-width:0}
+.cpane-hd{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:14px 0 12px}
+.cpane-t{font-size:14px; font-weight:800; color:var(--maroon)}
+.cpane-media{position:relative; aspect-ratio:16/9; background:#000; border-radius:16px; overflow:hidden; border:1px solid var(--line)}
+.cpane-media iframe,.cpane-media video{width:100%; height:100%; border:0; display:block}
+.cpane-media img{width:100%; height:100%; object-fit:contain; background:#000}
+.cpane-file{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
+.lk2{flex:none; border:0; border-radius:8px; padding:6px 12px; font-size:11.5px; font-weight:800; color:#FFF6E8; background:linear-gradient(180deg,#1B4A73,#123152); cursor:pointer}
+
+/* مشغل الدرس باللون الأصفر */
+.stage{border:2px solid var(--gold); box-shadow:0 0 0 4px rgba(var(--accentRgb),.10), 0 18px 40px -30px rgba(var(--accentRgb),.9); background:#000}
+.stage .ph .ic{background:rgba(var(--accentRgb),.16); border-color:var(--gold); color:var(--gold)}
+.learn-nav .btn-p, .lbar .btn-p{background:linear-gradient(180deg,var(--accentL),var(--accentD)); border-color:var(--accentLine); color:var(--onAccent)}
+
 /* setup warning */
 .setup{max-width:620px; margin:40px auto; padding:22px; border-radius:18px; border:1px solid rgba(var(--accent2Rgb),.35); background:rgba(var(--accent2Rgb),.06)}
 .setup h2{font-size:18px; color:var(--gold); margin-bottom:8px}
@@ -748,7 +809,7 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
   --sh:0 22px 46px -32px rgba(74,15,15,.55);
   --ink:74,15,15; --paper:255,253,249;
   --ff:'Almarai','IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --cream:#FFF8ED; --maroon:#4A0F0F; --maroon2:#5C1616; --gold2:#E2C362; --gold3:#F3E4BC;
+  --cream:#FFF8ED; --maroon:#123152; --maroon2:#0E2843; --gold2:#E2C362; --gold3:#F3E4BC;
 }
 body{background:var(--bg); color:var(--txt)}
 body::before{
@@ -1049,11 +1110,9 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .qopt input:checked + b{color:var(--maroon)}
 
 /* ---------- المشغّل ---------- */
-.player .stage{background:#1B0A0A; border:1px solid var(--line2)}
+.player .stage{background:#0A1D33; border:2px solid var(--gold); box-shadow:0 0 0 4px rgba(var(--accentRgb),.10), 0 18px 40px -30px rgba(var(--accentRgb),.9)}
 .pl-bar{background:var(--surface); border:1px solid var(--line2)}
 .side{background:var(--card); border:1px solid var(--line2)}
-.side .lrow-hd{background:var(--surface); color:var(--maroon)}
-.side .lrow-bd{background:var(--card)}
 .side .sl.cur{background:var(--tint); color:var(--maroon)}
 
 /* ---------- الفوتر ---------- */
@@ -1771,6 +1830,27 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
   input[type=radio],input[type=checkbox],.qopt input{width:22px; height:22px}
   .qopt{min-height:44px; cursor:pointer}
 }
+/* ---- lesson page: top strip + side card ---- */
+.pl-top{display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 10px}
+.pl-brand{display:flex; align-items:center; gap:8px; font-weight:800; font-size:15px; color:var(--txt); white-space:nowrap}
+.pl-brand i{font-style:normal; color:var(--gold)}
+.pl-acts{display:flex; align-items:center; gap:8px}
+.fav-btn{display:inline-flex; align-items:center; gap:6px; border:1px solid rgba(196,84,84,.3); background:rgba(196,84,84,.07); color:#B84A4A; border-radius:99px; padding:7px 14px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; transition:.16s}
+.fav-btn:hover{background:rgba(196,84,84,.12)}
+.fav-btn.on{background:#C45454; border-color:#C45454; color:#fff}
+.fav-btn svg{width:15px; height:15px}
+.share-btn{width:36px; height:36px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--txt2); display:grid; place-items:center; cursor:pointer; transition:.16s}
+.share-btn:hover{border-color:var(--line2); color:var(--txt)}
+.share-btn svg{width:17px; height:17px}
+.scard2{border:1px solid var(--line); border-radius:16px; overflow:hidden; background:var(--card); margin-bottom:12px}
+.scard2-cv{aspect-ratio:16/9; overflow:hidden; background:#0B1A12; position:relative}
+.scard2-cv img{width:100%; height:100%; object-fit:cover; display:block}
+.scard2-bd{padding:11px 12px 12px}
+.scard2-bd b{display:block; font-size:13.5px; line-height:1.6; color:var(--txt); font-weight:700}
+.scard2-meta{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px}
+
+.lrow-bd .item .lk-btn{flex:none; padding:6px 14px; font-size:12px; border-radius:10px; text-decoration:none}
+.lrow-bd .item{align-items:center}
 </style>
 <script>try{var _t=localStorage.getItem('raed_theme');document.documentElement.setAttribute('data-theme',_t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
 </head>
@@ -2022,7 +2102,9 @@ const ICONS = {
   full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   shrink: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
   volume: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>',
-  mute: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/>'
+  mute: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/>',
+  heart: '<path d="M12 20.6s-7.6-4.6-7.6-9.5A4.2 4.2 0 0 1 12 8.2a4.2 4.2 0 0 1 7.6 2.9c0 4.9-7.6 9.5-7.6 9.5z"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'
 };
 const ic = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 
@@ -3855,7 +3937,7 @@ function examItemRow(e) {
         <span class="t">${esc(e.title)} <small style="color:var(--muted)">${arNum(e.questions_count)} سؤال · ${arNum(Number(e.total_marks) || 0)} درجة${e.duration_minutes ? ' · ' + arNum(e.duration_minutes) + ' دقيقة' : ''}</small></span>
         ${rem ? `<span class="pill gold" style="flex:none">فاضل ${examCdText(rem)}</span>` : ''}
         ${e.my_at ? `<span class="pill g" style="flex:none">درجتك ${arNum(Number(e.my_score))} من ${arNum(Number(e.my_total))}</span>` : ''}
-        <a class="btn btn-p btn-xs" style="flex:none" href="#/exam/${e.id}">${rem ? 'كمّل الامتحان' : 'ادخل الامتحان'}</a>
+        <button class="btn btn-p btn-xs" style="flex:none" type="button" data-act="exam-open" data-id="${esc(String(e.id))}">${rem ? 'كمّل الامتحان' : 'امتحن'}</button>
       </div>`;
 }
 function examGroup(list) {
@@ -3932,20 +4014,22 @@ async function viewCourse(id) {
         const list = its.filter(i => i.grp === g);
         if (!list.length) return '';
         return `<div class="grp"><div class="grp-t">${ic(GRP_META[g].icon)} ${GRP_META[g].label} <span class="cnt">${arNum(list.length)}</span></div>
-          <div class="items">${list.map(i => `<div class="item ${i.kind}" data-act="item" data-kind="${i.kind}" data-url="${esc(i.url || '')}" data-course="${c.id}" data-lesson="${l.lesson_id}" data-title="${esc(i.title)}">
+          <div class="items">${list.map(i => `<div class="item ${i.kind}" data-act="course-open" data-kind="${i.kind}" data-url="${esc(i.url || '')}" data-course="${c.id}" data-lesson="${l.lesson_id}" data-item="${esc(i.id)}" data-title="${esc(i.title)}">
             <span class="ic">${ic(i.kind === 'video' ? 'play' : i.kind === 'pdf' ? 'file' : 'doc')}</span>
             <span class="t">${esc(i.title)}</span>
-            <span class="lk" style="flex:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:700;color:var(--txt2);background:var(--card)">${i.kind === 'video' ? ic('play') : ic('external')}<span>${i.kind === 'video' ? 'مشاهدة' : 'فتح'}</span></span>
+            <span class="lk2">${i.kind === 'video' ? 'مشاهدة' : 'فتح الملف'}</span>
           </div>`).join('')}</div></div>`;
       }).join('') + (exList.length ? examGroup(exList) : '')
       : `<div class="gchips">${GRP_ORDER.map(g => `<div class="gchip">${ic(GRP_META[g].icon)} ${GRP_META[g].label}<b>${arNum(counts[g] || 0)}</b></div>`).join('')}</div>`;
 
-    return `<div class="lrow ${idx === 0 ? 'open' : ''}" data-acc>
+    const isOpen = OPEN_LESSONS.size ? OPEN_LESSONS.has(l.lesson_id) : idx === 0;
+    return `<div class="lrow ${isOpen ? 'open' : ''}" data-acc data-lesson-id="${esc(l.lesson_id)}">
       <div class="lrow-hd" data-act="acc">
         <span class="n">${arNum(idx + 1)}</span>
         <h4>${esc(l.title)}</h4>
         ${l.is_free ? `<span class="pill g" style="font-size:10.5px;padding:2px 8px">مجانية</span>` : ''}
-        ${unlocked ? (doneIds.includes(l.lesson_id) ? `<span style="color:var(--green)">${ic('checkCircle')}</span>` : '') : `<span style="color:var(--muted2)">${ic('lock')}</span>`}
+        ${unlocked ? (doneIds.includes(l.lesson_id) ? `<span style="color:#8BE3B0">${ic('checkCircle')}</span>` : '') : `<span style="color:rgba(255,246,232,.6)">${ic('lock')}</span>`}
+        <span class="acc-t">${isOpen ? 'إخفاء' : 'عرض'}</span>
         <span class="ch">${ic('chevron')}</span>
       </div>
       <div class="lrow-bd">${body || '<div style="color:var(--muted);font-size:13px;padding:6px 0">مفيش عناصر في الدرس ده لسه.</div>'}
@@ -3964,24 +4048,88 @@ async function viewCourse(id) {
       <div class="lrow-bd"><div class="items">${looseExams.map(examItemRow).join('')}</div></div>
     </div>` : '';
 
+  COURSE_CACHE = { c, outline };
+
+  const pct = nLessons ? Math.round((doneIds.filter(id => outline.some(l => l.lesson_id === id)).length / nLessons) * 100) : 0;
+  const lessonsBox = `<div class="lbox">
+    <div class="lbox-hd"><span>${active || pub || isAdm ? 'تقدمك' : 'الدروس'}</span><span>${arNum(doneIds.length)} / ${arNum(nLessons)} دروس</span></div>
+    <div class="lbox-bar"><i style="width:${pct}%"></i></div>
+    <div class="lessons">${accRows || '<div class="empty">مفيش دروس مضافة لسه.</div>'}${examRows}</div>
+  </div>`;
+
+  const cardHtml = `<div class="buy ccard">
+        <div class="chero2">${coverHtml(c)}<div class="shade"></div></div>
+        <div class="ccard-bd">
+          <h1 class="ctitle2">${esc(c.title)}</h1>
+          <div class="cfacts" style="margin-top:10px">
+            <span class="pill g">${esc(TRACK_LABEL[c.track] || 'عام')}</span>
+            <span class="pill">${arNum(nLessons)} درس</span>
+            ${active ? '<span class="pill g">مشترك</span>' : (pub ? '<span class="pill g">متاح للكل</span>' : '')}
+          </div>
+          ${c.starts_on ? `<div class="cfacts" style="margin-top:8px"><span class="fact">${ic('clock')} بيبدأ ${esc(fmtDate(c.starts_on))}</span></div>` : ''}
+
+          <button class="btn btn-gold btn-block" type="button" data-act="course-sched" style="margin-top:14px">${ic('book')} جدول الكورس</button>
+
+          ${pub ? `<div class="freebox">${ic('checkCircle')} هذا الكورس مجاني !</div>` : ''}
+          ${(active && !pub) ? `<div class="owned">${ic('checkCircle')} الكورس مفتوح على حسابك</div>` : ''}
+          ${pending ? `<div class="owned" style="background:rgba(228,193,115,.09);border-color:rgba(228,193,115,.35);color:var(--gold)">${ic('clock')} طلبك مستني موافقة المدرس</div>` : ''}
+          ${ended ? `<div class="owned" style="background:rgba(196,84,84,.08);border-color:rgba(196,84,84,.35);color:#c45454">${ic('clock')} مدة اشتراكك خلصت</div>` : ''}
+
+          ${pub ? '' : `<div class="lbl" style="margin-top:14px">سعر الكورس</div>
+          <div class="pr"><b>${money(c.price)}<i>ج.م</i></b></div>
+          ${d ? `<div class="prsub"><s>${money(c.old_price)} ج.م</s><span class="save">وفّر ${arNum(d)}%</span></div>` : ''}`}
+
+          <div style="margin-top:14px">
+            ${pub
+      ? `<a class="btn btn-p btn-lg btn-block" href="#/learn/${c.id}">ادخل الكورس ${ic('arrow')}</a>`
+      : active
+        ? `<a class="btn btn-p btn-lg btn-block" href="#/learn/${c.id}">ادخل الكورس ${ic('arrow')}</a>`
+        : pending
+          ? `<button class="btn btn-g btn-lg btn-block" disabled>مستني الموافقة</button>`
+          : ended
+            ? `<button class="btn btn-p btn-lg btn-block" data-act="buy" data-id="${c.id}">اطلب تجديد ${ic('arrow')}</button>`
+            : `<button class="btn btn-p btn-lg btn-block" data-act="buy" data-id="${c.id}">اشترك الآن ${ic('arrow')}</button>`}
+          </div>
+
+          ${outline.length ? `<div class="clist">
+            <div class="clist-h">الدروس:</div>
+            ${outline.slice(0, 4).map((l, i) => `<div class="clist-row"><span class="dot"></span><span class="t">${esc(l.title)}</span></div>`).join('')}
+            ${outline.length > 4 ? `<a class="clist-more" href="#lessonsSec">عرض المزيد (${arNum(outline.length - 4)})</a>` : ''}
+          </div>` : ''}
+        </div>
+      </div>`;
+
+  const crumbs = `<div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span><a href="#/grade/${c.grade_id}">${esc(gradeName(c.grade_id))}</a><span class="sep">/</span><span>${esc(c.title)}</span></div>`;
+
+  // محتوى مفتوح جوه صفحة الكورس (فيديو / ملف / امتحان)
+  if (COURSE_OPEN) {
+    let pane = '';
+    const o = COURSE_OPEN;
+    if (o.kind === 'exam') {
+      try { pane = await viewExam(o.examId); } catch (e) { pane = '<div class="empty">مقدرتش أفتح الامتحان</div>'; }
+    } else if (o.kind === 'video') {
+      pane = mediaPlayerHtml(o.url || '', o.title || '');
+    } else {
+      pane = filePaneHtml(o.url || '', o.title || '');
+    }
+    return `<div class="wrap cpage">
+      <div class="cmain">
+        ${crumbs}
+        <div class="cpane-hd">
+          <button class="btn btn-g btn-sm" type="button" data-act="course-close">${ic('arrow')} رجوع للكورس</button>
+          <span class="cpane-t">${esc(o.title || (o.kind === 'exam' ? 'الامتحان' : ''))}</span>
+        </div>
+        <div class="cpane">${pane}</div>
+      </div>
+      <aside>${lessonsBox}</aside>
+    </div>`;
+  }
+
   return `<div class="wrap cpage">
     <div class="cmain">
-      <div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span><a href="#/grade/${c.grade_id}">${esc(gradeName(c.grade_id))}</a><span class="sep">/</span><span>${esc(c.title)}</span></div>
-      <div class="chero" style="margin-top:12px">${coverHtml(c)}
-        <div class="shade"></div>
-        <div class="on"><span class="pill g">${esc(TRACK_LABEL[c.track] || 'عام')}</span><span class="pill">${arNum(nLessons)} درس</span>${active ? '<span class="pill g">مشترك</span>' : (pub ? '<span class="pill g">متاح للكل</span>' : '')}</div>
-      </div>
-      <h1 class="ctitle">${esc(c.title)}</h1>
-      <div class="cfacts">
-        <span class="fact">${ic('grid')} ${esc(gradeName(c.grade_id))}</span>
-        <span class="fact">${ic('video')} ${arNum(nLessons)} درس</span>
-        ${c.starts_on ? `<span class="fact">${ic('clock')} بيبدأ ${esc(fmtDate(c.starts_on))}</span>` : ''}
-        ${active ? `<span class="fact">${ic('checkCircle')} متاح على حسابك</span>` : ''}
-      </div>
-      ${c.description ? `<p class="prose">${esc(c.description)}</p>` : ''}
-
-      <div class="sec-hd" style="margin-top:26px"><div><div class="kicker">المحتوى</div><h2 style="font-size:19px">دروس الكورس</h2></div></div>
-      <div class="lessons">${accRows || '<div class="empty">مفيش دروس مضافة لسه.</div>'}${examRows}</div>
+      ${crumbs}
+      <div class="sec-hd" id="lessonsSec" style="margin-top:16px"><div><div class="kicker">المحتوى</div><h2 style="font-size:20px">الدروس</h2><p>${arNum(nLessons)} درس${cExams.length ? ' · ' + arNum(cExams.length) + ' امتحان' : ''}</p></div></div>
+      ${lessonsBox}
 
       ${(EXAMRES && cExams.some(e => e.id === EXAMRES.id)) ? `<div class="panel" style="border-color:rgba(43,182,115,.45);margin-top:22px"><div class="panel-bd" style="text-align:center;padding:20px 16px">
         <div style="font-size:12.5px;color:var(--muted)">درجتك في ${esc(EXAMRES.title || 'الامتحان')}</div>
@@ -3989,27 +4137,7 @@ async function viewCourse(id) {
       </div></div>` : ''}
     </div>
 
-    <aside>
-      <div class="buy">
-        ${pub ? `<div class="owned" style="background:rgba(43,182,115,.08);border-color:rgba(43,182,115,.35);color:var(--green)">${ic('checkCircle')} متاح للكل — مفيش اشتراك مطلوب</div>` : ''}
-        ${(active && !pub) ? `<div class="owned">${ic('checkCircle')} الكورس مفتوح على حسابك</div>` : ''}
-        ${pending ? `<div class="owned" style="background:rgba(228,193,115,.09);border-color:rgba(228,193,115,.35);color:var(--gold)">${ic('clock')} طلبك مستني موافقة المدرس</div>` : ''}
-        ${ended ? `<div class="owned" style="background:rgba(196,84,84,.08);border-color:rgba(196,84,84,.35);color:#c45454">${ic('clock')} مدة اشتراكك خلصت</div>` : ''}
-        ${pub ? `<div class="lbl">الوصول</div>
-        <div class="pr"><b>مفتوح</b></div>` : `<div class="lbl">سعر الكورس</div>
-        <div class="pr"><b>${money(c.price)}<i>ج.م</i></b></div>
-        ${d ? `<div class="prsub"><s>${money(c.old_price)} ج.م</s><span class="save">وفّر ${arNum(d)}%</span></div>` : ''}`}
-        ${pub
-          ? `<a class="btn btn-p btn-lg btn-block" href="#/learn/${c.id}">ادخل الكورس ${ic('arrow')}</a>`
-          : active
-          ? `<a class="btn btn-p btn-lg btn-block" href="#/learn/${c.id}">ادخل الكورس ${ic('arrow')}</a>`
-          : pending
-            ? `<button class="btn btn-g btn-lg btn-block" disabled>مستني الموافقة</button>`
-            : ended
-              ? `<button class="btn btn-p btn-lg btn-block" data-act="buy" data-id="${c.id}">اطلب تجديد ${ic('arrow')}</button>`
-              : `<button class="btn btn-p btn-lg btn-block" data-act="buy" data-id="${c.id}">اشترك الآن ${ic('arrow')}</button>`}
-      </div>
-    </aside>
+    <aside>${cardHtml}</aside>
   </div>`;
 }
 
@@ -4212,7 +4340,11 @@ async function viewAccount() {
 function embedInfo(url) {
   if (!url) return null;
   const yt = String(url).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/);
-  if (yt) return { type: 'yt', id: yt[1], src: 'https://www.youtube-nocookie.com/embed/' + yt[1] + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1' };
+  if (yt) {
+    let org = '';
+    try { if (location.origin && location.origin !== 'null') org = '&origin=' + encodeURIComponent(location.origin); } catch (e) { }
+    return { type: 'yt', id: yt[1], src: 'https://www.youtube.com/embed/' + yt[1] + '?rel=0&modestbranding=1&playsinline=1&enablejsapi=1' + org };
+  }
   const dr = String(url).match(/drive\.google\.com\/file\/d\/([\w-]{10,})/);
   if (dr) return { type: 'drive', id: dr[1], src: 'https://drive.google.com/file/d/' + dr[1] + '/preview' };
   const vd = String(url).match(/^\s*vdocipher:\s*([\w-]{5,64})\s*$/i);
@@ -4518,6 +4650,9 @@ async function viewPlayer(courseId, lessonId, query) {
       ${on ? `<div class="acr-bd">${bd}</div>` : ''}
     </div>`;
   };
+  let FAVS = [];
+  try { FAVS = JSON.parse(localStorage.getItem('fav_lessons') || '[]'); } catch (e) { FAVS = []; }
+  const isFav = FAVS.includes(cur.id);
   const contentBlock = curItems.length ? `<div class="grp" style="margin-top:16px">
     <div class="grp-t">${ic('grid')} محتوى الدرس <span class="cnt">${arNum(curItems.length)}</span></div>
     <div class="items">${curItems.map(contentRow).join('')}</div></div>` : '';
@@ -4525,6 +4660,13 @@ async function viewPlayer(courseId, lessonId, query) {
   return `<div class="wrap player">
     <div>
       <div class="crumbs" style="margin-bottom:10px"><a href="#/dashboard">كورساتي</a><span class="sep">/</span><a href="#/course/${c.id}">${esc(c.title)}</a><span class="sep">/</span><span>الدرس ${arNum(idx + 1)}</span></div>
+      <div class="pl-top">
+        <div class="pl-brand">منصة أ. حجازي <i>الرائد</i></div>
+        <div class="pl-acts">
+          <button class="fav-btn${isFav ? ' on' : ''}" type="button" data-act="fav-lesson" data-lesson="${cur.id}">${ic('heart')} ${isFav ? 'في المفضلة' : 'إضافة إلى المفضلة'}</button>
+          <button class="share-btn" type="button" data-act="share-lesson" title="مشاركة الدرس">${ic('share')}</button>
+        </div>
+      </div>
       ${stage ? `<div class="stage${(drvInfo && drvInfo.type === 'drive') ? ' drive' : ''}">${stage}</div>` : ''}
       <div class="pl-bar">
         <div class="ttl">
@@ -4544,20 +4686,48 @@ async function viewPlayer(courseId, lessonId, query) {
         <div class="tx"><small>دي حصة مجانية</small><b>اشترك عشان تفتح باقي دروس الكورس</b></div>
         <a class="btn btn-p" href="#/course/${c.id}">اشترك</a>
       </div>`}
-      ${contentBlock}
       ${resume > 5 && sel && sel.kind === 'video' ? `<div style="font-size:12px;color:var(--muted);margin-top:12px">${ic('clock')} هتكمل من عند ${arNum(Math.floor(resume / 60))} دقيقة ${arNum(Math.floor(resume % 60))} ثانية.</div>` : ''}
     </div>
     <aside class="side">
-      <div class="sc">
-        <h4>${ic('book')} دروس الكورس</h4>
-        ${lessons.map((l, i) => {
-          const done = doneIds.includes(l.id);
-          return `<div class="sl ${l.id === cur.id ? 'cur' : ''} ${done ? 'isdone' : ''}" data-act="nav-lesson" data-course="${c.id}" data-lesson="${l.id}">
-            <span class="n">${done ? ic('check') : arNum(i + 1)}</span>
-            <span class="t">${esc(l.title)}</span>
-            <span class="ck">${ic('check')}</span>
-          </div>`;
-        }).join('')}
+      <div class="scard2">
+        <div class="scard2-cv">${coverHtml(c)}</div>
+        <div class="scard2-bd">
+          <b>${esc(c.title)}</b>
+          <div class="scard2-meta">
+            <span class="pill g">${arNum(lessons.length)} درس</span>
+            <span class="pill">${arNum(doneIds.length)} مكتمل</span>
+          </div>
+        </div>
+      </div>
+      <div class="lbox">
+        <div class="lbox-hd"><span>الدروس</span><span>${arNum(doneIds.length)} / ${arNum(lessons.length)}</span></div>
+        <div class="lbox-bar"><i style="width:${Math.round(doneIds.length / lessons.length * 100)}%"></i></div>
+        <div class="lessons">
+          ${lessons.map((l, i) => {
+            const done = doneIds.includes(l.id);
+            const its = items.filter(x => x.lesson_id === l.id);
+            const isOpen = OPEN_LESSONS.size ? OPEN_LESSONS.has(l.id) : (l.id === cur.id);
+            const body = its.length ? its.map(it => {
+              const isEx = it.kind === 'exam' || !!it.exam_id;
+              const href = isEx ? ('#/exam/' + (it.exam_id || it.id)) : ('#/learn/' + c.id + '/' + l.id + '?i=' + it.id);
+              const icon = isEx ? ic('doc') : (it.kind === 'video' ? ic('play') : ic('file'));
+              return `<div class="item ${it.kind}">
+                <span class="ic">${icon}</span>
+                <span class="t">${esc(it.title)}</span>
+                <a class="btn ${isEx ? 'btn-g' : 'btn-p'} btn-sm lk-btn" href="${href}">${isEx ? 'امتحن' : 'مشاهدة'}</a>
+              </div>`;
+            }).join('') : '<div class="empty" style="padding:10px">مفيش محتوى في الدرس ده.</div>';
+            return `<div class="lrow${isOpen ? ' open' : ''}" data-acc data-lesson-id="${esc(l.id)}">
+              <div class="lrow-hd" data-act="acc">
+                <span class="n">${done ? ic('check') : arNum(i + 1)}</span>
+                <h4>${esc(l.title)}</h4>
+                ${l.id === cur.id ? '<span class="pill g" style="font-size:10.5px;padding:2px 8px">الحالي</span>' : ''}
+                <span class="ch">${ic('chevron')}</span>
+              </div>
+              <div class="lrow-bd"><div class="items">${body}</div></div>
+            </div>`;
+          }).join('')}
+        </div>
       </div>
       <div class="sc" style="display:flex;align-items:center;gap:10px">
         <div style="flex:1">
@@ -4749,6 +4919,9 @@ async function admForumThread(id, students, allCourses) {
 }
 
 /* ---------- 16. لوحة التحكم ---------- */
+let COURSE_CACHE = null;
+let COURSE_OPEN = null;      // { kind:'video'|'file'|'exam', url, title, examId, courseId }
+let OPEN_LESSONS = new Set();
 let SALES_SEL = new Set();
 let SALES_ROWS = [];
 
@@ -5229,6 +5402,73 @@ function bulkDeleteForm() {
       <button class="btn btn-d" type="button" data-act="enr-bulk-do">${ic('trash')} احذف المحدد</button>
       <button class="btn btn-g" type="button" data-act="modal-close">إلغاء</button>
     </div>`);
+}
+
+function mediaPlayerHtml(url, title) {
+  const u = String(url || '');
+  const yt = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/);
+  if (yt) return `<div class="cpane-media"><iframe src="https://www.youtube.com/embed/${yt[1]}?rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+  if (/^data:video\//i.test(u) || /\.(mp4|webm|ogg|m4v)(\?|#|$)/i.test(u)) return `<div class="cpane-media"><video src="${esc(u)}" controls autoplay playsinline></video></div>`;
+  if (/^data:image\//i.test(u) || /\.(png|jpe?g|gif|webp|svg)(\?|#|$)/i.test(u)) return `<div class="cpane-media"><img src="${esc(u)}" alt=""></div>`;
+  return `<div class="cpane-media"><iframe src="${esc(u)}" loading="lazy"></iframe></div>`;
+}
+
+function filePaneHtml(url, title) {
+  const u = String(url || '');
+  return `<div class="panel"><div class="panel-bd" style="text-align:center;padding:26px 16px">
+      <div style="font-size:14px;font-weight:800;color:var(--maroon);margin-bottom:6px">${esc(title || 'الملف')}</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:16px">تقدر تفتح الملف أو تنزّله على جهازك.</div>
+      <div class="cpane-file" style="justify-content:center">
+        <a class="btn btn-p" href="${esc(u)}" target="_blank" rel="noopener">${ic('external')} افتح الملف</a>
+        <a class="btn btn-gold" href="${esc(u)}" download>${ic('download')} نزّل الملف</a>
+      </div>
+    </div></div>`;
+}
+
+function mediaModal(title, url) {
+  const u = String(url || '');
+  const yt = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/);
+  let inner;
+  if (yt) inner = `<iframe src="https://www.youtube.com/embed/${yt[1]}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  else if (/^data:video\//i.test(u) || /\.(mp4|webm|ogg|m4v)(\?|#|$)/i.test(u)) inner = `<video src="${esc(u)}" controls autoplay playsinline></video>`;
+  else if (/^data:image\//i.test(u) || /\.(png|jpe?g|gif|webp|svg)(\?|#|$)/i.test(u)) inner = `<img src="${esc(u)}" alt="" style="width:100%;height:100%;object-fit:contain;background:#000">`;
+  else inner = `<iframe src="${esc(u)}" loading="lazy"></iframe>`;
+  openModal(`<div class="mbox-hd"><h3>${esc(title)}</h3><button class="mbox-x" type="button" data-act="modal-close">${ic('close')}</button></div>
+    <div class="mvwrap">${inner}</div>
+    <div class="mbox-ft"><a class="btn btn-g" href="${esc(u)}" target="_blank" rel="noopener">فتح في تاب جديد</a><button class="btn btn-p" type="button" data-act="modal-close">تمام</button></div>`);
+}
+
+async function openExamInline(id) {
+  let html = '';
+  try { html = await viewExam(id); } catch (e) { toast('مقدرتش أفتح الامتحان'); return; }
+  closeExamOv();
+  const ov = document.createElement('div');
+  ov.className = 'examov'; ov.id = 'examOv';
+  ov.innerHTML = `<div class="examov-bar"><span style="font-size:13px;font-weight:800;color:var(--maroon)">الامتحان</span>
+      <button class="btn btn-g btn-sm" type="button" data-act="examov-close">${ic('close')} قفل</button></div>
+    <div class="examov-bd">${html}</div>`;
+  document.body.appendChild(ov);
+  document.body.style.overflow = 'hidden';
+  if (AFTER) { const f = AFTER; AFTER = null; try { f(); } catch (e) { } }
+}
+
+function closeExamOv() {
+  const ov = document.getElementById('examOv');
+  if (ov) ov.remove();
+  document.body.style.overflow = '';
+}
+
+function courseScheduleForm() {
+  const cc = COURSE_CACHE; if (!cc) return;
+  const c = cc.c, outline = cc.outline || [];
+  openModal(`<div class="mbox-hd"><h3>جدول الكورس</h3><button class="mbox-x" type="button" data-act="modal-close">${ic('close')}</button></div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:12px">${esc(c.title)}${c.starts_on ? ' · بيبدأ ' + esc(fmtDate(c.starts_on)) : ''} · ${arNum(outline.length)} درس</div>
+    <div class="bulk-list">${outline.map((l, i) => `<div class="bulk-row" style="cursor:default">
+        <span class="n" style="width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:rgba(var(--ink),.06);border:1px solid var(--line);font-size:12px;color:var(--txt2);font-weight:700;flex:none">${arNum(i + 1)}</span>
+        <span class="binfo"><b>${esc(l.title)}</b></span>
+        ${l.is_free ? '<span class="pill g">مجانية</span>' : ''}
+      </div>`).join('') || '<div style="color:var(--muted);font-size:13px">مفيش دروس لسه.</div>'}</div>
+    <div class="mbox-ft"><button class="btn btn-g" type="button" data-act="modal-close">تمام</button></div>`);
 }
 
 function expiryForm(id, cur) {
@@ -6110,7 +6350,16 @@ document.addEventListener('click', async (e) => {
       return;
     }
     if (act === 'logout') { await api.signOut(); toast('خرجت من الحساب'); go('/'); render(); return; }
-    if (act === 'acc') { el.closest('[data-acc]').classList.toggle('open'); return; }
+    if (act === 'acc') {
+      const row = el.closest('[data-acc]');
+      if (!row) return;
+      const lid = row.dataset.lessonId;
+      const willOpen = !row.classList.contains('open');
+      row.classList.toggle('open');
+      const lab = row.querySelector('.acc-t'); if (lab) lab.textContent = willOpen ? 'إخفاء' : 'عرض';
+      if (lid) { if (willOpen) OPEN_LESSONS.add(lid); else OPEN_LESSONS.delete(lid); }
+      return;
+    }
     if (act === 'buy') {
       const id = el.dataset.id;
       if (!api.session) { toast('اعمل حساب أو ادخل الأول'); go('/signup'); return; }
@@ -6134,6 +6383,23 @@ document.addEventListener('click', async (e) => {
       go('/learn/' + cid + '/' + lid);
       return;
     }
+    if (act === 'fav-lesson') {
+      const lid = el.dataset.lesson;
+      let f = [];
+      try { f = JSON.parse(localStorage.getItem('fav_lessons') || '[]'); } catch (e) { f = []; }
+      const i = f.indexOf(lid);
+      if (i >= 0) { f.splice(i, 1); toast('اتشال من المفضلة'); } else { f.push(lid); toast('اتضاف للمفضلة'); }
+      try { localStorage.setItem('fav_lessons', JSON.stringify(f)); } catch (e) {}
+      render();
+      return;
+    }
+    if (act === 'share-lesson') {
+      const url = location.href;
+      if (navigator.share) { navigator.share({ title: document.title, url }).catch(() => {}); return; }
+      if (navigator.clipboard) { navigator.clipboard.writeText(url).then(() => toast('اتنسخ لينك الدرس')).catch(() => toast('مقدرتش أنسخ اللينك')); return; }
+      toast('انسخ اللينك من شريط العنوان');
+      return;
+    }
     if (act === 'pick-item') {
       go('/learn/' + el.dataset.course + '/' + el.dataset.lesson + '?i=' + el.dataset.item);
       return;
@@ -6146,11 +6412,24 @@ document.addEventListener('click', async (e) => {
       return;
     }
     if (act === 'item') {
-      const kind = el.dataset.kind, url = el.dataset.url;
-      if (kind === 'video') { go('/learn/' + el.dataset.course + '/' + el.dataset.lesson); return; }
-      if (url) window.open(url, '_blank', 'noopener');
+      const url = el.dataset.url || '';
+      if (!url) { go('/learn/' + el.dataset.course + '/' + el.dataset.lesson); return; }
+      mediaModal(el.dataset.title || 'المحتوى', url);
       return;
     }
+    if (act === 'course-open') {
+      const url = el.dataset.url || '';
+      if (!url) { toast('العنصر ده من غير لينك'); return; }
+      if (el.dataset.kind === 'video') { go('/learn/' + el.dataset.course + '/' + el.dataset.lesson + '?i=' + (el.dataset.item || '')); return; }
+      mediaModal(el.dataset.title || 'المحتوى', url);
+      return;
+    }
+    if (act === 'exam-open') {
+      COURSE_OPEN = { kind: 'exam', examId: el.dataset.id, title: 'الامتحان' };
+      window.scrollTo(0, 0); render(); return;
+    }
+    if (act === 'course-close') { COURSE_OPEN = null; render(); return; }
+    if (act === 'examov-close') { closeExamOv(); return; }
     if (act === 'grade-new') { gradeForm(null); return; }
     if (act === 'grade-edit') { gradeForm(S.grades.find(g => g.id === el.dataset.id)); return; }
     if (act === 'grade-del') {
@@ -6399,6 +6678,7 @@ document.addEventListener('click', async (e) => {
         : ('مقدرتش أحذف' + (firstErr ? ' — ' + firstErr : '')));
       render(); return;
     }
+    if (act === 'course-sched') { courseScheduleForm(); return; }
     if (act === 'modal-close') { closeModal(); return; }
     if (act === 'enr-expiry') { expiryForm(el.dataset.id, el.dataset.cur || ''); return; }
     if (act === 'grant-new') {
@@ -6906,6 +7186,8 @@ function examTimerBoot() {
     if (rem >= EXAMTIMER.left) return;
     examCdSet(id, Date.now() - (total - Math.min(total, rem)) * 1000);
     examTimerBoot();
+    if (COURSE_OPEN && COURSE_OPEN.kind === 'exam') EXAMGUARD.path = '/course/' + (COURSE_CACHE && COURSE_CACHE.c ? COURSE_CACHE.c.id : '');
+    if (!path.startsWith('/course/')) { COURSE_OPEN = null; OPEN_LESSONS = new Set(); }
   }).catch(() => { });
 }
 
@@ -7307,6 +7589,7 @@ window.addEventListener('hashchange', () => { render(); });
   const _bd = $('#drawerBd'); if (_bd) _bd.addEventListener('click', closeDrawer);
   const _dr = $('#drawer'); if (_dr) _dr.addEventListener('click', (e) => { if (e.target.closest('a')) closeDrawer(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+  window.addEventListener('hashchange', closeExamOv);
   renderFooterSocial();
   const _supUrl = String(window.SUPPORT_URL || '').trim();
   const _supLive = /^(https?:\/\/|tel:|mailto:)/.test(_supUrl);
