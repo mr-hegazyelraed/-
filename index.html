@@ -2015,7 +2015,12 @@ function toast(msg, kind) {
 }
 function openModal(html) { $('#mbox').innerHTML = html; $('#modal').hidden = false; document.body.style.overflow = 'hidden'; }
 function closeModal() { $('#modal').hidden = true; $('#mbox').innerHTML = ''; document.body.style.overflow = ''; }
-document.addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
+let _mdDown = null;
+document.addEventListener('pointerdown', (e) => { _mdDown = (e.target && e.target.id === 'modal') ? e.target : null; }, true);
+document.addEventListener('click', (e) => {
+  if (e.target && e.target.id === 'modal' && _mdDown === e.target) closeModal();
+  _mdDown = null;
+});
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
 /* ---------- 3. صور الأغلفة ---------- */
@@ -6323,6 +6328,18 @@ document.addEventListener('input', (e) => {
   if (el && el.matches && el.matches('[data-stu-search]')) stuSearchApply(el);
 });
 
+/* Enter جوه خانة كتابة في نوافذ الإدارة ميعملش حفظ — كان بيقفل النافذة وانت لسه بتكتب */
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const t = e.target;
+  if (!t || t.tagName !== 'INPUT') return;
+  const f = t.closest('form[data-form]');
+  if (!f) return;
+  const k = f.dataset.form;
+  if (['course', 'lesson', 'item', 'quiz', 'exam', 'grade', 'grant', 'expiry'].indexOf(k) === -1) return;
+  e.preventDefault();
+}, true);
+
 document.addEventListener('submit', async (e) => {
   const form = e.target.closest('form[data-form]');
   if (!form) return;
@@ -7307,11 +7324,16 @@ window.addEventListener('hashchange', () => { render(); });
   function busy() {
     var p = (location.hash || '').replace(/^#/, '').split('?')[0];
     if (/^\/(exam|practice)(\/|$)/.test(p)) return true;
+    /* أي نافذة مفتوحة أو مؤشر جوه خانة كتابة = سيب المستخدم في حاله */
+    var md = document.getElementById('modal');
+    if (md && !md.hidden) return true;
+    var ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable)) return true;
     var els = document.querySelectorAll('input, textarea, select');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (el.disabled || el.type === 'hidden') continue;
-      if (el.closest && el.closest('.updbar, .modal, #pwaSheet')) continue;
+      if (el.closest && el.closest('.updbar, #pwaSheet')) continue;
       if (el.type === 'checkbox' || el.type === 'radio') { if (el.checked) return true; continue; }
       if (el.tagName === 'SELECT') { if (el.selectedIndex > 0) return true; continue; }
       var v = el.value || '';
