@@ -2353,6 +2353,15 @@ const api = {
     this.sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
     const { data } = await this.sb.auth.getSession();
     await this.applyAuth(data && data.session);
+    try {
+      const ku = localStorage.getItem('kicked_uid');
+      if (ku && this.session && String(this.session.id) === ku) {
+        // اتطرد قبل كده: لازم يدخل بالباسورد تاني
+        await this.sb.auth.signOut({ scope: 'local' });
+        this.session = null; this.sessToken = null; this.sessOk = false; this.kicked = true;
+        this.clearSess(); localStorage.removeItem('kicked_uid');
+      }
+    } catch (e) { }
     if (this.session) await this.startSession();
     this.sb.auth.onAuthStateChange((_e, s) => {
       // supabase-js بتحذّر من await جوه الكولباك: ممكن يعمل deadlock مع تجديد التوكن
@@ -2480,6 +2489,22 @@ const api = {
     if (!isAdmin) q = q.eq('is_published', true);   // الكورس المخفي ميتفتحش باللينك للطالب
     const { data, error } = await q.maybeSingle();
     if (error) throw error; return data;
+  },
+  async lessonsByIds(ids) {
+    ids = (ids || []).filter(Boolean);
+    if (!ids.length) return [];
+    if (this.mode === 'demo') return this.demo.lessons.filter(l => ids.includes(l.id));
+    const { data, error } = await this.sb.from('lessons').select('id,title,course_id,sort').in('id', ids);
+    if (error) return [];
+    return data || [];
+  },
+  async coursesByIds(ids) {
+    ids = (ids || []).filter(Boolean);
+    if (!ids.length) return [];
+    if (this.mode === 'demo') return this.demo.courses.filter(c => ids.includes(c.id)).map(c => ({ id: c.id, title: c.title }));
+    const { data, error } = await this.sb.from('courses').select('id,title').in('id', ids);
+    if (error) return [];
+    return data || [];
   },
   async outline(courseId) {
     // ملخص الدروس + عدد عناصر كل خانة (بدون روابط) — يشتغل قبل الشراء
@@ -3034,6 +3059,7 @@ const api = {
     }
     const { data, error } = await this.sb.auth.signInWithPassword({ email: emailFor(p), password });
     if (error) throw new Error(arAuthError(error.message));
+    try { localStorage.removeItem('kicked_uid'); } catch (e) { }
     this._expired = false; this._gone = false; this._signupUid = null;
     await this.applyAuth(data.session);
     if (!this.session) {
@@ -3085,17 +3111,22 @@ const api = {
     const saved = this.readSess();
     if (saved && saved.uid === uid && saved.token) {
       const ok = await this.checkSession(saved.token);
-      if (ok !== false) { this.sessToken = saved.token; return; }   // null = مش عارفين، منقفلش
-      this.kicked = true;   // الجهاز ده كان مفتوح، وحد فتح الحساب من مكان تاني
-      return;
+      if (ok === true) { this.sessToken = saved.token; this.sessOk = true; return; }
+      if (ok === null) { this.sessToken = saved.token; this.sessOk = false; return; }   // مش عارفين: منقفلش حد
+      // التوكن مرفوض: بنسجّل توكن جديد بدل ما نطرد على طول
     }
 
     const tok = randToken();
+    let started = false;
     try {
       const { error } = await this.sb.rpc('session_start', { p_token: tok, p_device: deviceLabel() });
-      if (error) console.warn('session_start', error.message);
+      if (error) console.warn('session_start', error.message); else started = true;
     } catch (e) { console.warn('session_start', e && e.message); }
     this.sessToken = tok; this.saveSess(uid, tok);
+    this.sessOk = false;
+    if (!started) return;
+    // لازم التوكن يتسجل فعلًا في السيرفر قبل ما نشغّل الطرد
+    try { this.sessOk = (await this.checkSession(tok)) === true; } catch (e) { this.sessOk = false; }
   },
 
   // هل التوكن ده لسه هو الشغّال على الحساب؟
@@ -3130,13 +3161,18 @@ const api = {
     if (!this.session || !this.sessToken || this.kicked) return;
     if (!(await this.ensureActive())) { await this.expireAccount(); return; }
     const ok = await this.checkSession(this.sessToken);
-    if (ok === false) await this.kickOut();
+    if (ok === true) { this.sessOk = true; this._strikes = 0; return; }
+    if (ok === null) return;      // شبكة أو صلاحيات: مش سبب للطرد
+    if (!this.sessOk) return;     // القفل نفسه مش متأكد إنه شغال: منطردش حد
+    this._strikes = (this._strikes || 0) + 1;
+    if (this._strikes >= 2) await this.kickOut();   // لازم نتيجتين ورا بعض
   },
 
   async kickOut() {
     if (this.kicked) return;
     this.kicked = true;
     this.stopPoll();
+    try { if (this.session) localStorage.setItem('kicked_uid', this.session.id); } catch (e) { }
     this.clearSess();
     this.sessToken = null;
     try { if (this.mode !== 'demo' && this.sb) await this.sb.auth.signOut({ scope: 'local' }); } catch (e) { }
@@ -3509,6 +3545,7 @@ function shell(inner, active, bare) {
     { k: 'forum', h: '#/forum', t: 'المنتدى', i: 'users' },
     { k: 'qbank', h: '#/qbank', t: 'البنك بتاعي', i: 'doc' },
     { k: 'mistakes', h: '#/mistakes', t: 'مراجعة أخطائي', i: 'alert' },
+    { k: 'favorites', h: '#/favorites', t: 'المفضلة', i: 'heart' },
     { k: 'sugg', h: '#/suggestions', t: 'مقترحاتي', i: 'spark' },
     { k: 'account', h: '#/account', t: 'حسابي', i: 'user' }
   ];
@@ -3556,6 +3593,26 @@ function drawerKey(path) {
   return '';
 }
 
+async function viewFavorites() {
+  const s = api.session;
+  if (!s) return `<div class="wrap">${lockedPanel('لازم تدخل الأول', 'سجّل دخولك عشان تشوف المفضلة.', `<a class="btn btn-p" href="#/login">دخول</a>`)}</div>`;
+  let ids = [];
+  try { ids = JSON.parse(localStorage.getItem('fav_lessons') || '[]'); } catch (e) { ids = []; }
+  ids = (ids || []).filter(Boolean);
+  if (!ids.length) return `<div class="wrap">${lockedPanel('المفضلة فاضية', 'افتح أي درس ودوس على «إضافة إلى المفضلة» وهيظهر هنا.', `<a class="btn btn-p" href="#/dashboard">كورساتي</a>`)}</div>`;
+  const lessons = await api.lessonsByIds(ids);
+  const courses = await api.coursesByIds((lessons || []).map(l => l.course_id));
+  const ct = {}; (courses || []).forEach(c => { ct[c.id] = c.title; });
+  const rows = (lessons || []).map(l => `<a href="#/learn/${esc(String(l.course_id))}/${esc(String(l.id))}" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;margin-bottom:8px;background:var(--card2);text-decoration:none">
+      <span style="flex:1;min-width:0"><b style="display:block;color:var(--txt)">${esc(l.title || 'درس')}</b><span class="sub">${esc(ct[l.course_id] || '')}</span></span>
+      <span class="btn btn-g btn-sm">افتح</span>
+    </a>`).join('');
+  return `<div class="wrap"><div class="panel">
+    <div class="panel-hd"><h3>المفضلة (${arNum((lessons || []).length)})</h3></div>
+    <div style="padding:4px 0">${rows || '<div class="sub">مفيش دروس متاحة دلوقتي.</div>'}</div>
+  </div></div>`;
+}
+
 function drawerItems(key) {
   const s = api.session;
   let list;
@@ -3578,6 +3635,7 @@ function drawerItems(key) {
     { k: 'forum', h: '#/forum', t: 'المنتدى', i: 'users' },
     { k: 'qbank', h: '#/qbank', t: 'البنك بتاعي', i: 'doc' },
     { k: 'mistakes', h: '#/mistakes', t: 'مراجعة أخطائي', i: 'alert' },
+    { k: 'favorites', h: '#/favorites', t: 'المفضلة', i: 'heart' },
     { k: 'sugg', h: '#/suggestions', t: 'مقترحاتي', i: 'spark' },
     { k: 'account', h: '#/account', t: 'حسابي', i: 'user' }
   ];
@@ -3965,7 +4023,7 @@ function examGroup(list) {
 
 async function viewCourse(id) {
   const c = await api.course(id);
-  if (!c) return `<div class="wrap">${lockedPanel('الكورس مش موجود', 'يمكن اتحذف أو اللينك غلط.', `<a class="btn btn-p" href="#/grades">كل الكورسات</a>`)}</div>`;
+  if (!c) return `<div class="wrap">${lockedPanel('الكورس مش متاح', 'يمكن يكون لكورس في صف تاني، أو اتحذف، أو اللينك غلط.', `<a class="btn btn-p" href="#/grades">كل الكورسات</a>`)}</div>`;
   const s = api.session;
   // جلسات الامتحانات (عشان «كمّل الامتحان» لو فيه محاولة واقفة)
   try { EXAMSESS = s ? await api.myExamSessions() : {}; } catch (e) { EXAMSESS = {}; }
@@ -4550,7 +4608,7 @@ async function viewPlayer(courseId, lessonId, query) {
   const s = api.session;
   if (!s) return `<div class="wrap">${lockedPanel('لازم تدخل الأول', 'سجّل دخولك عشان تفتح الكورس.', `<a class="btn btn-p" href="#/login">دخول</a>`)}</div>`;
   const c = await api.course(courseId);
-  if (!c) return `<div class="wrap">${lockedPanel('الكورس مش موجود', 'ارجع لكورساتك.', `<a class="btn btn-p" href="#/dashboard">كورساتي</a>`)}</div>`;
+  if (!c) return `<div class="wrap">${lockedPanel('الكورس مش متاح', 'يمكن يكون لكورس في صف تاني، أو اتحذف. ارجع لكورساتك.', `<a class="btn btn-p" href="#/dashboard">كورساتي</a>`)}</div>`;
   const es = await api.myEnrollments();
   const enr = es.find(e => e.course_id === courseId);
   const ended = !!(enr && enr.status === 'active' && enrEnded(enr));
@@ -5076,13 +5134,15 @@ async function viewAdmin(tab, query, sub) {
 
   let body = '';
   if (tab === 'overview') {
-    const sales = await api.purchases();
-    // الإيراد وعدد الاشتراكات المفتوحة من استعلام مخصوص (من غير سقف 200 صف)
-    const stats = await api.revenue().catch(() => null);
+    // كل الطلبات مع بعض بدل واحدة ورا التانية
+    const [sales, stats, lessonLists] = await Promise.all([
+      api.purchases().catch(() => []),
+      api.revenue().catch(() => null),
+      Promise.all(allCourses.map(c => api.lessons(c.id).catch(() => [])))
+    ]);
     const revenue = stats ? stats.revenue : 0;
     const openCount = stats ? stats.open : 0;
-    const lessonsAll = [];
-    for (const c of allCourses) { try { lessonsAll.push(...await api.lessons(c.id)); } catch (e) { } }
+    const lessonsAll = [].concat.apply([], lessonLists || []);
     body = `
       <div class="stats">
         <div class="st"><small>كورسات</small><b class="num">${arNum(allCourses.length)}</b></div>
@@ -5105,7 +5165,7 @@ async function viewAdmin(tab, query, sub) {
       <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
         <button class="btn btn-p btn-sm" data-act="course-new">${ic('plus')} كورس جديد</button>
         <a class="btn btn-g btn-sm" href="#/admin/lessons">${ic('book')} إدارة الدروس</a>
-        <a class="btn btn-g btn-sm" href="#/admin/settings">${ic('settings')} إعدادات الدفع</a>
+        <a class="btn btn-g btn-sm" href="#/admin/settings">${ic('settings')} إعدادات فتح الكورسات</a>
       </div>`;
   }
 
@@ -6970,7 +7030,7 @@ async function examResultsModal(examId, title) {
   const list = (rows || []).map(r => {
     const k = String(r.phone || '').trim();
     // الجلسة بتتحط على أحدث صف للطالب بس
-    const x = (!used[k] && byPhone[k]) ? byPhone[k] : null;
+    const x = (!used[k] && byPhone[k] && byPhone[k].status === 'done') ? byPhone[k] : null;
     if (x) used[k] = true;
     return { name: r.student_name || '', phone: r.phone || '', score: r.score, total: r.total, at: r.submitted_at, s: x };
   });
@@ -7498,6 +7558,7 @@ async function route() {
   else if (p0 === 'mistakes') { html = await viewMistakes(); active = 'mistakes'; }
   else if (p0 === 'practice') { html = await viewPractice(query.get('n')); active = 'mistakes'; }
   else if (p0 === 'suggestions') { html = await viewSuggestions(); active = 'sugg'; }
+  else if (p0 === 'favorites') { html = await viewFavorites(); active = 'favorites'; }
   else if (p0 === 'account') { html = await viewAccount(); active = 'account'; }
   else if (p0 === 'admin') html = await viewAdmin(parts[1], query, parts[2]);
   else html = `<div class="wrap">${lockedPanel('الصفحة مش موجودة', 'اللينك ده مش صح.', `<a class="btn btn-p" href="#/">الرئيسية</a>`)}</div>`;
@@ -7508,6 +7569,12 @@ async function route() {
 async function render() {
   const t = ++RTOKEN;
   const { path } = parseHash();
+  // داخل بالفعل وواقف على صفحة الدخول؟ حوّله على طول
+  if (api.session && (path === '/login' || path === '/signup') && !window.__authRedirect) {
+    window.__authRedirect = true;
+    try { history.replaceState(null, '', '#' + (api.session.role === 'admin' ? '/admin' : '/dashboard')); } catch (e) { }
+    window.__authRedirect = false;
+  }
   // حارس الخروج: أي محاولة سيب للامتحان بتترد هنا قبل ما الصفحة تتغير
   if (EXAMGUARD.on && !EXAMGUARD.allow && EXAMGUARD.path && path !== EXAMGUARD.path) {
     try { history.replaceState(null, '', '#' + EXAMGUARD.path); } catch (e) { }
