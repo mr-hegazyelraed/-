@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-25-ah-->
+<!--BUILD:2026-12-25-ai-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -1892,6 +1892,17 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
   .adm-perm{padding-inline:14px}
   .adm-perm .tabs{width:auto}
 }
+@media (max-width: 640px){
+  .stu-tbl thead{ display:none; }
+  .stu-tbl, .stu-tbl tbody, .stu-tbl tr, .stu-tbl td{ display:block; width:100%; }
+  .stu-tbl tr{ border:1px solid rgba(0,0,0,.10); border-radius:14px; margin:0 0 10px; padding:10px 12px; }
+  .stu-tbl td{ border:0; padding:2px 0; text-align:right; }
+  .stu-tbl td:nth-child(3), .stu-tbl td:nth-child(4), .stu-tbl td:nth-child(5), .stu-tbl td:nth-child(6){ display:none; }
+  .stu-tbl td:nth-child(2){ font-size:12.5px; margin-bottom:2px; }
+  .stu-tbl td:last-child{ margin-top:8px; }
+  .stu-tbl td:last-child .acts{ display:flex; flex-wrap:wrap; gap:6px; }
+  .stu-tbl td:last-child .acts .btn{ flex:1 1 46%; justify-content:center; min-height:34px; }
+}
 </style>
 <script>try{var _t=localStorage.getItem('raed_theme');document.documentElement.setAttribute('data-theme',_t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
 </head>
@@ -2192,7 +2203,22 @@ const KIND_LABEL = { video: 'فيديو', pdf: 'ملف PDF', exam: 'امتحان
 const TRACK_LABEL = { general: 'عام', azhar: 'أزهر', both: 'عام وأزهر' };
 const TRACKS = { general: 'عام', azhar: 'أزهر' };
 
+function arDbError(msg) {
+  var m = String(msg == null ? '' : msg);
+  if (!m) return 'حصل خطأ غير متوقع، جرّب تاني.';
+  if (/row-level security|violates row-level security/i.test(m)) return 'مش مسموح تعمل العملية دي.';
+  if (/violates check constraint/i.test(m)) return 'القيمة دي مش مسموحة في الخانة دي.';
+  if (/duplicate key value|unique constraint/i.test(m)) return 'البيانات دي موجودة بالفعل.';
+  if (/permission denied/i.test(m)) return 'مش عندك صلاحية للعملية دي.';
+  if (/already registered|user_already_exists|already been registered/i.test(m)) return 'الرقم ده معمول بيه حساب بالفعل.';
+  if (/Invalid login credentials/i.test(m)) return 'الرقم أو كلمة المرور غلط.';
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'النت فصل، جرّب تاني.';
+  if (/JWT|token|session/i.test(m) && /expired|invalid/i.test(m)) return 'الجلسة انتهت، سجّل دخول تاني.';
+  if (/[\u0600-\u06FF]/.test(m)) return m;
+  return 'حصل خطأ غير متوقع، جرّب تاني.';
+}
 function toast(msg, kind) {
+  if (kind === 'err') msg = arDbError(msg);
   const t = document.createElement('div');
   t.className = 'toast' + (kind === 'err' ? ' err' : '');
   t.innerHTML = ic(kind === 'err' ? 'alert' : 'checkCircle') + `<span>${esc(msg)}</span>`;
@@ -2544,7 +2570,9 @@ const api = {
     const rawRpc = this.sb.rpc.bind(this.sb);
     const writeRpcs = ['admin_set_password', 'sec_password_change', 'sec_password_set', 'sec_purge', 'admin_set_permissions', 'admin_question_save', 'admin_question_del',
       'lesson_duration_set', 'purchase_course', 'set_guardian_phone', 'log_exam_mistakes', 'exam_submit',
-      'exam_session_open', 'exam_session_finish', 'exam_session_pause'];
+      'exam_session_open', 'exam_session_finish', 'exam_session_pause',
+      'admin_delete_student', 'admin_delete_staff', 'admin_promote_staff', 'admin_demote_staff',
+      'admin_grant_course', 'admin_enrollment_delete', 'admin_kick', 'admin_exam_save', 'admin_exam_del'];
     this.sb.rpc = function (n, a) { if (writeRpcs.indexOf(n) >= 0) bust(); return rawRpc(n, a); };
   },
   _installCacheReads() {
@@ -3567,8 +3595,14 @@ const api = {
       if (!data || !data.length) throw new Error('مش عندك صلاحية تعديل الكورسات');
       return data[0];
     }
-    const { data, error } = await this.sb.from('courses').insert(row).select().single();
-    if (error) throw error; return data;
+    // بنسجّل الكورس من غير returning: سياسة القراءة المقيّدة بتمنع رجوع الصف الجديد
+    // في نفس الجملة، فبنعمل الإدخال لوحده وبعدها بنقرا الصف بالمعرّف.
+    const newId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : ('c-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+    const ins = await this.sb.from('courses').insert(Object.assign({}, row, { id: newId }));
+    if (ins.error) throw ins.error;
+    const back = await this.sb.from('courses').select('*').eq('id', newId).limit(1);
+    if (back.error) throw back.error;
+    return (back.data && back.data[0]) || { id: newId };
   },
   async deleteCourse(id) {
     if (this.mode === 'demo') {
@@ -4330,7 +4364,9 @@ function examItemRow(e) {
         <span class="t">${esc(e.title)} <small style="color:var(--muted)">${arCount(e.questions_count, 'سؤال')} · ${arCount(Number(e.total_marks) || 0, 'درجة')}${e.duration_minutes ? ' · ' + arCount(e.duration_minutes, 'دقيقة') : ''}</small></span>
         ${rem ? `<span class="pill gold" style="flex:none">فاضل ${examCdText(rem)}</span>` : ''}
         ${e.my_at ? `<span class="pill g" style="flex:none">درجتك ${arNum(Number(e.my_score))} من ${arNum(Number(e.my_total))}</span>` : ''}
-        <button class="btn btn-p btn-xs" style="flex:none" type="button" data-act="exam-open" data-id="${esc(String(e.id))}">${rem ? 'كمّل الامتحان' : 'امتحن'}</button>
+        ${(Number(e.questions_count) || 0) > 0
+          ? `<button class="btn btn-p btn-xs" style="flex:none" type="button" data-act="exam-open" data-q="1" data-id="${esc(String(e.id))}">${rem ? 'كمّل الامتحان' : 'امتحن'}</button>`
+          : `<button class="btn btn-g btn-xs" style="flex:none" type="button" data-act="exam-open" data-q="0" data-id="${esc(String(e.id))}">مفيش أسئلة</button>`}
       </div>`;
 }
 function examGroup(list) {
@@ -6192,8 +6228,11 @@ async function viewAdmin(tab, query, sub) {
     const devMap = {};
     devices.forEach(d => { devMap[d.user_id] = d; });
     body = `<div class="panel">
-      <div class="panel-hd"><h3>الطلاب (${arNum(students.length)})</h3>${stuSearchBox('students')}</div>
-      <div class="tbl-wrap"><table class="tbl">
+      <div class="panel-hd"><h3>الطلاب (${arNum(students.length)})</h3>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${stuSearchBox('students')}
+          <button class="btn btn-p btn-sm" type="button" data-act="student-new">${ic('user')} إضافة طالب</button></div>
+      </div>
+      <div class="tbl-wrap"><table class="tbl stu-tbl">
         <thead><tr><th>الطالب</th><th>الموبايل</th><th>ولي الأمر</th><th>الصف</th><th>كورسات مفتوحة</th><th>الجهاز الحالي</th><th></th></tr></thead>
         <tbody>${students.map(p => {
           const d = devMap[p.id];
@@ -6206,6 +6245,7 @@ async function viewAdmin(tab, query, sub) {
           <td>${d ? `<div class="nm" style="font-size:12.5px">${ic('device')} ${esc(d.device_label || 'جهاز')}</div><div class="sub">آخر نشاط ${esc(agoText(d.last_seen))}</div>`
                 : '<span class="pill mut">مش داخل دلوقتي</span>'}</td>
           <td>${actsRow([
+            `<button class="btn btn-g btn-xs" data-act="student-edit" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}" data-phone="${esc(p.phone || '')}" data-guardian="${esc(p.guardian_phone || '')}" data-grade="${esc(p.grade_id || '')}">${ic('edit')} تعديل</button>`,
             can('students.password') ? `<button class="btn btn-o btn-xs" data-act="student-pass" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}" data-phone="${esc(p.phone || '')}">${ic('key')} كلمة المرور</button>` : '',
             (d && can('students.session')) ? `<button class="btn btn-d btn-xs" data-act="kick" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}">${ic('logout')} اقفل الجلسة</button>` : '',
             can('students.delete') ? `<button class="btn btn-d btn-xs" data-act="student-del" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}">${ic('trash')} حذف</button>` : ''
@@ -6785,6 +6825,25 @@ function expiryForm(id, cur) {
     </form>`);
 }
 
+function studentForm(p) {
+  const isEdit = !!(p && p.id);
+  const grades = (S && S.grades) || [];
+  const gid = (p && p.grade_id) || (grades[0] && grades[0].id) || '';
+  openModal(`<div class="mbox-hd"><h3>${isEdit ? 'تعديل طالب' : 'إضافة طالب'}</h3><button class="mbox-x" type="button" onclick="closeModal()">${ic('close')}</button></div>
+    <form data-form="student-new" novalidate>
+      <input type="hidden" name="id" value="${esc((p && p.id) || '')}">
+      <div class="field"><label for="ns-name">الاسم بالكامل</label><input class="input" id="ns-name" name="name" value="${esc((p && p.full_name) || '')}" placeholder="مثال: أحمد محمد"></div>
+      <div class="field"><label for="ns-phone">الموبايل</label>
+        <input class="input" id="ns-phone" name="phone" type="tel" inputmode="numeric" maxlength="14" dir="ltr" style="text-align:right" value="${esc((p && p.phone) || '')}" ${isEdit ? 'disabled' : ''} placeholder="01xxxxxxxxx">
+        ${isEdit ? '<div class="sub" style="margin-top:4px">الرقم هو اسم الدخول، مش بيتغير من هنا.</div>' : ''}
+      </div>
+      <div class="field"><label for="ns-guard">رقم ولي الأمر</label><input class="input" id="ns-guard" name="guardian_phone" type="tel" inputmode="numeric" maxlength="14" dir="ltr" style="text-align:right" value="${esc((p && p.guardian_phone) || '')}" placeholder="01xxxxxxxxx"></div>
+      <div class="field"><label for="ns-grade">الصف الدراسي</label><select class="input" id="ns-grade" name="grade_id">${grades.map(g => `<option value="${esc(g.id)}" ${gid === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></div>
+      ${isEdit ? '' : `<div class="field"><label for="ns-pass">كلمة المرور</label><input class="input" id="ns-pass" name="password" type="password" autocomplete="new-password" placeholder="6 حروف على الأقل" dir="ltr"><div class="sub" style="margin-top:4px">٦ حروف على الأقل — ابعت الكلمة للطالب بعد الحفظ.</div></div>`}
+      <div id="ns-msg" class="sub" style="color:var(--red);min-height:18px;line-height:1.7"></div>
+      <div class="mbox-ft"><button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button><button class="btn btn-p" type="submit">${isEdit ? 'حفظ' : 'إضافة'}</button></div>
+    </form>`);
+}
 function passwordForm(p) {
   const nm = esc(p.full_name || '');
   openModal(`<div class="mbox-hd"><h3>كلمة مرور الطالب</h3><button class="mbox-x" type="button" onclick="closeModal()">${ic('close')}</button></div>
@@ -7840,6 +7899,7 @@ document.addEventListener('click', async (e) => {
       return;
     }
     if (act === 'exam-open') {
+      if (String(el.dataset.q) === '0') { toast('الامتحان ده لسه مفيش فيه أسئلة', 'err'); return; }
       COURSE_OPEN = { kind: 'exam', examId: el.dataset.id, title: 'الامتحان' };
       window.scrollTo(0, 0); render(); return;
     }
@@ -7888,6 +7948,11 @@ document.addEventListener('click', async (e) => {
       toast('اتحذف');
       await itemsModal(el.dataset.lesson);
       render(); return;
+    }
+    if (act === 'student-new') { studentForm(null); return; }
+    if (act === 'student-edit') {
+      studentForm({ id: el.dataset.id, full_name: el.dataset.name, phone: el.dataset.phone, guardian_phone: el.dataset.guardian, grade_id: el.dataset.grade });
+      return;
     }
     if (act === 'student-pass') {
       passwordForm({ id: el.dataset.id, full_name: el.dataset.name, phone: el.dataset.phone });
@@ -8316,6 +8381,37 @@ document.addEventListener('submit', async (e) => {
       toast('أهلاً ' + (sa.name || ''));
       go('/admin'); render(); return;
     }
+    if (kind === 'student-new') {
+      const id = String(fd.id || '').trim();
+      const nm = String(fd.name || '').trim();
+      const ph = normPhone(fd.phone || '');
+      const gp = normPhone(fd.guardian_phone || '');
+      const gid = fd.grade_id || null;
+      const nmsg = document.getElementById('ns-msg');
+      const setMsg = (t) => { const tgt = nmsg || msg; if (tgt) tgt.innerHTML = `<div class="err">${esc(t)}</div>`; };
+      if (nm.length < 3) { setMsg('اكتب اسم الطالب كامل.'); return; }
+      if (gp && !PHONE_RE.test(gp)) { setMsg(PHONE_MSG); return; }
+      if (id) {
+        if (api.mode === 'demo') { closeModal(); toast('الوضع التجريبي، مفيش حفظ'); return; }
+        const r = await api.sb.from('profiles').update({ full_name: nm, guardian_phone: gp || null, grade_id: gid }).eq('id', id).select('id');
+        if (r.error) { setMsg(arDbError(r.error.message)); return; }
+        if (!r.data || !r.data.length) { setMsg('مش عندك صلاحية تعديل الطالب.'); return; }
+        api.clearCache(); closeModal(); toast('بيانات الطالب اتعدلت'); render(); return;
+      }
+      if (!PHONE_RE.test(ph)) { setMsg(PHONE_MSG); return; }
+      if (gp && gp === ph) { setMsg('رقم ولي الأمر لازم يكون مختلف عن رقم الطالب.'); return; }
+      const pw = String(fd.password || '');
+      if (pw.length < 6) { setMsg('كلمة المرور 6 حروف على الأقل.'); return; }
+      if (api.mode === 'demo') { closeModal(); toast('الوضع التجريبي، مفيش حفظ'); return; }
+      if (!window.supabase) { setMsg('مكتبة Supabase مش محمّلة، جرّب تحديث الصفحة.'); return; }
+      const dup = await api.sb.from('profiles').select('id').eq('phone', ph).limit(1);
+      if (dup.data && dup.data.length) { setMsg('الرقم ده معمول بيه حساب بالفعل.'); return; }
+      const tmp = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+      const up = await tmp.auth.signUp({ email: emailFor(ph), password: pw, options: { data: { full_name: nm, phone: ph, grade_id: gid, guardian_phone: gp || null } } });
+      if (up.error) { setMsg(arDbError(up.error.message)); return; }
+      try { await tmp.auth.signOut({ scope: 'local' }); } catch (e) { }
+      api.clearCache(); closeModal(); toast('الطالب اتضاف'); render(); return;
+    }
     if (kind === 'staff') {
       const perms = pmChecked(form);
       const nm = String(fd.name || '').trim();
@@ -8427,6 +8523,8 @@ document.addEventListener('submit', async (e) => {
     }
     showErr(m || 'حاول تاني بعد شوية.');
     if (btn) btn.disabled = false;
+  } finally {
+    if (btn && btn.isConnected) btn.disabled = false;
   }
 });
 
@@ -9342,7 +9440,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-25-ah';
+  var BUILD = '2026-12-25-ai';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
