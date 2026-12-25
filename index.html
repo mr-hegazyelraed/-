@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-25-ai-->
+<!--BUILD:2026-12-25-aj-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -2682,6 +2682,26 @@ const api = {
     const { data, error } = await this.sb.from('lesson_items').select('*').in('lesson_id', lessonIds).eq('is_published', true).order('sort');
     if (error) throw error; return data || [];
   },
+  async vcOtp(itemId) {
+    const fail = 'مش قادرين نشغل الفيديو دلوقتي. جرّب تحديث الصفحة بعد شوية.';
+    if (this.mode !== 'live' || !this.sb) return { error: fail };
+    try {
+      const st = await this.sb.rpc('vc_otp_start', { p_item: itemId });
+      if (st.error) return { error: arDbError(st.error.message) };
+      const r0 = st.data || {};
+      if (r0.error) return { error: r0.error };
+      if (!r0.req) return { error: fail };
+      for (let i = 0; i < 15; i++) {
+        await new Promise(function (res) { setTimeout(res, 400); });
+        const pr = await this.sb.rpc('vc_otp_poll', { p_req: r0.req });
+        if (pr.error) return { error: arDbError(pr.error.message) };
+        const r = pr.data || {};
+        if (r.otp && r.playbackInfo) return { otp: r.otp, playbackInfo: r.playbackInfo };
+        if (r.error) return { error: r.error };
+      }
+      return { error: 'السيرفر اتأخر في تجهيز الفيديو، جرّب تاني.' };
+    } catch (e) { return { error: fail }; }
+  },
   async vdoOtp(videoId) {
     const fail = 'مش قادرين نشغل الفيديو دلوقتي. جرّب تحديث الصفحة بعد شوية.';
     if (this.mode === 'demo') return { error: 'الفيديو ده محتاج اتصال بقاعدة البيانات، والوضع التجريبي مش متصل.' };
@@ -3649,6 +3669,7 @@ const api = {
       this.demoPersist(); return it;
     }
     const row = { lesson_id: it.lesson_id, grp: it.grp, kind: it.kind, title: it.title, url: it.url, exam_id: it.exam_id || null, sort: Number(it.sort) || 0, is_published: !!it.is_published };
+    if (it.vc_video_id !== undefined) row.vc_video_id = (it.vc_video_id || '').trim() || null;
     if (it.id) {
       const { data, error } = await this.sb.from('lesson_items').update(row).eq('id', it.id).select('id');
       if (error) throw error;
@@ -4451,7 +4472,7 @@ async function viewCourse(id) {
         const list = its.filter(i => i.grp === g);
         if (!list.length) return '';
         return `<div class="grp"><div class="grp-t">${ic(GRP_META[g].icon)} ${GRP_META[g].label} <span class="cnt">${arNum(list.length)}</span></div>
-          <div class="items">${list.map(i => `<div class="item ${i.kind}" data-act="course-open" data-kind="${i.kind}" data-url="${esc(i.url || '')}" data-course="${c.id}" data-lesson="${l.lesson_id}" data-item="${esc(i.id)}" data-title="${esc(i.title)}">
+          <div class="items">${list.map(i => `<div class="item ${i.kind}" data-act="course-open" data-kind="${i.kind}" data-url="${i.vc_video_id ? '' : esc(i.url || '')}" data-vc="${i.vc_video_id ? '1' : ''}" data-course="${c.id}" data-lesson="${l.lesson_id}" data-item="${esc(i.id)}" data-title="${esc(i.title)}">
             <span class="ic">${ic(i.kind === 'video' ? 'play' : i.kind === 'pdf' ? 'file' : 'doc')}</span>
             <span class="t">${esc(i.title)}</span>
             <span class="lk2">${i.kind === 'video' ? 'مشاهدة' : 'فتح الملف'}</span>
@@ -5308,6 +5329,13 @@ async function viewPlayer(courseId, lessonId, query) {
   let stage = '';
   if (!sel) {
     stage = `<div class="ph"><div><div class="ic">${ic('video')}</div><b>الدرس ده لسه فاضي</b><small>مفيش فيديو أو ملف مرفوع فيه.</small></div></div>`;
+  } else if (sel.kind === 'video' && sel.vc_video_id) {
+    const vcR = await api.vcOtp(sel.id);
+    if (vcR && vcR.otp && vcR.playbackInfo) {
+      stage = `<iframe src="https://player.vdocipher.com/v2/?otp=${encodeURIComponent(vcR.otp)}&playbackInfo=${encodeURIComponent(vcR.playbackInfo)}" title="${esc(sel.title)}" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+    } else {
+      stage = `<div class="ph"><div><div class="ic">${ic('lock')}</div><b>${esc((vcR && vcR.error) || 'مش قادرين نشغل الفيديو دلوقتي. جرّب تحديث الصفحة بعد شوية.')}</b></div></div>`;
+    }
   } else if (sel.kind === 'video') {
     const info = embedInfo(sel.url);
     if (info && info.type === 'yt') {
@@ -6992,6 +7020,7 @@ function itemForm(it, lessonId, grp) {
       </div>
       <div class="field"><label>العنوان</label><input class="input" name="title" value="${esc(it.title)}" placeholder="مثال: شرح النهايات — الجزء الأول" required></div>
       <div class="field"><label>اللينك</label><input class="input" name="url" value="${esc(it.url || '')}" dir="ltr" style="text-align:left" placeholder="https://youtube.com/watch?v=... أو لينك PDF"></div>
+      <div class="field"><label>معرّف فيديو VdoCipher</label><input class="input" name="vc_video_id" value="${esc(it.vc_video_id || '')}" dir="ltr" style="text-align:left" placeholder="مثال: 9eb714/72996444db9751041d3dbf96ea"><div class="sub" style="margin-top:4px">لو حطيت معرّف هنا، الفيديو بيشتغل بـ OTP من السيرفر وبعلامة مائية باسم الطالب، واللينك فوق بيتجاهل.</div></div>
       <div class="frow">
         <div class="field"><label>الترتيب</label><input class="input num" name="sort" type="number" min="1" value="${esc(it.sort || 1)}"></div>
         <div class="field" style="display:flex;align-items:flex-end"><label class="switch"><input type="checkbox" name="is_published" ${it.is_published !== false ? 'checked' : ''}><span class="track"></span><span>ظاهر للطلاب</span></label></div>
@@ -8456,7 +8485,7 @@ document.addEventListener('submit', async (e) => {
       closeModal(); toast('الدرس اتحفظ'); render(); return;
     }
     if (kind === 'item') {
-      await api.saveItem({ id: fd.id || null, lesson_id: fd.lesson_id, grp: fd.grp, kind: fd.kind, title: fd.title, url: fd.url, sort: fd.sort, is_published: !!fd.is_published });
+      await api.saveItem({ id: fd.id || null, lesson_id: fd.lesson_id, grp: fd.grp, kind: fd.kind, title: fd.title, url: fd.url, vc_video_id: fd.vc_video_id, sort: fd.sort, is_published: !!fd.is_published });
       closeModal(); toast('العنصر اتحفظ');
       await itemsModal(fd.lesson_id);
       render(); return;
@@ -9440,7 +9469,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-25-ai';
+  var BUILD = '2026-12-25-aj';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
