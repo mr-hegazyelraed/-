@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-25-j-->
+<!--BUILD:2026-12-25-k-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -3110,16 +3110,31 @@ const api = {
     this.startPoll();
     return this.session;
   },
-  async loginErrText(phone, error) {
-    const raw = String((error && error.message) || '');
-    if (!/invalid login credentials/i.test(raw)) return arAuthError(raw);
+  lockText(st) {
+    const ms = new Date(st.locked_until).getTime() - Date.now();
+    const mins = Math.max(1, Math.round(ms / 60000));
+    return 'لقد تخطيت عدد المحاولات. حاول تاني بعد ' + arNum(mins) + ' دقيقة.';
+  },
+
+  async loginPreCheck(phone) {
     let st = null;
     try { const r = await this.sb.rpc('login_state', { p_phone: phone }); st = r && r.data; } catch (e) { st = null; }
-    if (st && st.locked_until) {
-      const ms = new Date(st.locked_until).getTime() - Date.now();
-      const mins = Math.max(1, Math.round(ms / 60000));
-      return 'لقد تخطيت عدد المحاولات. حاول تاني بعد ' + arNum(mins) + ' دقيقة.';
+    if (st && st.locked_until && new Date(st.locked_until).getTime() > Date.now()) return this.lockText(st);
+    return null;
+  },
+
+  async loginErrText(phone, error) {
+    const raw = String((error && error.message) || '');
+    if (/banned/i.test(raw)) {
+      let st = null;
+      try { const r = await this.sb.rpc('login_state', { p_phone: phone }); st = r && r.data; } catch (e) { st = null; }
+      if (st && st.locked_until) return this.lockText(st);
+      return 'الحساب مقفول مؤقتًا. جرّب تاني بعد شوية.';
     }
+    if (!/invalid login credentials/i.test(raw)) return arAuthError(raw);
+    let st = null;
+    try { const r = await this.sb.rpc('login_fail', { p_phone: phone }); st = r && r.data; } catch (e) { st = null; }
+    if (st && st.locked_until) return this.lockText(st);
     const left = (st && typeof st.left === 'number') ? st.left : null;
     const made = left === null ? null : 3 - left;
     if (made === 1) return 'الباسورد غلط. محاولة ١ من ٣.';
@@ -3140,8 +3155,11 @@ const api = {
       this.startPoll();
       return this.session;
     }
+    const blocked = await this.loginPreCheck(p);
+    if (blocked) throw new Error(blocked);
     const { data, error } = await this.sb.auth.signInWithPassword({ email: emailFor(p), password });
     if (error) throw new Error(await this.loginErrText(p, error));
+    try { this.sb.rpc('login_ok').then(function () { }, function () { }); } catch (e) { }
     try { localStorage.removeItem('kicked_uid'); } catch (e) { }
     this._expired = false; this._gone = false; this._signupUid = null;
     await this.applyAuth(data.session);
@@ -8536,7 +8554,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-25-j';
+  var BUILD = '2026-12-25-k';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
