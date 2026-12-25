@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-25-g-->
+<!--BUILD:2026-12-25-j-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -3110,6 +3110,24 @@ const api = {
     this.startPoll();
     return this.session;
   },
+  async loginErrText(phone, error) {
+    const raw = String((error && error.message) || '');
+    if (!/invalid login credentials/i.test(raw)) return arAuthError(raw);
+    let st = null;
+    try { const r = await this.sb.rpc('login_state', { p_phone: phone }); st = r && r.data; } catch (e) { st = null; }
+    if (st && st.locked_until) {
+      const ms = new Date(st.locked_until).getTime() - Date.now();
+      const mins = Math.max(1, Math.round(ms / 60000));
+      return 'لقد تخطيت عدد المحاولات. حاول تاني بعد ' + arNum(mins) + ' دقيقة.';
+    }
+    const left = (st && typeof st.left === 'number') ? st.left : null;
+    const made = left === null ? null : 3 - left;
+    if (made === 1) return 'الباسورد غلط. محاولة ١ من ٣.';
+    if (made === 2) return 'الباسورد غلط. محاولة ٢ من ٣.';
+    if (left === 0) return 'لقد تخطيت عدد المحاولات. حاول تاني بعد ٣٠ دقيقة.';
+    return arAuthError(raw);
+  },
+
   async signIn(phone, password) {
     const p = normPhone(phone);
     if (!PHONE_RE.test(p)) throw new Error(PHONE_MSG);
@@ -3123,7 +3141,7 @@ const api = {
       return this.session;
     }
     const { data, error } = await this.sb.auth.signInWithPassword({ email: emailFor(p), password });
-    if (error) throw new Error(arAuthError(error.message));
+    if (error) throw new Error(await this.loginErrText(p, error));
     try { localStorage.removeItem('kicked_uid'); } catch (e) { }
     this._expired = false; this._gone = false; this._signupUid = null;
     await this.applyAuth(data.session);
@@ -4566,7 +4584,8 @@ function lessonTimerStop() {
 }
 function lessonPaint() {
   const st = LSTATE; if (!st) return;
-  const t = Math.max(0, Math.round(st.base + st.add));
+  let t = Math.max(0, Math.round(st.base + st.add));
+  if (st.dur > 0 && t > st.dur) t = st.dur;
   const el = document.querySelector('[data-ltime]');
   if (el) el.textContent = arCount(Math.floor(t / 60), 'دقيقة');
   const wrapEl = document.querySelector('[data-lesson-timer]');
@@ -4574,10 +4593,21 @@ function lessonPaint() {
   const bar = document.querySelector('[data-lbar]');
   if (bar && st.dur > 0) bar.style.width = Math.min(100, Math.round(t / st.dur * 100)) + '%';
 }
+function lessonSaveFail(e) {
+  const now = Date.now();
+  if (now - (window.__lFailAt || 0) < 20000) return;
+  window.__lFailAt = now;
+  const m = String((e && e.message) || '').replace(/^[^:]{0,40}:\s*/, '').trim();
+  toast(m || 'مش قادر أسجّل الإكمال دلوقتي. جرّب تاني.', 'err');
+}
 async function lessonAutoDone() {
   const st = LSTATE; if (!st || st.done) return;
-  st.done = true;
+  if (Date.now() - (st.tryAt || 0) < 20000) return;
+  st.tryAt = Date.now();
   const secs = Math.max(Math.round(st.base + st.add), st.dur);
+  try { await api.saveProgress(st.courseId, st.lessonId, { completed: true, position_seconds: secs }); }
+  catch (e) { lessonSaveFail(e); return; }
+  st.done = true;
   if (LTICK) { clearInterval(LTICK); LTICK = null; }
   const wrapEl = document.querySelector('[data-lesson-timer]');
   if (wrapEl) { wrapEl.dataset.done = '1'; wrapEl.dataset.base = String(secs); }
@@ -4591,7 +4621,6 @@ async function lessonAutoDone() {
   if (b) { b.dataset.done = '1'; b.classList.remove('btn-p'); b.classList.add('btn-g'); b.innerHTML = ic('check') + ' إلغاء الإكمال'; }
   const small = document.querySelector('.pl-bar .ttl small');
   if (small && small.textContent.indexOf('مكتمل') === -1) small.textContent += ' · مكتمل';
-  try { await api.saveProgress(st.courseId, st.lessonId, { completed: true, position_seconds: secs }); } catch (e) { }
 }
 function lessonTimerBoot(o) {
   lessonTimerStop();
@@ -4600,6 +4629,7 @@ function lessonTimerBoot(o) {
   if (o.completed) return;
   LSTATE = { courseId: o.courseId, lessonId: o.lessonId, base: Math.max(0, Number(o.base || 0)), add: 0, dur: Math.max(0, Number(o.dur || 0)), done: false, last: Date.now() };
   if (LSTATE.dur > 0 && LSTATE.base >= LSTATE.dur) { lessonAutoDone(); return; }
+  lessonSaveNow();
   LTICK = setInterval(() => {
     const st = LSTATE;
     if (!st || st.done) return;
@@ -4643,6 +4673,8 @@ function lessonUiSet(secs, durSec) {
 }
 async function lessonFinish(courseId, lessonId, secs) {
   const secsR = Math.max(0, Math.round(secs));
+  try { await api.saveProgress(courseId, lessonId, { completed: true, position_seconds: secsR }); }
+  catch (e) { lessonSaveFail(e); return false; }
   const wrap = document.querySelector('[data-lesson-timer]');
   if (wrap) { wrap.dataset.done = '1'; wrap.dataset.base = String(secsR); }
   const note = document.querySelector('[data-lnote]');
@@ -4653,7 +4685,7 @@ async function lessonFinish(courseId, lessonId, secs) {
   if (bar) bar.style.width = '100%';
   const small = document.querySelector('.pl-bar .ttl small');
   if (small && small.textContent.indexOf('مكتمل') === -1) small.textContent += ' · مكتمل';
-  try { await api.saveProgress(courseId, lessonId, { completed: true, position_seconds: secsR }); } catch (e) { }
+  return true;
 }
 
 let YT_WAIT = null;
@@ -4677,11 +4709,16 @@ function ytBoot(box) {
   const dur = Number(box.dataset.dur || 0);
   const start = Number(box.dataset.base || 0);
   let done = box.dataset.done === '1';
-  let player = null, tick = null, pos = start, lastSave = Date.now();
+  let player = null, tick = null, pos = start, lastSave = Date.now(), lastTry = 0;
   lastLessonSet(course, lesson);
   const save = () => { if (done) return; lastSave = Date.now(); api.saveProgress(course, lesson, { position_seconds: Math.round(pos) }).catch(() => { }); };
   const stopTick = () => { if (tick) { clearInterval(tick); tick = null; } };
-  const finish = () => { if (done) return; done = true; stopTick(); lessonFinish(course, lesson, Math.max(pos, dur)); };
+  if (!done) save();
+  const finish = () => {
+    if (done || Date.now() - lastTry < 20000) return;
+    lastTry = Date.now();
+    lessonFinish(course, lesson, Math.round(pos)).then(function (ok) { if (ok) { done = true; stopTick(); } });
+  };
   const startTick = () => {
     if (done || tick) return;
     tick = setInterval(() => {
@@ -4712,10 +4749,15 @@ function mp4Boot(v) {
   const course = v.dataset.course, lesson = v.dataset.lesson;
   const dur = Number(v.dataset.dur || 0);
   let done = v.dataset.done === '1';
-  let lastSave = Date.now();
+  let lastSave = Date.now(), lastTry = 0;
   lastLessonSet(course, lesson);
   const save = () => { lastSave = Date.now(); api.saveProgress(course, lesson, { position_seconds: Math.floor(v.currentTime || 0) }).catch(() => { }); };
-  const finish = () => { if (done) return; done = true; lessonFinish(course, lesson, Math.max(v.currentTime || 0, dur)); };
+  if (!done) save();
+  const finish = () => {
+    if (done || Date.now() - lastTry < 20000) return;
+    lastTry = Date.now();
+    lessonFinish(course, lesson, Math.round(v.currentTime || 0)).then(function (ok) { if (ok) done = true; });
+  };
   v.addEventListener('timeupdate', function () {
     if (done) return;
     const pos = v.currentTime || 0;
@@ -8494,7 +8536,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-25-g';
+  var BUILD = '2026-12-25-j';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
