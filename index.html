@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-25-l-->
+<!--BUILD:2026-12-25-m-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -3116,10 +3116,25 @@ const api = {
     return 'لقد تخطيت عدد المحاولات. حاول تاني بعد ' + arNum(mins) + ' دقيقة.';
   },
 
+  // أقرب قفل شغال دلوقتي: الرقم نفسه أو الـ IP اللي بيحاول منه
+  lockUntil(st) {
+    if (!st) return null;
+    let best = null;
+    ['locked_until', 'ip_locked_until'].forEach(function (k) {
+      const v = st[k];
+      if (!v) return;
+      const t = new Date(v).getTime();
+      if (!isFinite(t) || t <= Date.now()) return;
+      if (best === null || t > best) best = t;
+    });
+    return best === null ? null : new Date(best).toISOString();
+  },
+
   async loginPreCheck(phone) {
     let st = null;
     try { const r = await this.sb.rpc('login_state', { p_phone: phone }); st = r && r.data; } catch (e) { st = null; }
-    if (st && st.locked_until && new Date(st.locked_until).getTime() > Date.now()) return this.lockText(st);
+    const lu = this.lockUntil(st);
+    if (lu) return this.lockText({ locked_until: lu });
     return null;
   },
 
@@ -3128,13 +3143,15 @@ const api = {
     if (/banned/i.test(raw)) {
       let st = null;
       try { const r = await this.sb.rpc('login_state', { p_phone: phone }); st = r && r.data; } catch (e) { st = null; }
-      if (st && st.locked_until) return this.lockText(st);
+      const lu = this.lockUntil(st);
+      if (lu) return this.lockText({ locked_until: lu });
       return 'الحساب مقفول مؤقتًا. جرّب تاني بعد شوية.';
     }
     if (!/invalid login credentials/i.test(raw)) return arAuthError(raw);
     let st = null;
     try { const r = await this.sb.rpc('login_fail', { p_phone: phone }); st = r && r.data; } catch (e) { st = null; }
-    if (st && st.locked_until) return this.lockText(st);
+    const lu2 = this.lockUntil(st);
+    if (lu2) return this.lockText({ locked_until: lu2 });
     const left = (st && typeof st.left === 'number') ? st.left : null;
     const made = left === null ? null : 3 - left;
     if (made === 1) return 'رقم الهاتف أو كلمة المرور خطأ. محاولة ١ من ٣.';
@@ -8554,7 +8571,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-25-l';
+  var BUILD = '2026-12-25-m';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
