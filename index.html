@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-25-an-->
+<!--BUILD:2026-12-25-ao-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -3361,9 +3361,21 @@ const api = {
     return best === null ? null : new Date(best).toISOString();
   },
 
+  // قفل المحاولات: بيفضّل الغلاف المحمي، ولو لسه مش متطبق بيرجع للدالة القديمة
+  async loginStateRpc(phone) {
+    try { const r = await this.sb.rpc('login_state_guard', { p_phone: phone }); if (r && !r.error && r.data) return r; } catch (e) { }
+    try { const r = await this.sb.rpc('login_state', { p_phone: phone }); if (r && !r.error) return r; } catch (e) { }
+    return { data: null };
+  },
+  async loginFailRpc(phone) {
+    try { const r = await this.sb.rpc('login_fail_guard', { p_phone: phone }); if (r && !r.error && r.data) return r; } catch (e) { }
+    try { const r = await this.sb.rpc('login_fail', { p_phone: phone }); if (r && !r.error) return r; } catch (e) { }
+    return { data: null };
+  },
+
   async loginPreCheck(phone) {
     let st = null;
-    try { const r = await this.sb.rpc('login_state', { p_phone: phone }); st = r && r.data; } catch (e) { st = null; }
+    try { const r = await this.loginStateRpc(phone); st = r && r.data; } catch (e) { st = null; }
     const lu = this.lockUntil(st);
     if (lu) return this.lockText({ locked_until: lu });
     return null;
@@ -3373,7 +3385,7 @@ const api = {
     const raw = String((error && error.message) || '');
     if (/banned/i.test(raw)) {
       let st = null;
-      try { const r = await this.sb.rpc('login_state', { p_phone: phone }); st = r && r.data; } catch (e) { st = null; }
+      try { const r = await this.loginStateRpc(phone); st = r && r.data; } catch (e) { st = null; }
       const lu = this.lockUntil(st);
       if (lu) return this.lockText({ locked_until: lu });
       return 'الحساب مقفول مؤقتًا. جرّب تاني بعد شوية.';
@@ -3382,7 +3394,7 @@ const api = {
     // وما بتتحسبش على عدّاد الرقم عشان ما نعاقبش حد على مشكلة شبكة
     if (!/invalid login credentials/i.test(raw)) return 'حاول تاني بعد شوية.';
     let st = null;
-    try { const r = await this.sb.rpc('login_fail', { p_phone: phone }); st = r && r.data; } catch (e) { st = null; }
+    try { const r = await this.loginFailRpc(phone); st = r && r.data; } catch (e) { st = null; }
     const lu2 = this.lockUntil(st);
     if (lu2) return this.lockText({ locked_until: lu2 });
     const left = (st && typeof st.left === 'number') ? st.left : null;
@@ -9561,7 +9573,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-25-an';
+  var BUILD = '2026-12-25-ao';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
