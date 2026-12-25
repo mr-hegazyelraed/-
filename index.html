@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-25-af-->
+<!--BUILD:2026-12-25-ag-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -3521,44 +3521,30 @@ const api = {
   async setStudentPassword(userId, password) {
     if (this.mode === 'demo') return { ok: true, demo: true };
     const r = await this.sb.rpc('sec_password_change', { p_user: userId, p_current: null, p_new: password });
-    if (!r.error) {
-      const row = (r.data && r.data[0]) || {};
-      if (row.ok === false) throw new Error(row.message || 'مقدرتش أغيّر كلمة المرور.');
-      return { ok: true };
-    }
-    if (!/sec_password_change|schema cache|does not exist|Could not find/i.test(String(r.error.message || ''))) {
-      throw new Error(r.error.message || 'مقدرتش أغيّر كلمة المرور.');
-    }
-    const { error } = await this.sb.rpc('admin_set_password', { p_user: userId, p_password: password });
-    if (error) {
-      const m = String(error.message || '');
-      if (/admin_set_password|schema cache|does not exist/i.test(m)) {
+    if (r.error) {
+      const m = String(r.error.message || '');
+      if (/sec_password_change|schema cache|does not exist|Could not find/i.test(m)) {
         throw new Error('تغيير كلمة المرور مش مفعّل على قاعدة البيانات.');
       }
       throw new Error(m || 'مقدرتش أغيّر كلمة المرور.');
     }
+    const row = (r.data && r.data[0]) || {};
+    if (row.ok === false) throw new Error(row.message || 'مقدرتش أغيّر كلمة المرور.');
     return { ok: true };
   },
 
   async changeOwnPassword(current, next) {
     if (this.mode === 'demo') return { ok: true, demo: true };
     const r = await this.sb.rpc('sec_password_change', { p_user: (this.session && this.session.id) || null, p_current: current, p_new: next });
-    if (!r.error) {
-      const row = (r.data && r.data[0]) || {};
-      if (row.ok === false) throw new Error(row.message || 'مش قادر أغيّر كلمة المرور');
-      return { ok: true };
-    }
-    if (!/sec_password_change|schema cache|does not exist|Could not find/i.test(String(r.error.message || ''))) {
-      throw new Error(r.error.message || 'مش قادر أغيّر كلمة المرور');
-    }
-    const { error } = await this.sb.rpc('admin_change_own_password', { p_current: current, p_new: next });
-    if (error) {
-      const m = String(error.message || '');
-      if (/admin_change_own_password|schema cache|does not exist|Could not find the function/i.test(m)) {
+    if (r.error) {
+      const m = String(r.error.message || '');
+      if (/sec_password_change|schema cache|does not exist|Could not find/i.test(m)) {
         throw new Error('تغيير كلمة المرور مش مفعّل على قاعدة البيانات.');
       }
       throw new Error(m || 'مش قادر أغيّر كلمة المرور');
     }
+    const row = (r.data && r.data[0]) || {};
+    if (row.ok === false) throw new Error(row.message || 'مش قادر أغيّر كلمة المرور');
     return { ok: true };
   },
 
@@ -9337,7 +9323,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-25-af';
+  var BUILD = '2026-12-25-ag';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
