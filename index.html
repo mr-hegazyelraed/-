@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-25-o-->
+<!--BUILD:2026-12-25-p-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -2660,6 +2660,16 @@ const api = {
     if (error) throw error;
   },
 
+  // مدة الدرس بتتاخد من الفيديو نفسه (ثواني) — مرة واحدة بس للدرس
+  async lessonDurSet(lessonId, sec) {
+    if (!this.session || this.mode === 'demo') return null;
+    const n = Math.round(Number(sec) || 0);
+    if (!(n >= 30 && n <= 14400)) return null;
+    const { data, error } = await this.sb.rpc('lesson_duration_set', { p_lesson: lessonId, p_sec: n });
+    if (error) throw error;
+    return data;
+  },
+
   async exams() {
     if (this.mode === 'demo') {
       const uid = this.session && this.session.id;
@@ -4605,6 +4615,11 @@ function lessonDurMin(l) {
   const n = Number(l && l.duration_min);
   return (isFinite(n) && n > 0) ? n : LESSON_DEFAULT_MIN;
 }
+function lessonDurSec(l) {
+  const s = Number(l && l.duration_sec);
+  if (isFinite(s) && s > 0) return Math.round(s);
+  return Math.round(lessonDurMin(l) * 60);
+}
 let LSTATE = null, LTICK = null;
 function lessonSaveNow(extra) {
   const st = LSTATE;
@@ -4690,7 +4705,7 @@ function lessonTimeBlock(courseId, cur, pr, durSec, drv) {
   const totalMin = Math.round(durSec / 60);
   const pct = durSec > 0 ? Math.min(100, Math.round(base / durSec * 100)) : 0;
   const line = durSec > 0
-    ? (done ? 'خلصت الدرس ده' : `وصلت لـ <b data-ltime>${arCount(mins, 'دقيقة')}</b> من ${arCount(totalMin, 'دقيقة')}`)
+    ? (done ? 'خلصت الدرس ده' : `وصلت لـ <b data-ltime>${arCount(mins, 'دقيقة')}</b> من <b data-ldur>${arCount(totalMin, 'دقيقة')}</b>`)
     : `قعدت على الدرس <b data-ltime>${arCount(mins, 'دقيقة')}</b>`;
   return `<div data-lesson-timer data-course="${esc(courseId)}" data-lesson="${esc(cur.id)}" data-base="${base}" data-dur="${durSec}" data-done="${done ? '1' : '0'}" style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <span style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)">${ic('clock')} <span data-lnote>${line}</span></span>
@@ -4700,6 +4715,11 @@ function lessonTimeBlock(courseId, cur, pr, durSec, drv) {
 }
 
 /* ===== متابعة التشغيل الحقيقي: يوتيوب + ملف فيديو مباشر ===== */
+function lessonDurTotal(durSec) {
+  const el = document.querySelector('[data-ldur]');
+  if (!el || !(durSec > 0)) return;
+  el.textContent = arCount(Math.round(durSec / 60), 'دقيقة');
+}
 function lessonUiSet(secs, durSec) {
   const t = Math.max(0, Math.round(secs));
   const wrap = document.querySelector('[data-lesson-timer]');
@@ -4744,7 +4764,7 @@ function ytApi(cb) {
 
 function ytBoot(box) {
   const course = box.dataset.course, lesson = box.dataset.lesson;
-  const dur = Number(box.dataset.dur || 0);
+  let dur = Number(box.dataset.dur || 0);
   const start = Number(box.dataset.base || 0);
   let done = box.dataset.done === '1';
   let player = null, tick = null, pos = start, lastSave = Date.now(), lastTry = 0;
@@ -4774,7 +4794,16 @@ function ytBoot(box) {
       width: '100%', height: '100%',
       playerVars: { rel: 0, playsinline: 1, modestbranding: 1 },
       events: {
-        onReady: function () { try { if (start > 3) player.seekTo(start, true); } catch (e) { } },
+        onReady: function () {
+          try { if (start > 3) player.seekTo(start, true); } catch (e) { }
+          try {
+            const real = Math.round(Number(player.getDuration && player.getDuration()) || 0);
+            if (real > 0) {
+              dur = real; lessonUiSet(pos, dur); lessonDurTotal(dur);
+              if (!Number(box.dataset.sec || 0)) api.lessonDurSet(lesson, real).catch(function () { });
+            }
+          } catch (e) { }
+        },
         onStateChange: function (e) { if (e.data === 1) startTick(); else if (e.data === 0) finish(); else stopTick(); }
       }
     });
@@ -4785,7 +4814,7 @@ function ytBoot(box) {
 
 function mp4Boot(v) {
   const course = v.dataset.course, lesson = v.dataset.lesson;
-  const dur = Number(v.dataset.dur || 0);
+  let dur = Number(v.dataset.dur || 0);
   let done = v.dataset.done === '1';
   let lastSave = Date.now(), lastTry = 0;
   lastLessonSet(course, lesson);
@@ -4802,6 +4831,13 @@ function mp4Boot(v) {
     lessonUiSet(pos, dur);
     if (dur > 0 && pos >= dur - 0.5) { finish(); return; }
     if (Date.now() - lastSave >= 15000) save();
+  });
+  v.addEventListener('loadedmetadata', function () {
+    const real = Math.round(Number(v.duration) || 0);
+    if (real > 0) {
+      dur = real; lessonUiSet(v.currentTime || 0, dur); lessonDurTotal(dur);
+      if (!Number(v.dataset.sec || 0)) api.lessonDurSet(lesson, real).catch(function () { });
+    }
   });
   v.addEventListener('ended', finish);
   v.addEventListener('pause', function () { if (!done) save(); });
@@ -4997,7 +5033,8 @@ async function viewPlayer(courseId, lessonId, query) {
   const prCur = prog.find(p => p.lesson_id === cur.id) || {};
   const nextL = lessons[idx + 1], prevL = lessons[idx - 1];
   const resume = Number(prCur.position_seconds || 0);
-  const durSec = Math.round(lessonDurMin(cur) * 60);
+  const durSec = lessonDurSec(cur);
+  const durStored = Number(cur.duration_sec) > 0 ? Math.round(Number(cur.duration_sec)) : 0;
 
   const canExam = !!(enrolled || pub || isAdm);
   const cExams = canExam ? await api.courseExams(courseId) : [];
@@ -5011,7 +5048,7 @@ async function viewPlayer(courseId, lessonId, query) {
   } else if (sel.kind === 'video') {
     const info = embedInfo(sel.url);
     if (info && info.type === 'yt') {
-      stage = `<div id="ytbox" data-yt="${esc(info.id)}" data-course="${esc(c.id)}" data-lesson="${esc(cur.id)}" data-base="${Math.floor(resume)}" data-dur="${durSec}" data-done="${prCur.completed ? '1' : '0'}" style="width:100%;height:100%;min-height:240px;aspect-ratio:16/9;background:#000"></div>`;
+      stage = `<div id="ytbox" data-yt="${esc(info.id)}" data-course="${esc(c.id)}" data-lesson="${esc(cur.id)}" data-base="${Math.floor(resume)}" data-dur="${durSec}" data-sec="${durStored}" data-done="${prCur.completed ? '1' : '0'}" style="width:100%;height:100%;min-height:240px;aspect-ratio:16/9;background:#000"></div>`;
     } else if (info && info.type === 'vdoc') {
       const vdR = await api.vdoOtp(info.id);
       if (vdR && vdR.otp && vdR.playbackInfo) {
@@ -5024,7 +5061,7 @@ async function viewPlayer(courseId, lessonId, query) {
     } else if (info && info.type === 'vdocurl') {
       stage = `<iframe src="${esc(info.src)}" title="${esc(sel.title)}" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
     } else if (info && info.type === 'mp4') {
-      stage = `<video id="vid" playsinline preload="metadata" poster="${posterFor(sel.title)}" data-course="${c.id}" data-lesson="${cur.id}" data-resume="${Math.floor(resume)}" data-dur="${durSec}" data-done="${prCur.completed ? '1' : '0'}" src="${esc(info.src)}"></video>
+      stage = `<video id="vid" playsinline preload="metadata" poster="${posterFor(sel.title)}" data-course="${c.id}" data-lesson="${cur.id}" data-resume="${Math.floor(resume)}" data-dur="${durSec}" data-sec="${durStored}" data-done="${prCur.completed ? '1' : '0'}" src="${esc(info.src)}"></video>
         <div class="vctl" data-vctl>
           <button type="button" class="vbtn" data-vact="play" aria-label="تشغيل">${ic('play')}</button>
           <span class="vtime" data-vtime>0:00 / 0:00</span>
@@ -8583,7 +8620,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-25-o';
+  var BUILD = '2026-12-25-p';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
