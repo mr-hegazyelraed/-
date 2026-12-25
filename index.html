@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-25-ag-->
+<!--BUILD:2026-12-25-ah-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -3208,6 +3208,12 @@ const api = {
     const { data, error } = await this.sb.rpc('audit_verify');
     if (error) throw error; return (data && data[0]) || { ok: true, checked: 0 };
   },
+  async archiveStatus() {
+    if (this.mode === 'demo') return null;
+    const { data, error } = await this.sb.rpc('audit_archive_status');
+    if (error) throw error;
+    return (data && data[0]) || null;
+  },
   async auditSeals() {
     if (this.mode === 'demo') return [];
     const { data, error } = await this.sb.from('audit_seals').select('id,day,rows_count,created_at').order('id', { ascending: false }).limit(5);
@@ -5706,6 +5712,18 @@ function secSyncSel() {
 }
 const SEC_ACT = { INSERT: 'إضافة', UPDATE: 'تعديل', DELETE: 'حذف', PURGE: 'حذف نهائي', PASSWORD_CHANGE: 'تغيير كلمة سر', SECURITY_PW_SET: 'تحديد كلمة سر الأمان', SECURITY_PW_CHANGE: 'تغيير كلمة سر الأمان' };
 const SEC_ENT = { auth_users: 'حساب الدخول', owner_security: 'كلمة سر الأمان', audit_tombstones: 'الأثر الدائم', audit_log: 'سجل العمليات', security_alerts: 'التنبيهات الأمنية', audit_log_archive: 'نسخة الأرشيف', audit_seals: 'الأختام', security_alert_reads: 'تعليم التنبيهات كمقروءة', courses: 'كورسات', lessons: 'دروس', lesson_items: 'عناصر الدروس', grades: 'صفوف', students: 'طلاب', profiles: 'حسابات', enrollments: 'اشتراكات', progress: 'تقدم', exams: 'امتحانات', exam_questions: 'أسئلة', exam_sessions: 'جلسات امتحان', exam_attempts: 'محاولات امتحان', settings: 'إعدادات', question_bank: 'بنك الأسئلة', mistakes: 'أخطاء', forum_threads: 'المنتدى', forum_replies: 'ردود', suggestions: 'مقترحات', login_attempts: 'محاولات دخول', login_ip_attempts: 'محاولات دخول (IP)' };
+const SEC_ROLE_AR = { admin: 'مدرس', teacher: 'مدرس', student: 'طالب', owner: 'مالك' };
+function secRoleName(v) { v = String(v || '').trim().toLowerCase(); if (!v) return '—'; return SEC_ROLE_AR[v] || 'مستخدم'; }
+let _secRegion = null;
+function secCountry(c) {
+  c = String(c || '').trim().toUpperCase();
+  if (!c) return '';
+  try {
+    _secRegion = _secRegion || new Intl.DisplayNames(['ar'], { type: 'region' });
+    const n = _secRegion.of(c);
+    return (n && n !== c) ? n : c;
+  } catch (e) { return c; }
+}
 const SEC_KIND = {
   audit_tamper: 'محاولة تلاعب في سجل العمليات',
   tombstone_tamper: 'محاولة تلاعب في الأثر الدائم',
@@ -5799,7 +5817,7 @@ function secAlertModal(a) {
     '<div style="padding:14px">' +
     '<div class="nm" style="margin-bottom:10px;line-height:1.9">' + esc(secAlertText(a)) + '</div>' +
     '<div class="sub" style="margin-bottom:4px">' + esc(secTime(a.ts)) + ' · ' + esc(a.severity === 'critical' ? 'خطير' : 'تحذير') + '</div>' +
-    '<div class="sub" style="margin-bottom:12px">' + (a.ip ? 'من IP: ' + esc(a.ip) : 'من غير IP مسجّل') + (a.country ? ' · ' + esc(a.country) : '') + '</div>' +
+    '<div class="sub" style="margin-bottom:12px">' + (a.ip ? 'من IP: ' + esc(a.ip) : 'من غير IP مسجّل') + (a.country ? ' · ' + esc(secCountry(a.country)) : '') + '</div>' +
     '<div style="display:flex;justify-content:flex-end"><button class="btn btn-d btn-sm" data-act="sec-purge-open" data-kind="alert" data-id="' + esc(String(a.id)) + '">حذف التنبيه نهائي</button></div>' +
     '</div>');
 }
@@ -5957,7 +5975,7 @@ async function viewAdmin(tab, query, sub) {
       entity: (query && query.get('entity')) || '', device: (query && query.get('device')) || '',
       q: (query && query.get('q')) || ''
     };
-    const [logs, alerts, reads, ver, seals, staff, pwst, tombs] = await Promise.all([
+    const [logs, alerts, reads, ver, seals, staff, pwst, tombs, arch] = await Promise.all([
       api.auditLog(f).catch(() => []),
       api.auditAlerts().catch(() => []),
       api.alertReads().catch(() => []),
@@ -5965,7 +5983,8 @@ async function viewAdmin(tab, query, sub) {
       api.auditSeals().catch(() => []),
       api.listStaff().catch(() => []),
       api.secPasswordState().catch(() => ({ is_set: false, fails: 0, locked_until: null, missing: true })),
-      api.tombstones().catch(() => [])
+      api.tombstones().catch(() => []),
+      api.archiveStatus().catch(() => null)
     ]);
     SEC_PW = pwst || { is_set: false };
     SEC_ROWS = logs;
@@ -5985,7 +6004,7 @@ async function viewAdmin(tab, query, sub) {
         <div class="stat"><span class="ic">${ic('doc')}</span><div><b class="num">${arNum(logs.length)}</b><small>عمليات مسجّلة</small></div></div>
         <div class="stat"><span class="ic">${ic('alert')}</span><div><b class="num" id="sec-unread-stat">${arNum(unread)}</b><small>تنبيهات جديدة</small></div></div>
         <div class="stat"><span class="ic">${ic('shield')}</span><div><b class="num" style="color:${ver.ok === true ? 'var(--green2)' : ver.ok === false ? 'var(--red)' : 'inherit'}">${ver.ok === true ? 'سليم' : ver.ok === false ? 'مكسور' : '—'}</b><small>سلامة السجل</small></div></div>
-        <div class="stat"><span class="ic">${ic('clock')}</span><div><b class="num" style="font-size:14px">${seals.length ? dt(seals[0].created_at) : 'لسه'}</b><small>آخر نسخة احتياطية</small></div></div>
+        <div class="stat"><span class="ic">${ic('clock')}</span><div><b class="num" style="font-size:14px">${seals.length ? dt(seals[0].created_at) : 'لسه'}</b><small>آخر نسخة احتياطية${arch ? ' · الأرشيف ' + arNum(Number(arch.archive_rows) || 0) + ' صف' : ''}</small></div></div>
       </div>
       ${alerts.length ? `<div class="panel" style="margin-bottom:14px;border-color:#E7B4AE">
         <div class="panel-hd"><h3 style="color:#C0392B">${ic('alert')} تنبيهات أمنية</h3>${unread ? `<span class="pill red" id="sec-unread-pill">${arNum(unread)} جديد</span>` : `<span class="pill g" id="sec-unread-pill">كلها اتقرأت</span>`}</div>
@@ -6046,10 +6065,10 @@ async function viewAdmin(tab, query, sub) {
             return `<tr data-act="sec-row" data-id="${r.id}" style="cursor:pointer">
               <td><input type="checkbox" data-act="sec-check" data-id="${r.id}"${SEC_SEL.has(String(r.id)) ? ' checked' : ''} aria-label="تحديد"></td>
               <td class="sub" style="white-space:nowrap" title="${esc(secTime(r.ts))}">${secDay(r.ts)}<div style="opacity:.72;font-size:11.5px">${secClock(r.ts)}</div></td>
-              <td><div class="nm" style="font-size:13px">${esc(r.actor_name || '—')}</div><div class="sub">${esc(r.actor_role || '')}</div></td>
+              <td><div class="nm" style="font-size:13px">${esc(r.actor_name || '—')}</div><div class="sub">${esc(secRoleName(r.actor_role))}</div></td>
               <td><span class="pill ${r.action === 'DELETE' ? 'red' : r.action === 'UPDATE' ? 'gold' : 'g'}">${ACT[r.action] || esc(r.action)}</span><div class="sub" style="margin-top:4px">${esc(ENT[r.entity] || r.entity)}</div></td>
               <td class="sub" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(det)}${r.entity_id ? ' · ' + esc(String(r.entity_id).slice(0, 8)) : ''}</td>
-              <td class="sub">${esc(r.device || '—')}${r.browser ? ' · ' + esc(r.browser) : ''}${r.country ? ' · ' + esc(r.country) : ''}</td>
+              <td class="sub">${esc(r.device || '—')}${r.browser ? ' · ' + esc(r.browser) : ''}${r.country ? ' · ' + esc(secCountry(r.country)) : ''}</td>
               <td class="num sub" dir="ltr" style="text-align:right">${esc(r.ip || '—')}</td>
             </tr>`;
           }).join('') || `<tr><td colspan="7" style="color:var(--muted)">مفيش عمليات مطابقة للفلتر.</td></tr>`}</tbody>
@@ -7557,7 +7576,7 @@ document.addEventListener('click', async (e) => {
       openModal('<div class="mbox-hd"><h3>تفاصيل العملية #' + esc(String(row.id)) + '</h3><button class="mbox-x" onclick="closeModal()">' + ic('close') + '</button></div>' +
         '<div style="padding:14px">' +
         '<div class="sub" style="margin-bottom:10px">' + esc(row.actor_name || '—') + ' · ' + esc(SEC_ACT[row.action] || row.action) + ' · ' + esc(SEC_ENT[row.entity] || row.entity) + ' · ' + esc(secTime(row.ts)) + '</div>' +
-        '<div class="sub" style="margin-bottom:10px">IP: ' + esc(row.ip || '—') + ' · ' + esc(row.device || '') + ' ' + esc(row.os || '') + ' ' + esc(row.browser || '') + ' · ' + esc(row.country || '') + '</div>' +
+        '<div class="sub" style="margin-bottom:10px">IP: ' + esc(row.ip || '—') + ' · ' + esc(row.device || '') + ' ' + esc(row.os || '') + ' ' + esc(row.browser || '') + ' · ' + esc(secCountry(row.country) || '—') + '</div>' +
         (diff ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>الحقل</th><th>قبل</th><th>بعد</th></tr></thead><tbody>' + diff + '</tbody></table></div>'
               : '<div class="sub">' + (row.action === 'INSERT' ? 'إضافة صف جديد' : row.action === 'DELETE' ? 'حذف صف' : 'مفيش تغييرات مسجّلة') + '</div>') +
         '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn btn-d btn-sm" data-act="sec-purge-open" data-kind="audit" data-id="' + esc(String(row.id)) + '">حذف السجل نهائي</button></div>' +
@@ -7567,7 +7586,7 @@ document.addEventListener('click', async (e) => {
     if (act === 'sec-csv') {
       const head = ['id','ts','actor','role','action','entity','entity_id','device','os','browser','country','ip','changed'];
       const lines = [head.join(',')].concat(SEC_ROWS.map(function (r) {
-        return [r.id, r.ts, r.actor_name || '', r.actor_role || '', r.action, r.entity, r.entity_id || '', r.device || '', r.os || '', r.browser || '', r.country || '', r.ip || '', r.changed ? JSON.stringify(r.changed) : '']
+        return [r.id, r.ts, r.actor_name || '', secRoleName(r.actor_role), r.action, r.entity, r.entity_id || '', r.device || '', r.os || '', r.browser || '', secCountry(r.country), r.ip || '', r.changed ? JSON.stringify(r.changed) : '']
           .map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
       }));
       const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
@@ -9323,7 +9342,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-25-ag';
+  var BUILD = '2026-12-25-ah';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
