@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-25-p-->
+<!--BUILD:2026-12-25-z-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -2411,6 +2411,9 @@ const api = {
     if (!window.supabase) await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2').catch(() => { });
     if (!window.supabase) throw new Error('مكتبة Supabase مش محمّلة. اتأكد من الاتصال بالإنترنت وجرّب تحديث الصفحة.');
     this.sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+    this._c = {};
+    this._installCache();
+    this._installCacheReads();
     const { data } = await this.sb.auth.getSession();
     await this.applyAuth(data && data.session);
     try {
@@ -2508,6 +2511,61 @@ const api = {
     } catch (e) { }
   },
 
+  _c: {},
+  _cache(key, ttl, fn) {
+    const now = Date.now();
+    const hit = this._c[key];
+    if (hit && (now - hit.at) < ttl) return hit.p;
+    const p = Promise.resolve().then(fn);
+    this._c[key] = { at: now, p: p };
+    p.catch(() => { if (this._c[key] && this._c[key].p === p) delete this._c[key]; });
+    return p;
+  },
+  clearCache(prefix) {
+    const ks = Object.keys(this._c || {});
+    for (const k of ks) if (!prefix || k.indexOf(prefix) === 0) delete this._c[k];
+  },
+  _installCache() {
+    if (!this.sb || this._bustInstalled) return;
+    this._bustInstalled = true;
+    const self = this;
+    const bust = () => self.clearCache();
+    const wrapQ = (q) => {
+      if (!q || q.__bustWrapped) return q;
+      ['insert', 'update', 'delete', 'upsert'].forEach(m => {
+        const f = q[m];
+        if (typeof f === 'function') q[m] = function () { bust(); return f.apply(this, arguments); };
+      });
+      q.__bustWrapped = true;
+      return q;
+    };
+    const rawFrom = this.sb.from.bind(this.sb);
+    this.sb.from = function (t) { return wrapQ(rawFrom(t)); };
+    const rawRpc = this.sb.rpc.bind(this.sb);
+    const writeRpcs = ['admin_set_password', 'admin_set_permissions', 'admin_question_save', 'admin_question_del',
+      'lesson_duration_set', 'purchase_course', 'set_guardian_phone', 'log_exam_mistakes', 'exam_submit',
+      'exam_session_open', 'exam_session_finish', 'exam_session_pause'];
+    this.sb.rpc = function (n, a) { if (writeRpcs.indexOf(n) >= 0) bust(); return rawRpc(n, a); };
+  },
+  _installCacheReads() {
+    const self = this;
+    const spec = {
+      grades: 300000, allCourses: 60000, lessonCounts: 60000, students: 60000,
+      adminViews: 30000, studentProgress: 30000, myEnrollments: 30000, myProgress: 30000,
+      lessons: 60000, items: 60000, adminItems: 60000, courses: 60000, allLessons: 60000
+    };
+    Object.keys(spec).forEach(name => {
+      const orig = self[name];
+      if (typeof orig !== 'function' || orig.__cachedRead) return;
+      const w = function () {
+        if (self.mode === 'demo') return orig.apply(self, arguments);
+        const key = name + ':' + JSON.stringify(Array.prototype.slice.call(arguments)) + ':' + ((self.session && self.session.id) || 'anon');
+        return self._cache(key, spec[name], () => orig.apply(self, arguments));
+      };
+      w.__cachedRead = true;
+      self[name] = w;
+    });
+  },
   async grades() {
     if (this.mode === 'demo') return [...this.demo.grades].sort((a, b) => a.sort - b.sort);
     const { data, error } = await this.sb.from('grades').select('id,name,slug,sort').order('sort');
@@ -2570,9 +2628,15 @@ const api = {
         return { lesson_id: l.id, title: l.title, sort: l.sort, is_free: !!l.is_free, ...cnt };
       });
     }
-    const { data, error } = await this.sb.rpc('course_outline', { p_course: courseId });
-    if (error) throw error;
-    return data || [];
+    let r = await this.sb.rpc('raed_course_outline', { p_course: courseId });
+    if (r.error) r = await this.sb.rpc('course_outline', { p_course: courseId });
+    if (r.error) throw r.error;
+    return r.data || [];
+  },
+  async allLessons() {
+    if (this.mode === 'demo') return this.demo.lessons.slice();
+    const { data, error } = await this.sb.from('lessons').select('id,title,course_id,sort,is_free').order('sort');
+    if (error) throw error; return data || [];
   },
   async lessons(courseId) {
     if (this.mode === 'demo') return this.demo.lessons.filter(l => l.course_id === courseId).sort((a, b) => a.sort - b.sort);
@@ -2668,6 +2732,31 @@ const api = {
     const { data, error } = await this.sb.rpc('lesson_duration_set', { p_lesson: lessonId, p_sec: n });
     if (error) throw error;
     return data;
+  },
+
+  // سجل فتحات الفيديو: صف لكل مرة الطالب يفتح درس
+  async viewStart(courseId, lessonId, itemId) {
+    if (!this.session || this.mode === 'demo') return null;
+    const { data, error } = await this.sb.from('video_views')
+      .insert({ user_id: this.session.id, course_id: courseId || null, lesson_id: lessonId || null, item_id: itemId || null })
+      .select('id').single();
+    if (error) throw error;
+    return data && data.id;
+  },
+  async viewBeat(id, playSecs, pos) {
+    if (!this.session || !id) return;
+    const { error } = await this.sb.from('video_views')
+      .update({ play_seconds: Math.max(0, Math.round(playSecs || 0)), position_seconds: Math.max(0, Math.round(pos || 0)) })
+      .eq('id', id);
+    if (error) throw error;
+  },
+  async adminViews() {
+    if (this.mode === 'demo') return [];
+    const { data, error } = await this.sb.from('video_views')
+      .select('id,user_id,course_id,lesson_id,started_at,last_at,open_seconds,play_seconds,position_seconds,ip,session_id')
+      .order('started_at', { ascending: false }).limit(3000);
+    if (error) throw error;
+    return data || [];
   },
 
   async exams() {
@@ -3935,8 +4024,9 @@ async function viewHome() {
   coursesAll.forEach(c => { c.lessons_count = counts[c.id] || 0; });
   const s = api.session;
   const mg = myGradeId();
-  const grades = mg ? gradesAll.filter(g => String(g.id) === mg) : gradesAll;
-  const courses = mg ? coursesAll.filter(c => String(c.grade_id) === mg) : coursesAll;
+  const isStudent = !!(api.session && api.session.role === 'student');
+  const grades = mg ? gradesAll.filter(g => String(g.id) === mg) : (isStudent ? [] : gradesAll);
+  const courses = gradeVisibleCourses(coursesAll);
   const feat = courses.slice(0, 6);
 
   let enrolled = [], prog = [];
@@ -4090,8 +4180,9 @@ async function viewGrades() {
   const [gradesAll, coursesAll] = await Promise.all([api.grades(), api.courses()]);
   S.grades = gradesAll;
   const mg = myGradeId();
-  const grades = mg ? gradesAll.filter(g => String(g.id) === mg) : gradesAll;
-  const courses = mg ? coursesAll.filter(c => String(c.grade_id) === mg) : coursesAll;
+  const isStudent = !!(api.session && api.session.role === 'student');
+  const grades = mg ? gradesAll.filter(g => String(g.id) === mg) : (isStudent ? [] : gradesAll);
+  const courses = gradeVisibleCourses(coursesAll);
   return `<div class="wrap">
     <div class="phead">
       <div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span><span>الصفوف</span></div>
@@ -4119,7 +4210,8 @@ async function viewGrade(id, query) {
   S.grades = grades;
   all.forEach(c => { c.lessons_count = counts[c.id] || 0; });
   const mg = myGradeId();
-  if (mg && String(id) !== mg) {
+  const isStu = !!(api.session && api.session.role === 'student');
+  if (isStu && String(id) !== String(mg || '')) {
     const mine = grades.find(x => String(x.id) === mg);
     return `<div class="wrap">${lockedPanel('الصف ده مش صفك', 'الكورسات هنا لصف تاني. روح لصفك انت.', `<a class="btn btn-p" href="#/grade/${esc(mg)}">${esc(mine ? mine.name : 'صفّي')}</a>`)}</div>`;
   }
@@ -4173,6 +4265,11 @@ async function viewCourse(id) {
   const c = await api.course(id);
   if (!c) return `<div class="wrap">${lockedPanel('الكورس مش متاح', 'يمكن يكون لكورس في صف تاني، أو اتحذف، أو اللينك غلط.', `<a class="btn btn-p" href="#/grades">كل الكورسات</a>`)}</div>`;
   const s = api.session;
+  if (s && s.role === 'student' && !c.is_public && String(c.grade_id || '') !== String(myGradeId() || '')) {
+    let owned = [];
+    try { owned = (await api.myEnrollments() || []).filter(e => e.course_id === c.id && enrActive(e)); } catch (e) { owned = []; }
+    if (!owned.length) return `<div class="wrap">${lockedPanel('الكورس مش متاح', 'الكورس ده لصف تاني. شوف كورسات صفك.', `<a class="btn btn-p" href="#/grades">كورسات صفّي</a>`)}</div>`;
+  }
   const pub = !!c.is_public;
   const isAdm = !!(s && s.role === 'admin');
   const [sessRes, outlineRes] = await Promise.all([
@@ -4417,9 +4514,13 @@ async function viewDashboard() {
   const totalLessons = rows.reduce((a, r) => a + r.total, 0);
   const overall = totalLessons ? Math.round(totalDone / totalLessons * 100) : 0;
   const cont = rows.find(r => r.pr.some(p => p.position_seconds > 0 && !p.completed)) || rows.find(r => r.percent < 100) || rows[0];
-  const suggested = all.filter(c => !activeEnr.some(e => e.course_id === c.id)).slice(0, 3);
+  const suggested = gradeVisibleCourses(all).filter(c => !activeEnr.some(e => e.course_id === c.id)).slice(0, 3);
   const first = String(s.name || '').trim().split(' ')[0] || 'صديقي';
   const maxDone = Math.max(1, ...rows.map(r => r.done));
+  const pending = [];
+  rows.forEach(r => r.ls.forEach(l => {
+    if (!r.pr.some(p => p.lesson_id === l.id && p.completed)) pending.push({ c: r.c, l });
+  }));
 
   return `<div class="dash">
     <div class="board">
@@ -4446,6 +4547,17 @@ async function viewDashboard() {
       <div class="stat"><span class="ic">${ic('checkCircle')}</span><div><b class="num">${arNum(totalDone)}</b><small>${arNoun(totalDone, { one: 'درس خلصته', two: 'درسين خلصتهم', few: 'دروس خلصتها', many: 'درس خلصته' })}</small></div></div>
       <div class="stat"><span class="ic">${ic('chart')}</span><div><b class="num">${arNum(overall)}%</b><small>من المنهج اللي معاك</small></div></div>
     </div>
+
+    <section class="dash-sec">
+      <div class="dcard-hd"><div><div class="k">اللي لسة عليك</div>
+        <h3>فيديوهات لسة مخلصتاش ${arNum(pending.length)} / ${arNum(totalLessons)}</h3></div></div>
+      <div style="display:grid;gap:8px">
+        ${pending.length ? pending.slice(0, 8).map(x => `<a class="btn btn-ghost" style="justify-content:space-between;text-align:right" href="#/learn/${x.c.id}/${x.l.id}">
+          <span>${esc(String(x.l.title || 'درس'))}</span>
+          <span class="sub" style="font-size:11.5px">${esc(String(x.c.title || '').slice(0, 18))}</span></a>`).join('')
+        : '<div class="sub" style="font-size:12.5px">خلصت كل الفيديوهات اللي عليك.</div>'}
+      </div>
+    </section>
 
     <div class="dash-grid">
       <section class="dcard">
@@ -4707,14 +4819,52 @@ function lessonTimeBlock(courseId, cur, pr, durSec, drv) {
   const line = durSec > 0
     ? (done ? 'خلصت الدرس ده' : `وصلت لـ <b data-ltime>${arCount(mins, 'دقيقة')}</b> من <b data-ldur>${arCount(totalMin, 'دقيقة')}</b>`)
     : `قعدت على الدرس <b data-ltime>${arCount(mins, 'دقيقة')}</b>`;
-  return `<div data-lesson-timer data-course="${esc(courseId)}" data-lesson="${esc(cur.id)}" data-base="${base}" data-dur="${durSec}" data-done="${done ? '1' : '0'}" style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+  return `<div data-lesson-timer data-course="${esc(courseId)}" data-lesson="${esc(cur.id)}" data-base="${base}" data-dur="${durSec}" data-done="${done ? '1' : '0'}" aria-hidden="true" style="display:none">
         <span style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)">${ic('clock')} <span data-lnote>${line}</span></span>
         <span style="flex:1;min-width:120px;height:6px;border-radius:99px;background:rgba(255,246,232,.14);overflow:hidden"><i data-lbar style="display:block;height:100%;width:${pct}%;background:var(--gold);transition:width .3s"></i></span>
-        ${done ? `<span class="pill g" style="font-size:10.5px;padding:2px 8px">مكتمل</span>` : ''}
       </div>`;
 }
 
 /* ===== متابعة التشغيل الحقيقي: يوتيوب + ملف فيديو مباشر ===== */
+/* ===== تتبّع فتحات الفيديو (للمدرس في المتابعة) ===== */
+let VTRACK = null;
+function viewStop() {
+  const st = VTRACK;
+  VTRACK = null;
+  if (!st) return;
+  if (st.timer) clearInterval(st.timer);
+  if (st.id) api.viewBeat(st.id, st.play, st.pos).catch(() => { });
+}
+function viewBoot(courseId, lessonId, itemId, kind) {
+  viewStop();
+  if (!api.session || !lessonId) return;
+  const st = { id: null, play: 0, pos: 0, timer: null, lastBeat: Date.now(), kind: kind || '' };
+  VTRACK = st;
+  api.viewStart(courseId, lessonId, itemId).then((id) => {
+    st.id = id;
+    // الدرس بيتحسب مفتوح/متفرج عليه بمجرد الفتح (زي المنصة التانية)
+    if (courseId) api.saveProgress(courseId, lessonId, { completed: true }).catch(() => { });
+  }).catch(() => { });
+  st.timer = setInterval(() => {
+    if (VTRACK !== st) return;
+    let playing = false, pos = st.pos;
+    const yp = window.__ytPlayerObj;
+    const v = document.getElementById('vid');
+    if (st.kind === 'yt' && yp && typeof yp.getPlayerState === 'function') {
+      try { playing = yp.getPlayerState() === 1; pos = Math.round(yp.getCurrentTime() || 0); } catch (e) { }
+    } else if (st.kind === 'mp4' && v) {
+      playing = !v.paused && !v.ended; pos = Math.round(v.currentTime || 0);
+    }
+    if (playing) st.play += 1;
+    st.pos = pos;
+    if (st.id && Date.now() - st.lastBeat >= 15000) {
+      st.lastBeat = Date.now();
+      api.viewBeat(st.id, st.play, st.pos).catch(() => { });
+    }
+  }, 1000);
+}
+window.addEventListener('pagehide', () => { viewStop(); });
+
 function lessonDurTotal(durSec) {
   const el = document.querySelector('[data-ldur]');
   if (!el || !(durSec > 0)) return;
@@ -5157,6 +5307,7 @@ async function viewPlayer(courseId, lessonId, query) {
         <a class="btn btn-p" href="#/course/${c.id}">اشترك</a>
       </div>`}
       ${lessonTimeBlock(c.id, cur, prCur, durSec, drvInfo)}
+      ${sel ? `<div data-vtrack data-course="${esc(c.id)}" data-lesson="${esc(cur.id)}" data-item="${esc(sel.id)}" data-kind="${esc(sel.kind === 'video' ? ((embedInfo(sel.url) || {}).type || 'other') : 'other')}" hidden></div>` : ''}
     </div>
     <aside class="side">
       <div class="lbox">
@@ -5754,7 +5905,35 @@ async function viewAdmin(tab, query, sub) {
 
   if (tab === 'follow') {
     const rows = await api.studentProgress();
-    const stale = rows.filter(r => !r.lessons_done || !r.last_active || (Date.now() - new Date(r.last_active).getTime()) > 14 * 864e5);
+    let views = [];
+    try { views = await api.adminViews(); } catch (e) { views = []; }
+    let coursesAll = [];
+    try { coursesAll = await api.allCourses(); } catch (e) { coursesAll = []; }
+    const F = FOLLOW_F;
+    let courseLessons = [];
+    if (F.course) { try { courseLessons = await api.lessons(F.course); } catch (e) { courseLessons = []; } }
+    const lmap = {};
+    try { (await api.allLessons()).forEach(l => { lmap[l.id] = l.title; }); } catch (e) { }
+    const vf = views.filter(v => (!F.course || v.course_id === F.course) && (!F.lessons.length || F.lessons.indexOf(v.lesson_id) >= 0));
+    const byU = {};
+    vf.forEach(v => { (byU[v.user_id] = byU[v.user_id] || []).push(v); });
+    const stat = (uid) => {
+      const a = byU[uid] || [];
+      return { n: a.length, open: a.reduce((t, x) => t + (x.open_seconds || 0), 0), play: a.reduce((t, x) => t + (x.play_seconds || 0), 0) };
+    };
+    const durText = (sec) => {
+      const t = Math.max(0, Math.round(sec || 0));
+      if (t < 60) return arCount(t, 'ثانية');
+      const m = Math.floor(t / 60), r = t % 60;
+      return r ? arNum(m) + ' د ' + arNum(r) + ' ث' : arCount(m, 'دقيقة');
+    };
+    const shown = rows.filter(r => {
+      const s2 = stat(r.student_id);
+      if (F.state === 'opened') return s2.n > 0;
+      if (F.state === 'none') return s2.n === 0;
+      return true;
+    });
+    const stale = shown.filter(r => !r.lessons_done || !r.last_active || (Date.now() - new Date(r.last_active).getTime()) > 14 * 864e5);
     const chip = (r) => {
       if (!r.lessons_done) return '<span class="pill mut">لسه مبدأش</span>';
       const days = r.last_active ? Math.floor((Date.now() - new Date(r.last_active).getTime()) / 864e5) : 999;
@@ -5764,20 +5943,70 @@ async function viewAdmin(tab, query, sub) {
     };
     const pct = (r) => r.lessons_total ? Math.round(r.lessons_done / r.lessons_total * 100) : 0;
     body = `<div class="panel">
-      <div class="panel-hd"><h3>متابعة الطلبة (${arNum(rows.length)})</h3>${stuSearchBox('follow')}
+      <div class="panel-hd"><h3>متابعة الطلبة (${arNum(shown.length)})</h3>${stuSearchBox('follow')}
         <span class="pill gold">${arCount(stale.length, { one: 'محتاج متابعة', few: 'محتاجين متابعة', many: 'محتاج متابعة' })}</span></div>
+      <div class="panel-bd" style="padding-top:12px">
+        <div style="display:flex;flex-wrap:wrap;gap:12px 14px;align-items:stretch">
+        <label style="display:flex;flex-direction:column;flex:1 1 190px;min-width:0;max-width:290px;font-size:12px;color:var(--muted)">
+          <span style="display:block;flex:none;line-height:1.5;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">الكورس</span>
+          <select class="input" data-act="follow-course" style="display:block;width:100%;margin:0;height:auto;min-height:0;flex:1 1 auto;padding-top:9px;padding-bottom:9px;line-height:1.5;box-sizing:border-box">
+            <option value="">كل الكورسات</option>
+            ${coursesAll.map(x => `<option value="${esc(x.id)}" ${x.id === F.course ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}
+          </select>
+        </label>
+        <div style="display:flex;flex-direction:column;flex:1 1 190px;min-width:0;max-width:290px;font-size:12px;color:var(--muted)">
+          <span style="display:block;flex:none;line-height:1.5;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">الفيديوهات${F.lessons.length ? ' · ' + arNum(F.lessons.length) : ''}</span>
+          ${(() => {
+            const picked = (F.course ? courseLessons : []).filter(l => F.lessons.indexOf(l.id) >= 0);
+            const sum = !picked.length ? 'كل الفيديوهات' : (picked.length === 1 ? picked[0].title : picked[0].title + ' +' + arNum(picked.length - 1));
+            return `<div data-act="follow-vtoggle" class="input" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:9px;padding-bottom:9px;line-height:1.5;box-sizing:border-box;font-size:14.5px;cursor:pointer;flex:1 1 auto;min-width:0;${F.course ? '' : 'opacity:.55;pointer-events:none'}">
+              <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sum)}</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8A9A90" stroke-width="2" style="flex:none;transform:rotate(${F.vopen ? '180deg' : '0'})"><path d="M4 6l4 4 4-4"/></svg>
+            </div>`;
+          })()}
+        </div>
+        <label style="display:flex;flex-direction:column;flex:1 1 190px;min-width:0;max-width:290px;font-size:12px;color:var(--muted)">
+          <span style="display:block;flex:none;line-height:1.5;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">حالة الحضور</span>
+          <select class="input" data-act="follow-state" style="display:block;width:100%;margin:0;height:auto;min-height:0;flex:1 1 auto;padding-top:9px;padding-bottom:9px;line-height:1.5;box-sizing:border-box">
+            <option value="all" ${F.state === 'all' ? 'selected' : ''}>الجميع</option>
+            <option value="none" ${F.state === 'none' ? 'selected' : ''}>لم يتم المشاهدة</option>
+            <option value="opened" ${F.state === 'opened' ? 'selected' : ''}>تم فتح الفيديو</option>
+          </select>
+        </label>
+        <span class="sub" style="align-self:flex-end;flex:none;line-height:1.5;padding-bottom:10px;margin-inline-start:auto">${arNum(vf.length)} فتحة</span>
+        ${(F.vopen && F.course) ? `<div style="flex:1 1 100%;margin-top:2px;border:1px solid var(--line2);border-radius:12px;background:var(--card);padding:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:2px;max-height:230px;overflow:auto">
+          ${(courseLessons || []).map(l => `<label style="display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--txt)">
+            <input type="checkbox" data-act="follow-lesson" value="${esc(l.id)}" ${F.lessons.indexOf(l.id) >= 0 ? 'checked' : ''} style="flex:none;margin:0;width:16px;height:16px">
+            <span style="min-width:0;line-height:1.5;word-break:break-word">${esc(l.title)}</span>
+          </label>`).join('') || '<div style="padding:8px;font-size:12.5px;color:var(--muted)">مفيش فيديوهات في الكورس ده.</div>'}
+        </div>` : ''}
+        </div>
+      </div>
+
       <div class="tbl-wrap"><table class="tbl">
-        <thead><tr><th>الطالب</th><th>ولي الأمر</th><th>التقدم</th><th>الحالة</th></tr></thead>
-        <tbody>${rows.map(r => {
+        <thead><tr><th>الطالب</th><th>ولي الأمر</th><th>التقدم</th><th>عدد الفتحات</th><th>وقت الفتح</th><th>وقت التشغيل</th><th>الحالة</th><th>تفاصيل الفتحات</th></tr></thead>
+        <tbody>${shown.map(r => {
           const gp = String(r.guardian_phone || '').replace(/[^0-9]/g, '');
+          const s2 = stat(r.student_id);
+          const list = byU[r.student_id] || [];
           return `<tr data-stu="${esc((r.full_name || '') + ' ' + (r.phone || '') + ' ' + (r.guardian_phone || ''))}">
           <td><div class="nm">${esc(r.full_name || '—')}</div><div class="sub" dir="ltr" style="text-align:right">${esc(r.phone || '')}</div><div class="sub">${esc(r.grade_name || '—')}</div></td>
           <td class="num sub" dir="ltr" style="text-align:right">${gp ? `<a class="link" href="tel:${esc(gp)}">${esc(gp)}</a>` : '—'}</td>
           <td><div class="num" style="font-size:12.5px">${arNum(r.lessons_done)} من ${arNum(r.lessons_total)}</div>
             <div class="bar" style="height:5px;border-radius:99px;background:rgba(12,32,22,.09);margin-top:6px;overflow:hidden;min-width:64px"><span style="display:block;height:100%;width:${pct(r)}%;background:linear-gradient(90deg,#2BB673,#7BEBAF)"></span></div>
             <div class="sub" style="margin-top:5px">${r.last_active ? esc(agoText(r.last_active)) : 'مفتحش حاجة'}</div></td>
-          <td>${chip(r)}</td></tr>`;
-        }).join('') || '<tr><td colspan="4" style="color:var(--muted)">لسه مفيش طلاب مسجلين.</td></tr>'}</tbody>
+          <td class="num">${arNum(s2.n)}</td>
+          <td class="num sub">${s2.n ? durText(s2.open) : '—'}</td>
+          <td class="num sub">${s2.n ? durText(s2.play) : '—'}</td>
+          <td>${chip(r)}</td>
+          <td>${list.length ? `<details><summary class="link" style="cursor:pointer;font-size:12px">${arNum(list.length)} فتحة</summary>
+            <div style="margin-top:6px;display:grid;gap:5px">${list.slice(0, 40).map(v => `<div class="sub" style="font-size:11.5px;line-height:1.5">
+              ${esc(fmtDate(v.started_at))} · ${esc(lmap[v.lesson_id] || 'درس')}<br>
+              فتح ${durText(v.open_seconds)} · تشغيل ${durText(v.play_seconds)} · وقف عند ${durText(v.position_seconds)}<br>
+              <span dir="ltr">${esc(v.ip || '—')}</span> · جلسة <span dir="ltr">${esc((v.session_id || '').slice(0, 8) || '—')}</span>
+            </div>`).join('')}</div></details>` : '<span class="sub">—</span>'}</td>
+          </tr>`;
+        }).join('') || '<tr><td colspan="8" style="color:var(--muted)">مفيش طلاب مطابقين للفلتر.</td></tr>'}</tbody>
       </table></div>
     </div>`;
   }
@@ -6239,6 +6468,17 @@ function myGradeId() {
   const s = api.session;
   return (s && s.role === 'student' && s.grade_id) ? String(s.grade_id) : null;
 }
+function courseVisibleToMe(c) {
+  if (!c) return false;
+  const s = api.session;
+  if (!s || s.role !== 'student') return true;
+  if (c.is_public) return true;
+  const mg = myGradeId();
+  return !!mg && String(c.grade_id) === mg;
+}
+function gradeVisibleCourses(list) {
+  return (list || []).filter(courseVisibleToMe);
+}
 
 async function hasOpenCourse() {
   const s = api.session;
@@ -6660,7 +6900,7 @@ async function viewForum() {
     return `<div class="wrap">${lockedPanel('المنتدى لسه مقفول', 'المنتدى بيتفتح لما يكون عندك كورس مفتوح. اشترك في كورس من صفك وارجع.', `<a class="btn btn-p" href="#/grades">شوف الكورسات</a> <a class="btn btn-g" href="#/dashboard">كورساتي</a>`)}</div>`;
   }
   const [list, all] = await Promise.all([social.threads(), api.courses().catch(() => [])]);
-  S.coursesCache = all;
+  S.coursesCache = gradeVisibleCourses(all);
   return `<div class="dash">
     <div class="phead">
       <div class="crumbs"><a href="#/dashboard">الرئيسية</a><span class="sep">/</span><span>المنتدى</span></div>
@@ -6896,6 +7136,7 @@ document.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const act = el.dataset.act;
+    if (act === 'follow-vtoggle') { FOLLOW_F.vopen = !FOLLOW_F.vopen; render(); return; }
     if (act === 'theme') { toggleTheme(); return; }
     if (act === 'sbar') { const sh = document.getElementById('shell'); if (sh) sh.classList.toggle('min'); return; }
   try {
@@ -7524,8 +7765,16 @@ document.addEventListener('click', async (e) => {
   }
 });
 
+const FOLLOW_F = { course: '', lessons: [], state: 'all', vopen: false };
 document.addEventListener('change', async (e) => {
   const el = e.target;
+  if (el.matches('[data-act="follow-course"]')) { FOLLOW_F.course = el.value; FOLLOW_F.lessons = []; render(); return; }
+  if (el.matches('input[data-act="follow-lesson"]')) {
+    const v = el.value, ix = FOLLOW_F.lessons.indexOf(v);
+    if (ix >= 0) FOLLOW_F.lessons.splice(ix, 1); else FOLLOW_F.lessons.push(v);
+    FOLLOW_F.vopen = true; render(); return;
+  }
+  if (el.matches('[data-act="follow-state"]')) { FOLLOW_F.state = el.value; render(); return; }
   if (el.matches('[data-act="adm-course"]')) { go('/admin/lessons?c=' + el.value); return; }
   if (el.matches('[data-act="upload"]')) {
     const f = el.files && el.files[0];
@@ -8427,6 +8676,9 @@ async function render() {
     if (yt) ytBoot(yt);
     else if (v) mp4Boot(v);
     else if (lt) lessonTimerBoot({ courseId: lt.dataset.course, lessonId: lt.dataset.lesson, base: Number(lt.dataset.base || 0), dur: Number(lt.dataset.dur || 0), completed: lt.dataset.done === '1' });
+    const vt = document.querySelector('[data-vtrack]');
+    if (vt) viewBoot(vt.dataset.course, vt.dataset.lesson, vt.dataset.item || null, vt.dataset.kind || '');
+    else viewStop();
     if (v) {
       v.addEventListener('loadedmetadata', () => {
         const start = Number(v.dataset.resume || 0);
@@ -8620,7 +8872,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-25-p';
+  var BUILD = '2026-12-25-z';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
