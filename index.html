@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-24-j-->
+<!--BUILD:2026-12-25-c-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -383,6 +383,7 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .demo-hint{font-size:11.5px; color:var(--muted2); text-align:center; margin-top:14px; line-height:1.7; border-top:1px solid var(--line); padding-top:12px}
 
 .adm{padding:20px 0 50px}
+@media (max-width:640px){.wrap.adm{padding-inline:16px}}
 .adm-hd{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px}
 .adm-hd h1{font-size:22px}
 .adm-hd .pill{margin-inline-start:auto}
@@ -428,7 +429,7 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .modal[hidden]{display:none}
 .mbox{width:100%; max-width:560px; max-height:92vh; overflow:auto; background:var(--card2); border:1px solid var(--line2); border-radius:20px 20px 0 0; padding:18px; animation:up .22s ease}
 @keyframes up{from{transform:translateY(24px); opacity:.5}to{transform:none; opacity:1}}
-.mbox-hd{display:flex; align-items:center; gap:10px; margin-bottom:14px}
+.mbox-hd{display:flex; align-items:center; gap:10px; margin-bottom:14px; padding-inline:4px}
 .mbox-hd h3{font-size:16px; flex:1}
 .mbox-x{width:32px; height:32px; border-radius:9px; border:1px solid var(--line2); background:transparent; color:var(--muted); cursor:pointer; display:grid; place-items:center}
 .mbox-ft{display:flex; gap:8px; margin-top:16px}
@@ -1164,6 +1165,9 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 [data-theme="dark"] .chart .bar2 em{color:var(--accent3)}
 
 .dash{display:flex; flex-direction:column; gap:16px}
+/* admin views render straight into #app without a .wrap, so give the page box here */
+#app>.dash{width:100%; max-width:var(--max); margin-inline:auto; padding-inline:18px; position:relative; z-index:1}
+@media (max-width:640px){#app>.dash{padding-inline:16px}}
 .dash-grid{display:grid; grid-template-columns:1.35fr 1fr; gap:14px}
 .dash-sec{margin-top:6px}
 .dcard{background:var(--card); border:1px solid var(--line2); border-radius:18px; padding:18px 18px 16px; box-shadow:0 20px 40px -36px rgba(var(--brandRgb),.7)}
@@ -1224,6 +1228,11 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .acc-row svg:last-child{margin-inline-start:auto; color:var(--muted2); width:15px; height:15px; transform:rotate(90deg)}
 .acc-row.danger{color:#9B211A; border-color:rgba(var(--redRgb),.3)}
 .acc-row.danger svg{color:#B3261E}
+.acc-row.lk{opacity:.6; cursor:not-allowed; background:var(--surface); color:var(--muted)}
+.acc-row.lk svg{color:var(--muted2)}
+.acc-row .lk-tag{margin-inline-start:auto; font-style:normal; font-size:10.5px; font-weight:700; color:var(--muted); background:rgba(var(--ink),.06); border:1px solid var(--line2); border-radius:999px; padding:2px 9px}
+.acc-grid{align-items:start}
+.chips{display:flex; flex-wrap:wrap; gap:6px}
 .acc-note{display:flex; gap:9px; align-items:flex-start; font-size:12px; color:var(--muted); line-height:1.9; background:var(--surface); border:1px solid var(--line2); border-radius:12px; padding:12px}
 .acc-note svg{width:16px; height:16px; color:var(--gold); flex:none; margin-top:3px}
 
@@ -1953,7 +1962,7 @@ window.SOCIAL_LINKS = [
       </div>
       <div class="ftr-col ftr-help">
         <h4>تواصل مع دعم أ. حجازي الرائد</h4>
-        <a class="ftr-sup" href="#" data-sup="1">المساعده</a>
+        <a class="ftr-sup" href="#" data-sup="1">المساعدة</a>
       </div>
     </div>
   </div>
@@ -3026,7 +3035,7 @@ const api = {
     if (!PHONE_RE.test(gp)) throw new Error('يوجد خطأ في رقم ولي الأمر.');
     if (p === gp) throw new Error('رقم ولي الأمر لازم يكون مختلف عن رقم الطالب.');
     if (!name || name.trim().length < 3) throw new Error('اكتب اسمك بالكامل.');
-    if (!password || password.length < 6) throw new Error('كلمة السر 6 حروف على الأقل.');
+    if (!password || password.length < 6) throw new Error('كلمة المرور 6 حروف على الأقل.');
     if (this.mode === 'demo') {
       this.session = { id: 'u-' + p, name: name.trim(), phone: p, role: 'student', grade_id };
       this.demoPersist();
@@ -3248,12 +3257,26 @@ const api = {
     if (error) {
       const m = String(error.message || '');
       if (/admin_set_password|schema cache|does not exist/i.test(m)) {
-        throw new Error('تغيير كلمة السر مش مفعّل على قاعدة البيانات.');
+        throw new Error('تغيير كلمة المرور مش مفعّل على قاعدة البيانات.');
       }
-      throw new Error(m || 'مقدرتش أغيّر كلمة السر.');
+      throw new Error(m || 'مقدرتش أغيّر كلمة المرور.');
     }
     return { ok: true };
   },
+
+  async changeOwnPassword(current, next) {
+    if (this.mode === 'demo') return { ok: true, demo: true };
+    const { error } = await this.sb.rpc('admin_change_own_password', { p_current: current, p_new: next });
+    if (error) {
+      const m = String(error.message || '');
+      if (/admin_change_own_password|schema cache|does not exist|Could not find the function/i.test(m)) {
+        throw new Error('تغيير كلمة المرور مش مفعّل على قاعدة البيانات.');
+      }
+      throw new Error(m || 'مش قادر أغيّر كلمة المرور');
+    }
+    return { ok: true };
+  },
+
   async saveCourse(c) {
     if (this.mode === 'demo') {
       if (c.id) { Object.assign(this.demo.courses.find(x => x.id === c.id), c); }
@@ -3478,9 +3501,9 @@ const api = {
 
 function arAuthError(msg) {
   const m = String(msg || '');
-  if (/Invalid login credentials/i.test(m)) return 'رقم الموبايل أو كلمة السر غلط.';
+  if (/Invalid login credentials/i.test(m)) return 'رقم الموبايل أو كلمة المرور غلط.';
   if (/already registered|already been registered|User already/i.test(m)) return 'الرقم ده معمول بيه حساب قبل كده.';
-  if (/Password should be at least/i.test(m)) return 'كلمة السر قصيرة، خليها 6 حروف على الأقل.';
+  if (/Password should be at least/i.test(m)) return 'كلمة المرور قصيرة، خليها 6 حروف على الأقل.';
   if (/rate limit|too many/i.test(m)) return 'محاولات كتير، استنى شوية.';
   if (/Email not confirmed/i.test(m)) return 'الحساب محتاج تأكيد إيميل.';
   return m || 'حصل خطأ، جرّب تاني.';
@@ -3642,6 +3665,7 @@ function drawerItems(key) {
     if (can('suggestions.view')) list.push({ k: 'sugg', h: '#/admin/suggestions', t: 'المقترحات', i: 'spark' });
     list.push({ k: 'home', h: '#/', t: 'الرئيسية', i: 'home' });
     list.push({ k: 'courses', h: '#/grades', t: 'الكورسات', i: 'book' });
+    list.push({ k: 'account', h: '#/account', t: 'حسابي', i: 'user' });
   }
   else if (!s) list = [
     { k: 'home', h: '#/', t: 'الرئيسية', i: 'home' },
@@ -3706,7 +3730,7 @@ function renderHeader() {
   const th = `<button class="themebtn" data-act="theme" title="${curTheme() === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}" aria-label="تغيير الوضع">${themeIcon()}</button>`;
   if (s) {
     el.innerHTML = `${th}
-      <a class="hdr-user" href="#/${s.role === 'admin' ? 'admin' : 'account'}" title="حسابي">
+      <a class="hdr-user" href="#/account" title="حسابي">
         <span class="nm">${esc(s.name)}</span>
         <span class="av">${esc(initials(s.name))}</span>
       </a>
@@ -3726,7 +3750,7 @@ function renderHeader() {
       navEl.appendChild(a);
     };
     if (student) { addNav('navDash', '#/dashboard', 'كورساتي', 'dash'); addNav('navAccount', '#/account', 'حسابي', 'account'); }
-    if (admin) addNav('navAdmin', '#/admin', 'لوحة التحكم', 'admin');
+    if (admin) { addNav('navAdmin', '#/admin', 'لوحة التحكم', 'admin'); addNav('navAccount', '#/account', 'حسابي', 'account'); }
   }
   setH('ftrDash', student);
   document.body.classList.toggle('is-auth', !!s);
@@ -3761,7 +3785,7 @@ function courseCard(c, opts = {}) {
         ${pub ? `<div class="price"><b>مفتوح<i>للكل</i></b></div>` : `<div class="price"><b>${money(c.price)}<i>ج.م</i></b>${d ? `<s>${money(c.old_price)}</s>` : ''}</div>`}
       </div>
       <div class="cc-btns">
-        <span class="btn btn-p btn-sm">${(owned || pub) ? 'ادخل الكورس' : 'اشترك في الكورس !'}</span>
+        <span class="btn btn-p btn-sm">${(owned || pub) ? 'ادخل الكورس' : 'اشترك في الكورس!'}</span>
         ${(owned || pub) ? '' : `<span class="btn btn-g btn-sm">التفاصيل</span>`}
       </div>
     </div>
@@ -4159,7 +4183,7 @@ async function viewCourse(id) {
 
           <button class="btn btn-gold btn-block" type="button" data-act="course-sched" style="margin-top:14px">${ic('book')} جدول الكورس</button>
 
-          ${pub ? `<div class="freebox">${ic('checkCircle')} هذا الكورس مجاني !</div>` : ''}
+          ${pub ? `<div class="freebox">${ic('checkCircle')} هذا الكورس مجاني!</div>` : ''}
           ${(active && !pub) ? `<div class="owned">${ic('checkCircle')} الكورس مفتوح على حسابك</div>` : ''}
           ${pending ? `<div class="owned" style="background:rgba(228,193,115,.09);border-color:rgba(228,193,115,.35);color:var(--gold)">${ic('clock')} طلبك مستني موافقة المدرس</div>` : ''}
           ${ended ? `<div class="owned" style="background:rgba(196,84,84,.08);border-color:rgba(196,84,84,.35);color:#c45454">${ic('clock')} مدة اشتراكك خلصت</div>` : ''}
@@ -4243,7 +4267,7 @@ async function viewAuth(kind) {
         <div class="field"><label for="f-phone">رقم موبايل الطالب</label><input class="input" id="f-phone" name="phone" type="tel" inputmode="numeric" maxlength="14" placeholder="01xxxxxxxxx" autocomplete="tel" dir="ltr" style="text-align:right"><div class="ph-hint" data-for="f-phone"></div></div>
         <div id="authMsg"></div>
         ${isUp ? `<div class="field"><label for="f-guardian">رقم ولي الأمر</label><input class="input" id="f-guardian" name="guardian_phone" type="tel" inputmode="numeric" maxlength="14" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right"><div class="ph-hint" data-for="f-guardian"></div></div>` : ''}
-        <div class="field"><label for="f-pass">كلمة السر</label><input class="input" id="f-pass" name="password" type="password" placeholder="6 حروف على الأقل" autocomplete="${isUp ? 'new-password' : 'current-password'}"></div>
+        <div class="field"><label for="f-pass">كلمة المرور</label><input class="input" id="f-pass" name="password" type="password" placeholder="6 حروف على الأقل" autocomplete="${isUp ? 'new-password' : 'current-password'}"></div>
         ${isUp ? `<div class="field"><label for="f-grade">الصف الدراسي</label>
           <select class="input" id="f-grade" name="grade_id">${grades.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div>` : ''}
         <button class="btn btn-p btn-lg btn-block" type="submit" style="margin-top:6px">${isUp ? 'اعمل الحساب' : 'دخول'}</button>
@@ -4369,6 +4393,7 @@ async function viewAccount() {
   const done = prog.filter(p => p.completed && ownedIds.includes(p.course_id)).length;
   const g = grades.find(x => x.id === s.grade_id);
   const dark = curTheme() === 'dark';
+  const isAdm = s.role === 'admin';
   let totalLessons = 0, nextLesson = null;
   for (const e of active) {
     try {
@@ -4388,33 +4413,42 @@ async function viewAccount() {
       <h1>حسابي</h1>
     </div>
 
-    <div class="dash-grid">
+    <div class="dash-grid${s.role === 'admin' ? ' acc-grid' : ''}">
       <section class="dcard">
         <div class="dcard-hd"><div><div class="k">الملف الشخصي</div><h3>بيانات الحساب</h3></div></div>
         <div class="acc-head">
           <div class="acc-av">${esc(initials(s.name))}</div>
           <div class="acc-tx"><b>${esc(s.name)}</b><span>${esc(s.phone || '')}</span>${g ? `<em>${esc(g.name)}</em>` : ''}</div>
         </div>
-        <div class="acc-stats">
+        ${isAdm ? '' : `<div class="acc-stats">
           <div><b class="num">${arNum(active.length)}</b><small>كورس مفتوح</small></div>
           <div><b class="num">${arNum(done)}</b><small>درس مكتمل</small></div>
           <div><b class="num">${arNum(enr.length)}</b><small>اشتراك</small></div>
-        </div>
+        </div>`}
         <div class="acc-list">
           <button class="acc-row" data-act="theme">${ic('spark')}<span>الوضع ${dark ? 'الفاتح' : 'الداكن'}</span>${ic('chevron')}</button>
-          <a class="acc-row" href="#/dashboard">${ic('book')}<span>كورساتي وتقدمي</span>${ic('chevron')}</a>
-          ${s.role === 'admin' ? `<button class="acc-row" data-act="acc-pass">${ic('key')}<span>تغيير كلمة المرور</span>${ic('chevron')}</button>` : ''}
+          ${isAdm ? '' : `<a class="acc-row" href="#/dashboard">${ic('book')}<span>كورساتي وتقدمي</span>${ic('chevron')}</a>`}
+          ${s.role === 'admin' ? (isOwner() || can('account.password')
+            ? `<button class="acc-row" data-act="acc-pass">${ic('key')}<span>تغيير كلمة المرور</span>${ic('chevron')}</button>`
+            : `<div class="acc-row lk" aria-disabled="true">${ic('key')}<span>تغيير كلمة المرور</span><em class="lk-tag">مقفول</em></div>`) : ''}
           <button class="acc-row danger" data-act="logout">${ic('logout')}<span>تسجيل الخروج</span>${ic('chevron')}</button>
         </div>
+        ${(s.role === 'admin' && !isOwner() && !can('account.password')) ? `<div class="acc-note" style="margin-top:10px">${ic('alert')}<span>كلمة المرور بتتغيّر عن طريق المالك. لو محتاجها كلّم أ. حجازي.</span></div>` : ''}
       </section>
 
-      <section class="dcard">
+      ${isAdm ? `<section class="dcard">
+        <div class="dcard-hd"><div><div class="k">صلاحياتك</div><h3>اللي تقدر تعمله</h3></div></div>
+        <div class="chips">${isOwner()
+          ? '<span class="pill gold">كل الصلاحيات</span>'
+          : (PERM_GROUPS.filter(gr => gr[1].some(pr => can(pr[0]))).map(gr => `<span class="pill gold">${esc(gr[0])}</span>`).join('') || '<span class="pill mut">مفيش صلاحيات</span>')}</div>
+        ${isOwner() ? '' : `<div class="acc-note" style="margin-top:14px">${ic('alert')}<span>الصلاحيات دي المالك هو اللي بيحددها. لو محتاج صلاحية زيادة كلّمه.</span></div>`}
+      </section>` : `<section class="dcard">
         <div class="dcard-hd"><div><div class="k">ملخص</div><h3>رحلتك في أرقام</h3></div></div>
         <div style="display:flex;justify-content:center;padding:6px 0 12px">
           <div class="ring" style="--v:${pct}"><div class="in"><div style="text-align:center"><b class="num">${arNum(done)}</b><br><small>درس مكتمل</small></div></div></div>
         </div>
         ${nextLesson ? `<a class="acc-row" href="#/learn/${nextLesson.courseId}/${nextLesson.id}">${ic('play')}<span>كمّل: ${esc(String(nextLesson.title).slice(0, 26))}</span>${ic('chevron')}</a>` : ''}
-      </section>
+      </section>`}
     </div>
   </div>`;
 }
@@ -5031,6 +5065,9 @@ const PERM_GROUPS = [
   ['الإعدادات', [
     ['settings.view', 'يشوف الإعدادات'],
     ['settings.edit', 'يعدل الإعدادات']
+  ]],
+  ['حساب الأدمن', [
+    ['account.password', 'يغيّر كلمة المرور بتاعته']
   ]]
 ];
 
@@ -5347,7 +5384,7 @@ async function viewAdmin(tab, query, sub) {
           <td>${d ? `<div class="nm" style="font-size:12.5px">${ic('device')} ${esc(d.device_label || 'جهاز')}</div><div class="sub">آخر نشاط ${esc(agoText(d.last_seen))}</div>`
                 : '<span class="pill mut">مش داخل دلوقتي</span>'}</td>
           <td>${actsRow([
-            can('students.password') ? `<button class="btn btn-o btn-xs" data-act="student-pass" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}" data-phone="${esc(p.phone || '')}">${ic('key')} كلمة السر</button>` : '',
+            can('students.password') ? `<button class="btn btn-o btn-xs" data-act="student-pass" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}" data-phone="${esc(p.phone || '')}">${ic('key')} كلمة المرور</button>` : '',
             (d && can('students.session')) ? `<button class="btn btn-d btn-xs" data-act="kick" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}">${ic('logout')} اقفل الجلسة</button>` : '',
             can('students.delete') ? `<button class="btn btn-d btn-xs" data-act="student-del" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}">${ic('trash')} حذف</button>` : ''
           ])}</td>
@@ -5411,7 +5448,7 @@ async function viewAdmin(tab, query, sub) {
           </div>
           ${actsRow([
             (can('exams.edit') || can('exams.results')) ? `<button class="btn btn-o btn-xs" data-act="exam-qs" data-id="${esc(e.id)}" data-name="${esc(e.title)}">${ic('doc')} الأسئلة</button>` : '',
-            can('exams.results') ? `<button class="btn btn-o btn-xs" data-act="exam-res" data-id="${esc(e.id)}" data-name="${esc(e.title)}">${ic('chart')} النتايج</button>` : '',
+            can('exams.results') ? `<button class="btn btn-o btn-xs" data-act="exam-res" data-id="${esc(e.id)}" data-name="${esc(e.title)}">${ic('chart')} النتائج</button>` : '',
             can('exams.edit') ? `<button class="btn btn-g btn-xs" data-act="exam-edit" data-id="${e.id}">${ic('edit')} تعديل</button>` : '',
             can('exams.delete') ? `<button class="btn btn-d btn-xs" data-act="exam-del" data-id="${esc(e.id)}" data-name="${esc(e.title)}">${ic('trash')}</button>` : ''
           ], 'style="margin-top:11px;justify-content:flex-start;flex-wrap:wrap"')}
@@ -5655,16 +5692,22 @@ async function admPermissions() {
 
 function staffPassForm(p) {
   const self = !!p.self;
-  openModal(`<div class="mbox-hd"><h3>${self ? 'تغيير كلمة المرور' : 'كلمة سر الأدمن'}</h3><button class="mbox-x" type="button" onclick="closeModal()">${ic('close')}</button></div>
+  const pw = (id, label, ac) => `<div class="field"><label for="${id}">${label}</label>
+      <input class="input" id="${id}" name="password" type="password" dir="ltr" autocomplete="${ac}" spellcheck="false" style="text-align:left" placeholder="••••••••">
+    </div>`;
+  const fields = self
+    ? pw('spcur', 'كلمة المرور الحالية', 'current-password') +
+      pw('sppw', 'كلمة المرور الجديدة <span style="color:var(--muted2);font-weight:400">(6 حروف على الأقل)</span>', 'new-password') +
+      pw('sppw2', 'تأكيد كلمة المرور', 'new-password')
+    : pw('sppw', 'كلمة المرور الجديدة <span style="color:var(--muted2);font-weight:400">(6 حروف على الأقل)</span>', 'new-password');
+  openModal(`<div class="mbox-hd"><h3>${self ? 'تغيير كلمة المرور' : 'كلمة مرور الأدمن'}</h3><button class="mbox-x" type="button" onclick="closeModal()">${ic('close')}</button></div>
     <div style="font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:14px"><b style="color:var(--txt2)">${esc(p.full_name || '')}</b>${p.phone ? ' · ' + esc(p.phone) : ''}</div>
-    <div class="field"><label for="sppw">كلمة المرور الجديدة <span style="color:var(--muted2);font-weight:400">(6 حروف على الأقل)</span></label>
-      <input class="input" id="sppw" name="password" type="password" dir="ltr" autocomplete="new-password" spellcheck="false" style="text-align:left" placeholder="••••••••">
-    </div>
+    ${fields}
     <div class="mbox-ft">
       <button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button>
-      <button class="btn btn-p" type="button" data-act="pm-pw-save" data-id="${esc(p.id || '')}">حفظ</button>
+      <button class="btn btn-p" type="button" data-act="${self ? 'acc-pw-save' : 'pm-pw-save'}" data-id="${esc(p.id || '')}">حفظ</button>
     </div>`);
-  setTimeout(function () { const i = $('#sppw'); if (i) i.focus(); }, 80);
+  setTimeout(function () { const i = $(self ? '#spcur' : '#sppw'); if (i) i.focus(); }, 80);
 }
 
 function staffForm() {
@@ -5673,7 +5716,7 @@ function staffForm() {
       <div class="pm-modal-hint">عندك حساب بالرقم ده قبل كده؟ <button class="pm-act" type="button" data-act="staff-promote">رقّيه أدمن بالصلاحيات اللي تحت</button></div>
       <div class="field"><label for="st-name">الاسم</label><input class="input" id="st-name" name="name" type="text" autocomplete="off" placeholder="اسم الأدمن بالكامل"></div>
       <div class="field"><label for="st-phone">الموبايل</label><input class="input" id="st-phone" name="phone" type="tel" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right"></div>
-      <div class="field"><label for="st-pass">كلمة السر</label><input class="input" id="st-pass" name="password" type="password" autocomplete="new-password" placeholder="6 حروف على الأقل" dir="ltr" style="text-align:right"></div>
+      <div class="field"><label for="st-pass">كلمة المرور</label><input class="input" id="st-pass" name="password" type="password" autocomplete="new-password" placeholder="6 حروف على الأقل" dir="ltr" style="text-align:right"></div>
       <div class="field"><label>الصلاحيات</label><div class="pm-grid in-modal">${pmBoxes(null)}</div></div>
       <div class="mbox-ft">
         <button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button>
@@ -5811,16 +5854,16 @@ function expiryForm(id, cur) {
 
 function passwordForm(p) {
   const nm = esc(p.full_name || '');
-  openModal(`<div class="mbox-hd"><h3>كلمة سر الطالب</h3><button class="mbox-x" type="button" onclick="closeModal()">${ic('close')}</button></div>
+  openModal(`<div class="mbox-hd"><h3>كلمة مرور الطالب</h3><button class="mbox-x" type="button" onclick="closeModal()">${ic('close')}</button></div>
     <div style="font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:14px">
-      <b style="color:var(--txt2)">${nm}</b> — كلمة السر بتتغيّر من هنا بس. الطالب ملهاش شاشة يغيّر منها، ولو نسيها انت اللي بتعملها واحدة جديدة.
+      <b style="color:var(--txt2)">${nm}</b> — كلمة المرور بتتغيّر من هنا بس. الطالب ملهوش شاشة يغيّر منها، ولو نسيها انت اللي بتعملها واحدة جديدة.
     </div>
-    <div class="field"><label for="pwval">كلمة السر الجديدة <span style="color:var(--muted2);font-weight:400">(6 حروف على الأقل)</span></label>
+    <div class="field"><label for="pwval">كلمة المرور الجديدة <span style="color:var(--muted2);font-weight:400">(6 حروف على الأقل)</span></label>
       <input class="input" id="pwval" name="password" dir="ltr" autocomplete="off" spellcheck="false"
         style="text-align:left;font-family:ui-monospace,Menlo,monospace;letter-spacing:1.5px;font-size:16px"
         placeholder="••••••••">
     </div>
-    <button class="btn btn-g btn-sm" type="button" data-act="pw-gen">${ic('spark')} كلمة سر مؤقتة</button>
+    <button class="btn btn-g btn-sm" type="button" data-act="pw-gen">${ic('spark')} كلمة مرور مؤقتة</button>
     <div id="pwOut"></div>
     <div class="mbox-ft">
       <button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button>
@@ -6808,17 +6851,17 @@ document.addEventListener('click', async (e) => {
     if (act === 'pw-save') {
       const inp = $('#pwval');
       const v = ((inp && inp.value) || '').trim();
-      if (v.length < 6) { toast('كلمة السر 6 حروف على الأقل', 'err'); return; }
+      if (v.length < 6) { toast('كلمة المرور 6 حروف على الأقل', 'err'); return; }
       el.disabled = true;
       try {
         await api.setStudentPassword(el.dataset.id, v);
       } catch (e) {
         el.disabled = false;
-        toast((e && e.message) ? e.message : 'مقدرتش أغيّر كلمة السر', 'err');
+        toast((e && e.message) ? e.message : 'مقدرتش أغيّر كلمة المرور', 'err');
         return;
       }
       const phone = String(el.dataset.phone || '').replace(/[^\d]/g, '');
-      const wa = phone ? 'https://wa.me/20' + phone.replace(/^0/, '') + '?text=' + encodeURIComponent('كلمة السر بتاعتك على منصة أ. حجازي الرائد: ' + v) : '';
+      const wa = phone ? 'https://wa.me/20' + phone.replace(/^0/, '') + '?text=' + encodeURIComponent('كلمة المرور بتاعتك على منصة أ. حجازي الرائد: ' + v) : '';
       const out = $('#pwOut');
       if (out) out.innerHTML = `<div class="pwbox">
           <div class="v">${esc(v)}</div>
@@ -6829,7 +6872,7 @@ document.addEventListener('click', async (e) => {
           </div>
         </div>`;
       el.disabled = false; el.textContent = 'حفظ تاني';
-      toast('كلمة السر اتغيّرت — ابعت الجديدة للطالب');
+      toast('كلمة المرور اتغيّرت — ابعت الجديدة للطالب');
       render();
       return;
     }
@@ -6951,6 +6994,24 @@ document.addEventListener('click', async (e) => {
       staffPassForm({ id: api.session && api.session.id, full_name: (api.session && api.session.name) || '', phone: (api.session && api.session.phone) || '', self: true });
       return;
     }
+    if (act === 'acc-pw-save') {
+      const cur = (($('#spcur') || {}).value || '');
+      const v = (($('#sppw') || {}).value || '').trim();
+      const v2 = (($('#sppw2') || {}).value || '').trim();
+      if (!cur) { toast('اكتب كلمة المرور الحالية', 'err'); return; }
+      if (v.length < 6) { toast('كلمة المرور الجديدة 6 حروف على الأقل', 'err'); return; }
+      if (v !== v2) { toast('كلمتين المرور الجديدتين مش زي بعض', 'err'); return; }
+      el.disabled = true;
+      try {
+        await api.changeOwnPassword(cur, v);
+        closeModal();
+        toast(api.mode === 'demo' ? 'الوضع التجريبي، مفيش حفظ' : 'كلمة المرور اتغيّرت');
+      } catch (err) {
+        toast((err && err.message) || 'مش قادر أغيّر كلمة المرور', 'err');
+        el.disabled = false;
+      }
+      return;
+    }
     if (act === 'expired-login') {
       const d = document.getElementById('expired');
       if (d) d.remove();
@@ -6972,7 +7033,7 @@ document.addEventListener('click', async (e) => {
     if (act === 'exam-qs') { await examQuestionsModal(el.dataset.id, el.dataset.name); return; }
     if (act === 'exam-res') { await examResultsModal(el.dataset.id, el.dataset.name); return; }
     if (act === 'exam-del') {
-      if (!confirm('تحذف امتحان "' + (el.dataset.name || '') + '" وكل أسئلته ونتايجه؟')) return;
+      if (!confirm('تحذف امتحان "' + (el.dataset.name || '') + '" وكل أسئلته ونتائجه؟')) return;
       await api.adminExamDel(el.dataset.id); toast('الامتحان اتحذف'); render(); return;
     }
     if (act === 'q-new') { questionForm(el.dataset.exam, el.dataset.name, null); return; }
@@ -7035,7 +7096,7 @@ document.addEventListener('click', async (e) => {
       EXAMFORCE = false;
       EXAMRES = { id: el.dataset.id, title: el.dataset.title || '', score: Number(row.score), total: Number(row.total), course: el.dataset.course || '' };
       try { await api.examSessionFinish(el.dataset.id, spentNow); } catch (e) { }
-      toast(force ? 'وقتك خلص .. تم حفظ اجاباتك بنجاح' : ('تم التسليم — درجتك ' + EXAMRES.score + ' من ' + EXAMRES.total));
+      toast(force ? 'وقتك خلص… تم حفظ إجاباتك بنجاح' : ('تم التسليم — درجتك ' + EXAMRES.score + ' من ' + EXAMRES.total));
       go('/exam-review/' + el.dataset.id); render(); return;
     }
     if (act === 'kicked-login') {
@@ -7186,7 +7247,7 @@ document.addEventListener('submit', async (e) => {
       const pw = String(fd.password || '');
       if (nm.length < 3) throw new Error('اكتب اسم الأدمن كامل.');
       if (!PHONE_RE.test(ph)) throw new Error(PHONE_MSG);
-      if (pw.length < 6) throw new Error('كلمة السر 6 حروف على الأقل.');
+      if (pw.length < 6) throw new Error('كلمة المرور 6 حروف على الأقل.');
       if (api.mode === 'demo') { closeModal(); toast('الوضع التجريبي، مفيش حفظ'); return; }
       if (!window.supabase) throw new Error('مكتبة Supabase مش محمّلة، جرّب تحديث الصفحة.');
       const tmp = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
@@ -7433,7 +7494,7 @@ async function examResultsModal(examId, title) {
     if (!parts.length) parts.push(arNum(Math.round(Number(v))) + ' ثانية');
     return parts.join(' و');
   };
-  openModal(`<div class="mbox-hd"><h3>نتايج: ${esc(title || '')}</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
+  openModal(`<div class="mbox-hd"><h3>نتائج: ${esc(title || '')}</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
     <div style="padding:0 0 10px">${stuSearchBox('examres')}</div>
     <div class="sub" style="margin:0 0 6px">اسحب الجدول يمين/شمال عشان تشوف باقي الأعمدة.</div>
     <div style="max-height:58vh;overflow:auto;-webkit-overflow-scrolling:touch">
@@ -7511,7 +7572,7 @@ function examMissingShow(nums) {
   const words = n === 1 ? 'سؤال واحد مش محلول'
     : n === 2 ? 'سؤالين مش محلولين'
       : n <= 10 ? arNum(n) + ' أسئلة مش محلولة'
-        : arNum(n) + ' سؤال مش محلولين';
+        : arNum(n) + ' سؤال مش محلول';
   const head = nums.slice(0, 8).map(arNum).join('، ') + (n > 8 ? '، و' + arNum(n - 8) + ' غيرهم' : '');
   msg.textContent = 'فاضل ' + words + ': ' + head + '. ' + (n === 1 ? 'حلّه' : 'حلّهم كلهم') + ' وبعدين اضغط «سلّم الامتحان».';
   box.style.display = '';
@@ -7673,7 +7734,6 @@ function examTimerBoot() {
     examCdSet(id, Date.now() - (total - Math.min(total, rem)) * 1000);
     examTimerBoot();
     if (COURSE_OPEN && COURSE_OPEN.kind === 'exam') EXAMGUARD.path = '/course/' + (COURSE_CACHE && COURSE_CACHE.c ? COURSE_CACHE.c.id : '');
-    if (!path.startsWith('/course/')) { COURSE_OPEN = null; OPEN_LESSONS = new Set(); }
   }).catch(() => { });
 }
 
@@ -7922,7 +7982,7 @@ async function viewAdminLogin() {
       <form data-form="adminlogin" novalidate>
         <div class="field"><label for="f-a-phone">رقم الموبايل</label><input class="input" id="f-a-phone" name="phone" type="tel" inputmode="numeric" maxlength="14" placeholder="01xxxxxxxxx" autocomplete="username" dir="ltr" style="text-align:right"></div>
         <div id="authMsg">${wrong ? '<div class="err">انت داخل بحساب طالب. سجّل بحساب المدرس.</div>' : ''}</div>
-        <div class="field"><label for="f-a-pass">كلمة السر</label><input class="input" id="f-a-pass" name="password" type="password" placeholder="كلمة سر المدرس" autocomplete="current-password"></div>
+        <div class="field"><label for="f-a-pass">كلمة المرور</label><input class="input" id="f-a-pass" name="password" type="password" placeholder="كلمة مرور المدرس" autocomplete="current-password"></div>
         <button class="btn btn-p btn-lg btn-block" type="submit" style="margin-top:6px">دخول</button>
       </form>
       <div class="auth-foot"><a class="link" href="#/login">دخول الطالب</a></div>
@@ -7978,8 +8038,8 @@ async function render() {
     return;
   }
   if (!path.startsWith('/exam/') && !path.startsWith('/course/') && !path.startsWith('/exam-review/')) EXAMRES = null;
-  setNav(path);
   renderHeader();
+  setNav(path);
   brandLogos();
   renderTrial();
   const app = $('#app');
@@ -8083,7 +8143,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
   const _supUrl = String(window.SUPPORT_URL || '').trim();
   const _supLive = /^(https?:\/\/|tel:|mailto:)/.test(_supUrl);
   document.querySelectorAll('[data-sup]').forEach(a => {
-    if (_supLive) { a.href = _supUrl; a.target = _blank; a.rel = 'noopener'; }
+    if (_supLive) { a.href = _supUrl; a.target = '_blank'; a.rel = 'noopener'; }
   });
   const _soc = $('#ftrSoc');
   document.addEventListener('click', (e) => {
@@ -8201,7 +8261,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-24-h';
+  var BUILD = '2026-12-25-c';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
