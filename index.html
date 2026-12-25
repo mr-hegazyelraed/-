@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-25-m-->
+<!--BUILD:2026-12-25-o-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -3147,7 +3147,9 @@ const api = {
       if (lu) return this.lockText({ locked_until: lu });
       return 'الحساب مقفول مؤقتًا. جرّب تاني بعد شوية.';
     }
-    if (!/invalid login credentials/i.test(raw)) return arAuthError(raw);
+    // أي حاجة غير كلمة مرور غلط (Rate Limit، الشبكة، خطأ سيرفر): رسالة محايدة
+    // وما بتتحسبش على عدّاد الرقم عشان ما نعاقبش حد على مشكلة شبكة
+    if (!/invalid login credentials/i.test(raw)) return 'حاول تاني بعد شوية.';
     let st = null;
     try { const r = await this.sb.rpc('login_fail', { p_phone: phone }); st = r && r.data; } catch (e) { st = null; }
     const lu2 = this.lockUntil(st);
@@ -3604,8 +3606,9 @@ function arAuthError(msg) {
   if (/already registered|already been registered|User already/i.test(m)) return 'الرقم ده معمول بيه حساب قبل كده.';
   if (/Password should be at least/i.test(m)) return 'كلمة المرور قصيرة، خليها 6 حروف على الأقل.';
   if (/rate limit|too many/i.test(m)) return 'محاولات كتير، استنى شوية.';
-  if (/Email not confirmed/i.test(m)) return 'الحساب محتاج تأكيد إيميل.';
-  return m || 'حصل خطأ، جرّب تاني.';
+  if (/Email not confirmed/i.test(m)) return 'حاول تاني بعد شوية.';
+  // مفيش أي رسالة خام من السيرفر بتوصل للمستخدم
+  return 'حاول تاني بعد شوية.';
 }
 
 const S = { grades: [], coursesCache: null };
@@ -7532,6 +7535,7 @@ document.addEventListener('submit', async (e) => {
   if (!form) return;
   e.preventDefault();
   const kind = form.dataset.form;
+  const t0 = Date.now();
   const fd = Object.fromEntries(new FormData(form).entries());
   const btn = form.querySelector('button[type="submit"]');
   const msg = $('#authMsg');
@@ -7657,7 +7661,15 @@ document.addEventListener('submit', async (e) => {
       toast('الإعداد اتحفظ'); render(); return;
     }
   } catch (err) {
-    showErr(err.message || 'حصل خطأ');
+    let m = (err && err.message) ? String(err.message) : '';
+    if (kind === 'login' || kind === 'adminlogin') {
+      // مفيش رسالة إنجليزي خام على شاشة الدخول
+      if (!/[\u0600-\u06FF]/.test(m)) m = 'حاول تاني بعد شوية.';
+      // نوحّد زمن الرد: الرقم اللي مش موجود والرقم الموجود بيردوا في نفس الوقت
+      const wait = 1000 - (Date.now() - t0);
+      if (wait > 0) await new Promise(function (r) { setTimeout(r, wait); });
+    }
+    showErr(m || 'حاول تاني بعد شوية.');
     if (btn) btn.disabled = false;
   }
 });
@@ -8571,7 +8583,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-25-m';
+  var BUILD = '2026-12-25-o';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
