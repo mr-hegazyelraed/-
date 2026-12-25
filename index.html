@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-25-k-->
+<!--BUILD:2026-12-25-l-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -3137,8 +3137,8 @@ const api = {
     if (st && st.locked_until) return this.lockText(st);
     const left = (st && typeof st.left === 'number') ? st.left : null;
     const made = left === null ? null : 3 - left;
-    if (made === 1) return 'الباسورد غلط. محاولة ١ من ٣.';
-    if (made === 2) return 'الباسورد غلط. محاولة ٢ من ٣.';
+    if (made === 1) return 'رقم الهاتف أو كلمة المرور خطأ. محاولة ١ من ٣.';
+    if (made === 2) return 'رقم الهاتف أو كلمة المرور خطأ. محاولة ٢ من ٣.';
     if (left === 0) return 'لقد تخطيت عدد المحاولات. حاول تاني بعد ٣٠ دقيقة.';
     return arAuthError(raw);
   },
@@ -8554,7 +8554,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-25-k';
+  var BUILD = '2026-12-25-l';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
