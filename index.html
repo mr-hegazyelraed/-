@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-25-z-->
+<!--BUILD:2026-12-25-aa-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -3146,6 +3146,36 @@ const api = {
     return data || [];
   },
 
+  async auditLog(f = {}) {
+    if (this.mode === 'demo') return [];
+    let q = this.sb.from('audit_log').select('id,ts,actor_id,actor_name,actor_role,action,entity,entity_id,before,after,changed,status,note,ip,device,os,browser,country').order('id', { ascending: false }).limit(200);
+    if (f.from) q = q.gte('ts', f.from + 'T00:00:00');
+    if (f.to) q = q.lte('ts', f.to + 'T23:59:59');
+    if (f.actor) q = q.eq('actor_id', f.actor);
+    if (f.action) q = q.eq('action', f.action);
+    if (f.entity) q = q.eq('entity', f.entity);
+    if (f.device) q = q.eq('device', f.device);
+    if (f.q) q = q.or('actor_name.ilike.%' + f.q + '%,entity.ilike.%' + f.q + '%,entity_id.ilike.%' + f.q + '%');
+    const { data, error } = await q;
+    if (error) throw error; return data || [];
+  },
+  async auditAlerts() {
+    if (this.mode === 'demo') return [];
+    const { data, error } = await this.sb.from('security_alerts')
+      .select('id,ts,kind,severity,actor_id,detail,ip,ua,country,handled')
+      .order('id', { ascending: false }).limit(50);
+    if (error) throw error; return data || [];
+  },
+  async auditVerify() {
+    if (this.mode === 'demo') return { ok: true, checked: 0 };
+    const { data, error } = await this.sb.rpc('audit_verify');
+    if (error) throw error; return (data && data[0]) || { ok: true, checked: 0 };
+  },
+  async auditSeals() {
+    if (this.mode === 'demo') return [];
+    const { data, error } = await this.sb.from('audit_seals').select('id,day,rows_count,created_at').order('id', { ascending: false }).limit(5);
+    if (error) throw error; return data || [];
+  },
   async listStaff() {
     if (this.mode === 'demo') return demoStaff();
     const { data, error } = await this.sb.rpc('admin_list_staff');
@@ -5615,10 +5645,17 @@ function admTabs() {
     const need = ADM_TAB_PERM[t[0]];
     if (!need || need.some(function (p) { return can(p); })) out.push(t);
   });
+  if (isOwner()) out.push(['security', 'مركز الأمان']);
   return out;
 }
 
 const ADM_TABS = [['overview', 'نظرة عامة'], ['grades', 'الصفوف'], ['courses', 'الكورسات'], ['lessons', 'الدروس'], ['students', 'الطلاب'], ['forum', 'المنتدى'], ['suggestions', 'المقترحات'], ['follow', 'المتابعة'], ['exams', 'الامتحانات'], ['sales', 'الاشتراكات'], ['settings', 'الإعدادات']];
+let SEC_ROWS = [];
+const SEC_ACT = { INSERT: 'إضافة', UPDATE: 'تعديل', DELETE: 'حذف' };
+const SEC_ENT = { courses: 'كورسات', lessons: 'دروس', lesson_items: 'عناصر الدروس', grades: 'صفوف', students: 'طلاب', profiles: 'حسابات', enrollments: 'اشتراكات', progress: 'تقدم', exams: 'امتحانات', exam_questions: 'أسئلة', exam_sessions: 'جلسات امتحان', exam_attempts: 'محاولات امتحان', settings: 'إعدادات', question_bank: 'بنك الأسئلة', mistakes: 'أخطاء', forum_threads: 'المنتدى', forum_replies: 'ردود', suggestions: 'مقترحات', login_attempts: 'محاولات دخول', login_ip_attempts: 'محاولات دخول (IP)' };
+function secTime(x) { try { return new Date(x).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+function secDay(x) { try { return new Date(x).toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit' }); } catch (e) { return ''; } }
+function secClock(x) { try { return new Date(x).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
 let EDIT = { course: null, lesson: null, item: null };
 let EXAMRES = null;
 
@@ -5762,6 +5799,75 @@ async function viewAdmin(tab, query, sub) {
   S.grades = grades;
 
   let body = '';
+  if (tab === 'security') {
+    if (!isOwner()) return `<div class="wrap adm">${head}${lockedPanel('الصفحة دي للمالك بس', 'مركز الأمان بيفتح من حساب صاحب المنصة.', `<a class="btn btn-p" href="#/admin">لوحة التحكم</a>`)}</div>`;
+    const f = {
+      from: (query && query.get('from')) || '', to: (query && query.get('to')) || '',
+      actor: (query && query.get('actor')) || '', action: (query && query.get('action')) || '',
+      entity: (query && query.get('entity')) || '', device: (query && query.get('device')) || '',
+      q: (query && query.get('q')) || ''
+    };
+    const [logs, alerts, ver, seals, staff] = await Promise.all([
+      api.auditLog(f).catch(() => []),
+      api.auditAlerts().catch(() => []),
+      api.auditVerify().catch(() => ({ ok: null, checked: 0 })),
+      api.auditSeals().catch(() => []),
+      api.listStaff().catch(() => [])
+    ]);
+    SEC_ROWS = logs;
+    const unread = alerts.filter(a => !a.handled).length;
+    const ACT = SEC_ACT, ENT = SEC_ENT, dt = secTime;
+    const staffOpts = ['<option value="">كل المستخدمين</option>'].concat(staff.map(u => `<option value="${esc(u.id)}" ${f.actor === u.id ? 'selected' : ''}>${esc(u.full_name || u.phone || '')}</option>`)).join('');
+    const actOpts = ['<option value="">كل العمليات</option>', '<option value="INSERT">إضافة</option>', '<option value="UPDATE">تعديل</option>', '<option value="DELETE">حذف</option>'].map(o => o).join('');
+    const entOpts = ['<option value="">كل الأماكن</option>'].concat(Object.keys(ENT).map(k => `<option value="${k}" ${f.entity === k ? 'selected' : ''}>${ENT[k]}</option>`)).join('');
+    const devOpts = ['<option value="">كل الأجهزة</option>', '<option value="كمبيوتر">كمبيوتر</option>', '<option value="موبايل">موبايل</option>', '<option value="تابلت">تابلت</option>'].map(o => o.replace('<option value="كمبيوتر">', '<option value="كمبيوتر"' + (f.device === 'كمبيوتر' ? ' selected' : '') + '>').replace('<option value="موبايل">', '<option value="موبايل"' + (f.device === 'موبايل' ? ' selected' : '') + '>').replace('<option value="تابلت">', '<option value="تابلت"' + (f.device === 'تابلت' ? ' selected' : '') + '>')).join('');
+    const qs = new URLSearchParams();
+    Object.keys(f).forEach(k => { if (f[k]) qs.set(k, f[k]); });
+    body = `
+      <div class="stats" style="margin-bottom:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <div class="stat"><span class="ic">${ic('doc')}</span><div><b class="num">${arNum(logs.length)}</b><small>عمليات مسجّلة</small></div></div>
+        <div class="stat"><span class="ic">${ic('alert')}</span><div><b class="num">${arNum(unread)}</b><small>تنبيهات أمنية</small></div></div>
+        <div class="stat"><span class="ic">${ic('shield')}</span><div><b class="num" style="color:${ver.ok === true ? 'var(--green2)' : ver.ok === false ? 'var(--red)' : 'inherit'}">${ver.ok === true ? 'سليم' : ver.ok === false ? 'مكسور' : '—'}</b><small>سلامة السجل</small></div></div>
+        <div class="stat"><span class="ic">${ic('clock')}</span><div><b class="num" style="font-size:14px">${seals.length ? dt(seals[0].created_at) : 'لسه'}</b><small>آخر نسخة احتياطية</small></div></div>
+      </div>
+      ${alerts.length ? `<div class="panel" style="margin-bottom:14px;border-color:#E7B4AE">
+        <div class="panel-hd"><h3 style="color:#C0392B">${ic('alert')} تنبيهات أمنية</h3><span class="pill red">${arNum(unread)} جديد</span></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>الوقت</th><th>النوع</th><th>الخطورة</th><th>التفاصيل</th><th>IP</th></tr></thead><tbody>
+          ${alerts.map(a => `<tr><td class="sub">${dt(a.ts)}</td><td>${esc(a.kind)}</td><td>${a.severity === 'critical' ? '<span class="pill red">خطير</span>' : '<span class="pill gold">تحذير</span>'}</td><td class="sub" style="max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(JSON.stringify(a.detail || {}))}</td><td class="num sub" dir="ltr" style="text-align:right">${esc(a.ip || '—')}</td></tr>`).join('')}
+        </tbody></table></div>
+      </div>` : ''}
+      <div class="panel">
+        <div class="panel-hd"><h3>${ic('shield')} سجل العمليات</h3>
+          <button class="btn btn-g btn-sm" type="button" data-act="sec-csv">${ic('doc')} تصدير CSV</button>
+        </div>
+        <div class="panel-bd" style="padding-top:12px">
+          <div style="display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end">
+            <label style="display:block;flex:1 1 150px;min-width:0;font-size:12px;color:var(--muted)"><span style="display:block;line-height:1.5;margin-bottom:6px">من تاريخ</span><input class="input" type="date" id="sec-from" value="${esc(f.from)}" style="padding-top:9px;padding-bottom:9px"></label>
+            <label style="display:block;flex:1 1 150px;min-width:0;font-size:12px;color:var(--muted)"><span style="display:block;line-height:1.5;margin-bottom:6px">إلى تاريخ</span><input class="input" type="date" id="sec-to" value="${esc(f.to)}" style="padding-top:9px;padding-bottom:9px"></label>
+            <label style="display:block;flex:1 1 170px;min-width:0;font-size:12px;color:var(--muted)"><span style="display:block;line-height:1.5;margin-bottom:6px">المستخدم</span><select class="input" id="sec-actor" style="padding-top:9px;padding-bottom:9px">${staffOpts}</select></label>
+            <label style="display:block;flex:1 1 140px;min-width:0;font-size:12px;color:var(--muted)"><span style="display:block;line-height:1.5;margin-bottom:6px">العملية</span><select class="input" id="sec-action" style="padding-top:9px;padding-bottom:9px">${actOpts.replace('value="INSERT"', 'value="INSERT"' + (f.action === 'INSERT' ? ' selected' : '')).replace('value="UPDATE"', 'value="UPDATE"' + (f.action === 'UPDATE' ? ' selected' : '')).replace('value="DELETE"', 'value="DELETE"' + (f.action === 'DELETE' ? ' selected' : ''))}</select></label>
+            <label style="display:block;flex:1 1 150px;min-width:0;font-size:12px;color:var(--muted)"><span style="display:block;line-height:1.5;margin-bottom:6px">المكان</span><select class="input" id="sec-entity" style="padding-top:9px;padding-bottom:9px">${entOpts}</select></label>
+            <label style="display:block;flex:1 1 130px;min-width:0;font-size:12px;color:var(--muted)"><span style="display:block;line-height:1.5;margin-bottom:6px">الجهاز</span><select class="input" id="sec-device" style="padding-top:9px;padding-bottom:9px">${devOpts}</select></label>
+            <label style="display:block;flex:1 1 160px;min-width:0;font-size:12px;color:var(--muted)"><span style="display:block;line-height:1.5;margin-bottom:6px">بحث</span><input class="input" id="sec-q" value="${esc(f.q)}" placeholder="اسم أو رقم" style="padding-top:9px;padding-bottom:9px"></label>
+            <button class="btn btn-p" type="button" data-act="sec-apply" style="flex:none">تطبيق</button>
+          </div>
+        </div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th style="min-width:92px">الوقت</th><th>اللي عملها</th><th>العملية</th><th>التفاصيل</th><th>الجهاز</th><th>IP</th></tr></thead>
+          <tbody>${logs.map(r => {
+            const det = r.changed ? Object.keys(r.changed).length + ' حقل' : (r.action === 'DELETE' ? 'حذف' : r.action === 'INSERT' ? 'إضافة' : '—');
+            return `<tr data-act="sec-row" data-id="${r.id}" style="cursor:pointer">
+              <td class="sub" style="white-space:nowrap" title="${esc(secTime(r.ts))}">${secDay(r.ts)}<div style="opacity:.72;font-size:11.5px">${secClock(r.ts)}</div></td>
+              <td><div class="nm" style="font-size:13px">${esc(r.actor_name || '—')}</div><div class="sub">${esc(r.actor_role || '')}</div></td>
+              <td><span class="pill ${r.action === 'DELETE' ? 'red' : r.action === 'UPDATE' ? 'gold' : 'g'}">${ACT[r.action] || esc(r.action)}</span><div class="sub" style="margin-top:4px">${esc(ENT[r.entity] || r.entity)}</div></td>
+              <td class="sub" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(det)}${r.entity_id ? ' · ' + esc(String(r.entity_id).slice(0, 8)) : ''}</td>
+              <td class="sub">${esc(r.device || '—')}${r.browser ? ' · ' + esc(r.browser) : ''}${r.country ? ' · ' + esc(r.country) : ''}</td>
+              <td class="num sub" dir="ltr" style="text-align:right">${esc(r.ip || '—')}</td>
+            </tr>`;
+          }).join('') || `<tr><td colspan="6" style="color:var(--muted)">مفيش عمليات مطابقة للفلتر.</td></tr>`}</tbody>
+        </table></div>
+      </div>`;
+  }
   if (tab === 'overview') {
     const [sales, stats, lessonLists] = await Promise.all([
       api.purchases().catch(() => []),
@@ -7136,6 +7242,46 @@ document.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const act = el.dataset.act;
+    if (act === 'sec-apply') {
+      const p = new URLSearchParams();
+      [['from','sec-from'],['to','sec-to'],['actor','sec-actor'],['action','sec-action'],['entity','sec-entity'],['device','sec-device'],['q','sec-q']].forEach(function (pair) {
+        const el = document.getElementById(pair[1]);
+        if (el && el.value) p.set(pair[0], el.value);
+      });
+      const qs = p.toString();
+      location.hash = '#/admin/security' + (qs ? '?' + qs : '');
+      return;
+    }
+    if (act === 'sec-row') {
+      const row = SEC_ROWS.find(function (x) { return String(x.id) === String(el.dataset.id); });
+      if (!row) return;
+      const diff = row.changed ? Object.keys(row.changed).map(function (k) {
+        const o = row.changed[k] || {};
+        return '<tr><td class="nm">' + esc(k) + '</td><td class="sub" style="word-break:break-word">' + esc(o.old === undefined || o.old === null ? '—' : (typeof o.old === 'object' ? JSON.stringify(o.old) : String(o.old))) + '</td><td class="sub" style="word-break:break-word">' + esc(o.new === undefined || o.new === null ? '—' : (typeof o.new === 'object' ? JSON.stringify(o.new) : String(o.new))) + '</td></tr>';
+      }).join('') : '';
+      openModal('<div class="mbox-hd"><h3>تفاصيل العملية #' + esc(String(row.id)) + '</h3><button class="mbox-x" onclick="closeModal()">' + ic('close') + '</button></div>' +
+        '<div style="padding:14px">' +
+        '<div class="sub" style="margin-bottom:10px">' + esc(row.actor_name || '—') + ' · ' + esc(SEC_ACT[row.action] || row.action) + ' · ' + esc(SEC_ENT[row.entity] || row.entity) + ' · ' + esc(secTime(row.ts)) + '</div>' +
+        '<div class="sub" style="margin-bottom:10px">IP: ' + esc(row.ip || '—') + ' · ' + esc(row.device || '') + ' ' + esc(row.os || '') + ' ' + esc(row.browser || '') + ' · ' + esc(row.country || '') + '</div>' +
+        (diff ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>الحقل</th><th>قبل</th><th>بعد</th></tr></thead><tbody>' + diff + '</tbody></table></div>'
+              : '<div class="sub">' + (row.action === 'INSERT' ? 'إضافة صف جديد' : row.action === 'DELETE' ? 'حذف صف' : 'مفيش تغييرات مسجّلة') + '</div>') +
+        '</div>');
+      return;
+    }
+    if (act === 'sec-csv') {
+      const head = ['id','ts','actor','role','action','entity','entity_id','device','os','browser','country','ip','changed'];
+      const lines = [head.join(',')].concat(SEC_ROWS.map(function (r) {
+        return [r.id, r.ts, r.actor_name || '', r.actor_role || '', r.action, r.entity, r.entity_id || '', r.device || '', r.os || '', r.browser || '', r.country || '', r.ip || '', r.changed ? JSON.stringify(r.changed) : '']
+          .map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+      }));
+      const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'audit-log-' + new Date().toISOString().slice(0, 10) + '.csv';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      return;
+    }
     if (act === 'follow-vtoggle') { FOLLOW_F.vopen = !FOLLOW_F.vopen; render(); return; }
     if (act === 'theme') { toggleTheme(); return; }
     if (act === 'sbar') { const sh = document.getElementById('shell'); if (sh) sh.classList.toggle('min'); return; }
@@ -8872,7 +9018,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-25-z';
+  var BUILD = '2026-12-25-aa';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
