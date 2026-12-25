@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-25-c-->
+<!--BUILD:2026-12-25-g-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -1231,7 +1231,7 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 .acc-row.lk{opacity:.6; cursor:not-allowed; background:var(--surface); color:var(--muted)}
 .acc-row.lk svg{color:var(--muted2)}
 .acc-row .lk-tag{margin-inline-start:auto; font-style:normal; font-size:10.5px; font-weight:700; color:var(--muted); background:rgba(var(--ink),.06); border:1px solid var(--line2); border-radius:999px; padding:2px 9px}
-.acc-grid{align-items:start}
+.acc-grid{align-items:start; grid-template-columns:minmax(0,1fr)}
 .chips{display:flex; flex-wrap:wrap; gap:6px}
 .acc-note{display:flex; gap:9px; align-items:flex-start; font-size:12px; color:var(--muted); line-height:1.9; background:var(--surface); border:1px solid var(--line2); border-radius:12px; padding:12px}
 .acc-note svg{width:16px; height:16px; color:var(--gold); flex:none; margin-top:3px}
@@ -2068,12 +2068,12 @@ function agoText(iso) {
   if (!t) return 'مش معروف';
   const m = Math.round((Date.now() - t) / 60000);
   if (m < 1) return 'دلوقتي';
-  if (m < 60) return 'من ' + arNum(m) + ' دقيقة';
+  if (m < 60) return 'من ' + arCount(m, 'دقيقة');
   const h = Math.round(m / 60);
-  if (h < 24) return 'من ' + arNum(h) + ' ساعة';
+  if (h < 24) return 'من ' + arCount(h, 'ساعة');
   const d = Math.round(h / 24);
   if (d === 1) return 'امبارح';
-  if (d < 30) return 'من ' + arNum(d) + ' يوم';
+  if (d < 30) return 'من ' + arCount(d, 'يوم');
   return fmtDate(iso);
 }
 
@@ -2090,6 +2090,52 @@ function genPassword() {
 
 const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 const arNum = (n) => String(n).replace(/\d/g, d => AR_DIGITS[+d]);
+
+/* — Arabic count agreement: zero · one · two · 3–10 · 11+ — */
+const AR_NOUNS = {
+  'درس':     { one: 'درس',      two: 'درسين',     few: 'دروس',      many: 'درس' },
+  'دروس':    { one: 'درس',      two: 'درسين',     few: 'دروس',      many: 'درس' },
+  'سؤال':    { one: 'سؤال',     two: 'سؤالين',    few: 'أسئلة',     many: 'سؤال' },
+  'درجة':    { one: 'درجة',     two: 'درجتين',    few: 'درجات',     many: 'درجة' },
+  'دقيقة':   { one: 'دقيقة',    two: 'دقيقتين',   few: 'دقايق',     many: 'دقيقة' },
+  'ثانية':   { one: 'ثانية',    two: 'ثانيتين',   few: 'ثواني',     many: 'ثانية' },
+  'ساعة':    { one: 'ساعة',     two: 'ساعتين',    few: 'ساعات',     many: 'ساعة' },
+  'يوم':     { one: 'يوم',      two: 'يومين',     few: 'أيام',      many: 'يوم' },
+  'اشتراك':  { one: 'اشتراك',   two: 'اشتراكين',  few: 'اشتراكات',  many: 'اشتراك' },
+  'طالب':    { one: 'طالب',     two: 'طالبين',    few: 'طلاب',      many: 'طالب' },
+  'موضوع':   { one: 'موضوع',    two: 'موضوعين',   few: 'مواضيع',    many: 'موضوع' },
+  'رد':      { one: 'رد',       two: 'ردين',      few: 'ردود',      many: 'رد' },
+  'كورس':    { one: 'كورس',     two: 'كورسين',    few: 'كورسات',    many: 'كورس' },
+  'صف':      { one: 'صف',       two: 'صفين',      few: 'صفوف',      many: 'صف' },
+  'امتحان':  { one: 'امتحان',   two: 'امتحانين',  few: 'امتحانات',  many: 'امتحان' },
+  'عنصر':    { one: 'عنصر',     two: 'عنصرين',    few: 'عناصر',     many: 'عنصر' },
+  'صلاحية':  { one: 'صلاحية',   two: 'صلاحيتين',  few: 'صلاحيات',   many: 'صلاحية' },
+  'رسالة':   { one: 'رسالة',    two: 'رسالتين',   few: 'رسايل',     many: 'رسالة' },
+  'تسليم':   { one: 'تسليم',    two: 'تسليمين',   few: 'تسليمات',   many: 'تسليم' },
+  'محاولة':  { one: 'محاولة',   two: 'محاولتين',  few: 'محاولات',   many: 'محاولة' },
+  'مقترح':   { one: 'مقترح',    two: 'مقترحين',   few: 'مقترحات',   many: 'مقترح' }
+};
+
+/* arForm: the noun phrase alone, for labels whose number is drawn separately.
+   arCount: Arabic-Indic digits + the agreeing phrase, for "3 دروس" style labels. */
+function arForm(n, forms) {
+  const v = Math.abs(Math.round(Number(n) || 0));
+  const f = (typeof forms === 'string') ? (AR_NOUNS[forms] || { many: forms }) : (forms || {});
+  if (v === 0) return f.zero || f.few || f.many || f.one || '';
+  if (v === 1) return f.one || f.many || f.few || '';
+  if (v === 2) return f.two || f.few || f.many || '';
+  if (v <= 10) return f.few || f.many || f.one || '';
+  return f.many || f.few || f.one || '';
+}
+function arCount(n, forms) {
+  const v = Math.abs(Math.round(Number(n) || 0));
+  const f = (typeof forms === 'string') ? (AR_NOUNS[forms] || { many: forms }) : (forms || {});
+  if (v === 2 && f.two) return arForm(v, forms); /* المثنى بيقول الاتنين لوحده، فمنكتبش الرقم */
+  return arNum(n) + ' ' + arForm(n, forms);
+}
+function arNoun(n, forms) {
+  return arForm(n, forms);
+}
 
 const ICONS = {
   play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>',
@@ -2277,7 +2323,7 @@ function demoSeed() {
     c.lessons.forEach((l, idx) => {
       li++;
       const id = 'l' + li;
-      lessons.push({ id, course_id: c.id, title: l.title, sort: idx + 1 });
+      lessons.push({ id, course_id: c.id, title: l.title, sort: idx + 1, duration_min: 20 });
       l.files.forEach((t, k) => items.push({ id: 'i' + (++ii), lesson_id: id, grp: 'files', kind: 'pdf', title: t, url: PDF, sort: k + 1, is_published: true }));
       l.explain.forEach((t, k) => items.push({ id: 'i' + (++ii), lesson_id: id, grp: 'explain', kind: 'video', title: t, url: MP4, sort: k + 1, is_published: true }));
       l.study.forEach((t, k) => items.push({ id: 'i' + (++ii), lesson_id: id, grp: 'study', kind: 'video', title: t, url: YT, sort: k + 1, is_published: true }));
@@ -3311,7 +3357,7 @@ const api = {
       else { l.id = 'l' + uid(); this.demo.lessons.push(l); }
       this.demoPersist(); return l;
     }
-    const row = { course_id: l.course_id, title: l.title, sort: Number(l.sort) || 0, is_free: !!l.is_free };
+    const row = { course_id: l.course_id, title: l.title, sort: Number(l.sort) || 0, is_free: !!l.is_free, duration_min: durOrNull(l.duration_min) };
     if (l.id) {
       const { data, error } = await this.sb.from('lessons').update(row).eq('id', l.id).select('id');
       if (error) throw error;
@@ -3777,7 +3823,7 @@ function courseCard(c, opts = {}) {
       <h3>${esc(c.title)}</h3>
       <div class="meta">
         <span>${ic('grid')} ${esc(gradeShort(c.grade_id))}</span>
-        ${nLessons != null ? `<span>${ic('video')} ${arNum(nLessons)} درس</span>` : ''}
+        ${nLessons != null ? `<span>${ic('video')} ${arCount(nLessons, 'درس')}</span>` : ''}
         ${pub ? `<span class="pill g">متاح للكل</span>` : ''}
       </div>
       ${pct != null ? `<div class="pg"><div class="bar"><span style="width:${pct}%"></span></div><em>${arNum(pct)}%</em></div>` : ''}
@@ -3873,7 +3919,7 @@ async function viewHome() {
           <h3>${esc(cur.c.title)}</h3>
           <div class="hbar"><span style="width:${cur.percent}%"></span></div>
           <div class="hmeta">
-            <span><b>${arNum(cur.done)}</b> من ${arNum(cur.total)} درس</span>
+            <span><b>${arNum(cur.done)}</b> من ${arCount(cur.total, 'درس')}</span>
             <span><b>${arNum(cur.percent)}%</b> خلصت</span>
             ${cur.nextL ? `<span>التالي: <b>${esc(String(cur.nextL.title || '').slice(0, 22))}</b></span>` : ''}
           </div>
@@ -3896,16 +3942,16 @@ async function viewHome() {
       <div class="hk">${ic('checkCircle')} أقرب امتحان</div>
       ${exam ? `
         <h3>${esc(exam.title)}</h3>
-        <div class="hbig">${arNum(exam.questions_count || 0)}<small>سؤال</small></div>
+        <div class="hbig">${arNum(exam.questions_count || 0)}<small>${arNoun(exam.questions_count || 0, 'سؤال')}</small></div>
         <div class="hmeta">
-          ${exam.duration_minutes ? `<span><b>${arNum(exam.duration_minutes)}</b> دقيقة</span>` : ''}
+          ${exam.duration_minutes ? `<span><b>${arNum(exam.duration_minutes)}</b> ${arNoun(exam.duration_minutes, 'دقيقة')}</span>` : ''}
           ${exam.total_marks ? `<span>الدرجة <b>${arNum(exam.total_marks)}</b></span>` : ''}
           ${exam.course_title ? `<span>${esc(exam.course_title)}</span>` : ''}
         </div>
         <div class="hact"><a class="btn btn-p" href="#/exam/${exam.id}">${ic('arrow')} افتح الامتحان</a></div>
       ` : `
         <h3>مفيش امتحان مستني</h3>
-        <div class="hempty">${doneExams ? 'خلصت ' + arNum(doneExams) + ' امتحان.' : 'لسه مفيش امتحان متاح.'}</div>
+        <div class="hempty">${doneExams ? 'خلصت ' + arCount(doneExams, 'امتحان') + '.' : 'لسه مفيش امتحان متاح.'}</div>
         <div class="hact"><a class="btn btn-g" href="#/grades">${ic('book')} شوف الكورسات</a></div>
       `}
     </section>`;
@@ -3914,7 +3960,7 @@ async function viewHome() {
     <section class="hcard hcur">
       <div class="hk">${ic('spark')} ابدأ من هنا</div>
       <h3>اعمل حسابك وافتح أول كورس</h3>
-      <div class="hempty">عام وأزهر · ${arNum(courses.length)} كورس · ${arNum(grades.length)} صفوف</div>
+      <div class="hempty">عام وأزهر · ${arCount(courses.length, 'كورس')} · ${arCount(grades.length, 'صف')}</div>
       <div class="hact">
         <a class="btn btn-p" href="#/signup">${ic('user')} اعمل حساب</a>
         <a class="btn btn-g" href="#/login">عندي حساب</a>
@@ -3929,8 +3975,8 @@ async function viewHome() {
         <div class="hsub">${s ? 'كمّل من حيث وقفت' : 'رياضيات الثانوي · عام وأزهر'}</div>
       </div>
       <div class="hchips">
-        <span class="pill mut">${arNum(courses.length)} كورس</span>
-        <span class="pill mut">${arNum(grades.length)} صفوف</span>
+        <span class="pill mut">${arCount(courses.length, 'كورس')}</span>
+        <span class="pill mut">${arCount(grades.length, 'صف')}</span>
         ${cur ? `<span class="pill gold">${arNum(cur.percent)}% في كورسك</span>` : ''}
       </div>
     </div>
@@ -3953,7 +3999,7 @@ async function viewHome() {
             <div class="grade-num">${arNum(i + 1)}</div>
             <div style="min-width:0">
               <h3>${esc(g.name)}</h3>
-              <div class="tr"><span class="pill g">عام</span><span class="pill gold">أزهر</span>${n ? `<span class="pill mut">${arNum(n)} كورس</span>` : ''}</div>
+              <div class="tr"><span class="pill g">عام</span><span class="pill gold">أزهر</span>${n ? `<span class="pill mut">${arCount(n, 'كورس')}</span>` : ''}</div>
             </div>
             <span class="ar">${ic('arrow')}</span>
           </a>`;
@@ -4046,7 +4092,7 @@ function examItemRow(e) {
   const rem = examPausedRemaining(e.id);
   return `<div class="item" style="cursor:default">
         <span class="ic">${ic('doc')}</span>
-        <span class="t">${esc(e.title)} <small style="color:var(--muted)">${arNum(e.questions_count)} سؤال · ${arNum(Number(e.total_marks) || 0)} درجة${e.duration_minutes ? ' · ' + arNum(e.duration_minutes) + ' دقيقة' : ''}</small></span>
+        <span class="t">${esc(e.title)} <small style="color:var(--muted)">${arCount(e.questions_count, 'سؤال')} · ${arCount(Number(e.total_marks) || 0, 'درجة')}${e.duration_minutes ? ' · ' + arCount(e.duration_minutes, 'دقيقة') : ''}</small></span>
         ${rem ? `<span class="pill gold" style="flex:none">فاضل ${examCdText(rem)}</span>` : ''}
         ${e.my_at ? `<span class="pill g" style="flex:none">درجتك ${arNum(Number(e.my_score))} من ${arNum(Number(e.my_total))}</span>` : ''}
         <button class="btn btn-p btn-xs" style="flex:none" type="button" data-act="exam-open" data-id="${esc(String(e.id))}">${rem ? 'كمّل الامتحان' : 'امتحن'}</button>
@@ -4113,6 +4159,8 @@ async function viewCourse(id) {
   const d = disc(c);
   const nLessons = outline.length;
   const doneIds = prog.filter(p => p.completed).map(p => p.lesson_id);
+  const lastL = lastLessonGet(c.id);
+  const lastOk = !!(lastL && outline.some(l => l.lesson_id === lastL));
 
   const groups = {};
   items.forEach(i => { (groups[i.lesson_id] = groups[i.lesson_id] || []).push(i); });
@@ -4165,7 +4213,7 @@ async function viewCourse(id) {
 
   const pct = nLessons ? Math.round((doneIds.filter(id => outline.some(l => l.lesson_id === id)).length / nLessons) * 100) : 0;
   const lessonsBox = `<div class="lbox">
-    <div class="lbox-hd"><span>${active || pub || isAdm ? 'تقدمك' : 'الدروس'}</span><span>${arNum(doneIds.length)} / ${arNum(nLessons)} دروس</span></div>
+    <div class="lbox-hd"><span>${active || pub || isAdm ? 'تقدمك' : 'الدروس'}</span><span>${arNum(doneIds.length)} / ${arCount(nLessons, 'درس')}</span></div>
     <div class="lbox-bar"><i style="width:${pct}%"></i></div>
     <div class="lessons">${accRows || '<div class="empty">مفيش دروس مضافة لسه.</div>'}${examRows}</div>
   </div>`;
@@ -4176,7 +4224,7 @@ async function viewCourse(id) {
           <h1 class="ctitle2">${esc(c.title)}</h1>
           <div class="cfacts" style="margin-top:10px">
             <span class="pill g">${esc(TRACK_LABEL[c.track] || 'عام')}</span>
-            <span class="pill">${arNum(nLessons)} درس</span>
+            <span class="pill">${arCount(nLessons, 'درس')}</span>
             ${active ? '<span class="pill g">مشترك</span>' : (pub ? '<span class="pill g">متاح للكل</span>' : '')}
           </div>
           ${c.starts_on ? `<div class="cfacts" style="margin-top:8px"><span class="fact">${ic('clock')} بيبدأ ${esc(fmtDate(c.starts_on))}</span></div>` : ''}
@@ -4194,9 +4242,9 @@ async function viewCourse(id) {
 
           <div style="margin-top:14px">
             ${pub
-      ? `<a class="btn btn-p btn-lg btn-block" href="#/learn/${c.id}">ادخل الكورس ${ic('arrow')}</a>`
+      ? `<a class="btn btn-p btn-lg btn-block" href="#/learn/${c.id}${lastOk ? '/' + lastL : ''}">${lastOk ? 'كمّل من عندك' : 'ادخل الكورس'} ${ic('arrow')}</a>`
       : active
-        ? `<a class="btn btn-p btn-lg btn-block" href="#/learn/${c.id}">ادخل الكورس ${ic('arrow')}</a>`
+        ? `<a class="btn btn-p btn-lg btn-block" href="#/learn/${c.id}${lastOk ? '/' + lastL : ''}">${lastOk ? 'كمّل من عندك' : 'ادخل الكورس'} ${ic('arrow')}</a>`
         : pending
           ? `<button class="btn btn-g btn-lg btn-block" disabled>مستني الموافقة</button>`
           : ended
@@ -4240,7 +4288,7 @@ async function viewCourse(id) {
   return `<div class="wrap cpage">
     <div class="cmain">
       ${crumbs}
-      <div class="sec-hd" id="lessonsSec" style="margin-top:16px"><div><div class="kicker">المحتوى</div><h2 style="font-size:20px">الدروس</h2><p>${arNum(nLessons)} درس${cExams.length ? ' · ' + arNum(cExams.length) + ' امتحان' : ''}</p></div></div>
+      <div class="sec-hd" id="lessonsSec" style="margin-top:16px"><div><div class="kicker">المحتوى</div><h2 style="font-size:20px">الدروس</h2><p>${arCount(nLessons, 'درس')}${cExams.length ? ' · ' + arCount(cExams.length, 'امتحان') : ''}</p></div></div>
       ${lessonsBox}
 
       ${(EXAMRES && cExams.some(e => e.id === EXAMRES.id)) ? `<div class="panel" style="border-color:rgba(43,182,115,.45);margin-top:22px"><div class="panel-bd" style="text-align:center;padding:20px 16px">
@@ -4320,16 +4368,16 @@ async function viewDashboard() {
           </div>
         </div>
         <div class="board-side">
-          <div class="ticket"><b class="num">${arNum(rows.length)}</b><small>كورسات مفتوحة</small></div>
-          <div class="ticket"><b class="num">${arNum(totalDone)}</b><small>دروس خلصتها</small></div>
+          <div class="ticket"><b class="num">${arNum(rows.length)}</b><small>${arNoun(rows.length, { one: 'كورس مفتوح', two: 'كورسين مفتوحين', few: 'كورسات مفتوحة', many: 'كورس مفتوح' })}</small></div>
+          <div class="ticket"><b class="num">${arNum(totalDone)}</b><small>${arNoun(totalDone, { one: 'درس خلصته', two: 'درسين خلصتهم', few: 'دروس خلصتها', many: 'درس خلصته' })}</small></div>
           <div class="ticket"><b class="num">${arNum(overall)}%</b><small>نسبة الإنجاز</small></div>
         </div>
       </div>
     </div>
 
     <div class="stats">
-      <div class="stat"><span class="ic">${ic('book')}</span><div><b class="num">${arNum(rows.length)}</b><small>كورساتك الحالية</small></div></div>
-      <div class="stat"><span class="ic">${ic('checkCircle')}</span><div><b class="num">${arNum(totalDone)}</b><small>درس خلصته</small></div></div>
+      <div class="stat"><span class="ic">${ic('book')}</span><div><b class="num">${arNum(rows.length)}</b><small>${arNoun(rows.length, { one: 'كورسك الحالي', two: 'كورسين حاليين', few: 'كورساتك الحالية', many: 'كورسك الحالي' })}</small></div></div>
+      <div class="stat"><span class="ic">${ic('checkCircle')}</span><div><b class="num">${arNum(totalDone)}</b><small>${arNoun(totalDone, { one: 'درس خلصته', two: 'درسين خلصتهم', few: 'دروس خلصتها', many: 'درس خلصته' })}</small></div></div>
       <div class="stat"><span class="ic">${ic('chart')}</span><div><b class="num">${arNum(overall)}%</b><small>من المنهج اللي معاك</small></div></div>
     </div>
 
@@ -4366,7 +4414,7 @@ async function viewDashboard() {
           <div class="inf">
             <h4>${esc(r.c.title)}</h4>
             <div class="pg"><div class="bar"><span style="width:${r.percent}%"></span></div><em>${arNum(r.percent)}%</em></div>
-            <div style="font-size:11px;color:var(--muted);margin-top:5px">${arNum(r.done)} من ${arNum(r.total)} درس</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:5px">${arNum(r.done)} من ${arCount(r.total, 'درس')}</div>
           </div>
           <span class="ar">${ic('arrow')}</span>
         </a>`).join('')}
@@ -4392,6 +4440,8 @@ async function viewAccount() {
   const ownedIds = active.map(e => e.course_id);
   const done = prog.filter(p => p.completed && ownedIds.includes(p.course_id)).length;
   const g = grades.find(x => x.id === s.grade_id);
+  /* الشيب تحت الاسم: الدور للأدمن والمدرس، والصف للطالب بس */
+  const roleChip = s.role === 'admin' ? 'أدمن' : (s.role === 'teacher' ? 'مدرس' : (g ? g.name : ''));
   const dark = curTheme() === 'dark';
   const isAdm = s.role === 'admin';
   let totalLessons = 0, nextLesson = null;
@@ -4418,12 +4468,12 @@ async function viewAccount() {
         <div class="dcard-hd"><div><div class="k">الملف الشخصي</div><h3>بيانات الحساب</h3></div></div>
         <div class="acc-head">
           <div class="acc-av">${esc(initials(s.name))}</div>
-          <div class="acc-tx"><b>${esc(s.name)}</b><span>${esc(s.phone || '')}</span>${g ? `<em>${esc(g.name)}</em>` : ''}</div>
+          <div class="acc-tx"><b>${esc(s.name)}</b><span>${esc(s.phone || '')}</span>${roleChip ? `<em>${esc(roleChip)}</em>` : ''}</div>
         </div>
         ${isAdm ? '' : `<div class="acc-stats">
-          <div><b class="num">${arNum(active.length)}</b><small>كورس مفتوح</small></div>
-          <div><b class="num">${arNum(done)}</b><small>درس مكتمل</small></div>
-          <div><b class="num">${arNum(enr.length)}</b><small>اشتراك</small></div>
+          <div><b class="num">${arNum(active.length)}</b><small>${arNoun(active.length, { one: 'كورس مفتوح', two: 'كورسين مفتوحين', few: 'كورسات مفتوحة', many: 'كورس مفتوح' })}</small></div>
+          <div><b class="num">${arNum(done)}</b><small>${arNoun(done, { one: 'درس مكتمل', two: 'درسين مكتملين', few: 'دروس مكتملة', many: 'درس مكتمل' })}</small></div>
+          <div><b class="num">${arNum(enr.length)}</b><small>${arNoun(enr.length, 'اشتراك')}</small></div>
         </div>`}
         <div class="acc-list">
           <button class="acc-row" data-act="theme">${ic('spark')}<span>الوضع ${dark ? 'الفاتح' : 'الداكن'}</span>${ic('chevron')}</button>
@@ -4433,19 +4483,12 @@ async function viewAccount() {
             : `<div class="acc-row lk" aria-disabled="true">${ic('key')}<span>تغيير كلمة المرور</span><em class="lk-tag">مقفول</em></div>`) : ''}
           <button class="acc-row danger" data-act="logout">${ic('logout')}<span>تسجيل الخروج</span>${ic('chevron')}</button>
         </div>
-        ${(s.role === 'admin' && !isOwner() && !can('account.password')) ? `<div class="acc-note" style="margin-top:10px">${ic('alert')}<span>كلمة المرور بتتغيّر عن طريق المالك. لو محتاجها كلّم أ. حجازي.</span></div>` : ''}
       </section>
 
-      ${isAdm ? `<section class="dcard">
-        <div class="dcard-hd"><div><div class="k">صلاحياتك</div><h3>اللي تقدر تعمله</h3></div></div>
-        <div class="chips">${isOwner()
-          ? '<span class="pill gold">كل الصلاحيات</span>'
-          : (PERM_GROUPS.filter(gr => gr[1].some(pr => can(pr[0]))).map(gr => `<span class="pill gold">${esc(gr[0])}</span>`).join('') || '<span class="pill mut">مفيش صلاحيات</span>')}</div>
-        ${isOwner() ? '' : `<div class="acc-note" style="margin-top:14px">${ic('alert')}<span>الصلاحيات دي المالك هو اللي بيحددها. لو محتاج صلاحية زيادة كلّمه.</span></div>`}
-      </section>` : `<section class="dcard">
+      ${isAdm ? '' : `<section class="dcard">
         <div class="dcard-hd"><div><div class="k">ملخص</div><h3>رحلتك في أرقام</h3></div></div>
         <div style="display:flex;justify-content:center;padding:6px 0 12px">
-          <div class="ring" style="--v:${pct}"><div class="in"><div style="text-align:center"><b class="num">${arNum(done)}</b><br><small>درس مكتمل</small></div></div></div>
+          <div class="ring" style="--v:${pct}"><div class="in"><div style="text-align:center"><b class="num">${arNum(done)}</b><br><small>${arNoun(done, { one: 'درس مكتمل', two: 'درسين مكتملين', few: 'دروس مكتملة', many: 'درس مكتمل' })}</small></div></div></div>
         </div>
         ${nextLesson ? `<a class="acc-row" href="#/learn/${nextLesson.courseId}/${nextLesson.id}">${ic('play')}<span>كمّل: ${esc(String(nextLesson.title).slice(0, 26))}</span>${ic('chevron')}</a>` : ''}
       </section>`}
@@ -4487,6 +4530,203 @@ window.addEventListener('message', function (e) {
   st.innerHTML = `<div class="ph"><div><div class="ic">${ic('video')}</div><b>${YT_BLOCKED}</b>` +
     `<div style="margin-top:14px"><a class="btn btn-p" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${ic('external')} فتح في يوتيوب</a></div></div></div>`;
 });
+
+/* ===== وقت الدرس: عدّاد مشاهدة + إكمال تلقائي + استكمال من آخر نقطة ===== */
+const RESUME_KEY = 'raed_lesson_resume_v1';
+function lastLessonGet(courseId) {
+  try { const d = JSON.parse(localStorage.getItem(RESUME_KEY) || '{}'); return d[String(courseId)] || null; } catch (e) { return null; }
+}
+function lastLessonSet(courseId, lessonId) {
+  try { const d = JSON.parse(localStorage.getItem(RESUME_KEY) || '{}'); d[String(courseId)] = String(lessonId); localStorage.setItem(RESUME_KEY, JSON.stringify(d)); } catch (e) { }
+}
+const LESSON_DEFAULT_MIN = 10;
+function durOrNull(v) {
+  const n = Number(v);
+  if (v === '' || v == null || !isFinite(n) || n <= 0) return LESSON_DEFAULT_MIN;
+  return Math.max(1, Math.min(600, Math.round(n)));
+}
+function lessonDurMin(l) {
+  const n = Number(l && l.duration_min);
+  return (isFinite(n) && n > 0) ? n : LESSON_DEFAULT_MIN;
+}
+let LSTATE = null, LTICK = null;
+function lessonSaveNow(extra) {
+  const st = LSTATE;
+  if (!st || st.done) return;
+  const secs = Math.max(0, Math.round(st.base + st.add));
+  st.base = secs; st.add = 0; st.last = Date.now();
+  const wrapEl = document.querySelector('[data-lesson-timer]');
+  if (wrapEl) wrapEl.dataset.base = String(secs);
+  api.saveProgress(st.courseId, st.lessonId, Object.assign({ position_seconds: secs }, extra || {})).catch(() => { });
+}
+function lessonTimerStop() {
+  if (LTICK) { clearInterval(LTICK); LTICK = null; }
+  if (LSTATE && !LSTATE.done && LSTATE.add > 0) lessonSaveNow();
+  LSTATE = null;
+}
+function lessonPaint() {
+  const st = LSTATE; if (!st) return;
+  const t = Math.max(0, Math.round(st.base + st.add));
+  const el = document.querySelector('[data-ltime]');
+  if (el) el.textContent = arCount(Math.floor(t / 60), 'دقيقة');
+  const wrapEl = document.querySelector('[data-lesson-timer]');
+  if (wrapEl) wrapEl.dataset.base = String(t);
+  const bar = document.querySelector('[data-lbar]');
+  if (bar && st.dur > 0) bar.style.width = Math.min(100, Math.round(t / st.dur * 100)) + '%';
+}
+async function lessonAutoDone() {
+  const st = LSTATE; if (!st || st.done) return;
+  st.done = true;
+  const secs = Math.max(Math.round(st.base + st.add), st.dur);
+  if (LTICK) { clearInterval(LTICK); LTICK = null; }
+  const wrapEl = document.querySelector('[data-lesson-timer]');
+  if (wrapEl) { wrapEl.dataset.done = '1'; wrapEl.dataset.base = String(secs); }
+  const note = document.querySelector('[data-lnote]');
+  if (note) note.innerHTML = 'خلصت الدرس ده';
+  const tl = document.querySelector('[data-ltime]');
+  if (tl) tl.textContent = arCount(Math.floor(secs / 60), 'دقيقة');
+  const bar = document.querySelector('[data-lbar]');
+  if (bar) bar.style.width = '100%';
+  const b = document.querySelector('[data-act="complete"]');
+  if (b) { b.dataset.done = '1'; b.classList.remove('btn-p'); b.classList.add('btn-g'); b.innerHTML = ic('check') + ' إلغاء الإكمال'; }
+  const small = document.querySelector('.pl-bar .ttl small');
+  if (small && small.textContent.indexOf('مكتمل') === -1) small.textContent += ' · مكتمل';
+  try { await api.saveProgress(st.courseId, st.lessonId, { completed: true, position_seconds: secs }); } catch (e) { }
+}
+function lessonTimerBoot(o) {
+  lessonTimerStop();
+  if (!o || !o.courseId || !o.lessonId) return;
+  lastLessonSet(o.courseId, o.lessonId);
+  if (o.completed) return;
+  LSTATE = { courseId: o.courseId, lessonId: o.lessonId, base: Math.max(0, Number(o.base || 0)), add: 0, dur: Math.max(0, Number(o.dur || 0)), done: false, last: Date.now() };
+  if (LSTATE.dur > 0 && LSTATE.base >= LSTATE.dur) { lessonAutoDone(); return; }
+  LTICK = setInterval(() => {
+    const st = LSTATE;
+    if (!st || st.done) return;
+    if (document.visibilityState !== 'visible') return;
+    st.add += 1;
+    lessonPaint();
+    if (st.dur > 0 && (st.base + st.add) >= st.dur) { lessonAutoDone(); return; }
+    if (Date.now() - st.last >= 45000) lessonSaveNow();
+  }, 1000);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && LSTATE && !LSTATE.done) lessonSaveNow();
+});
+window.addEventListener('pagehide', () => { if (LSTATE && !LSTATE.done) lessonSaveNow(); });
+
+function lessonTimeBlock(courseId, cur, pr, durSec, drv) {
+  const done = !!pr.completed;
+  const base = Math.max(0, Number(pr.position_seconds || 0));
+  const mins = Math.floor(base / 60);
+  const totalMin = Math.round(durSec / 60);
+  const pct = durSec > 0 ? Math.min(100, Math.round(base / durSec * 100)) : 0;
+  const line = durSec > 0
+    ? (done ? 'خلصت الدرس ده' : `وصلت لـ <b data-ltime>${arCount(mins, 'دقيقة')}</b> من ${arCount(totalMin, 'دقيقة')}`)
+    : `قعدت على الدرس <b data-ltime>${arCount(mins, 'دقيقة')}</b>`;
+  return `<div data-lesson-timer data-course="${esc(courseId)}" data-lesson="${esc(cur.id)}" data-base="${base}" data-dur="${durSec}" data-done="${done ? '1' : '0'}" style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)">${ic('clock')} <span data-lnote>${line}</span></span>
+        <span style="flex:1;min-width:120px;height:6px;border-radius:99px;background:rgba(255,246,232,.14);overflow:hidden"><i data-lbar style="display:block;height:100%;width:${pct}%;background:var(--gold);transition:width .3s"></i></span>
+        ${done ? `<span class="pill g" style="font-size:10.5px;padding:2px 8px">مكتمل</span>` : ''}
+      </div>`;
+}
+
+/* ===== متابعة التشغيل الحقيقي: يوتيوب + ملف فيديو مباشر ===== */
+function lessonUiSet(secs, durSec) {
+  const t = Math.max(0, Math.round(secs));
+  const wrap = document.querySelector('[data-lesson-timer]');
+  if (wrap) wrap.dataset.base = String(t);
+  const tl = document.querySelector('[data-ltime]');
+  if (tl) tl.textContent = arCount(Math.floor(t / 60), 'دقيقة');
+  const bar = document.querySelector('[data-lbar]');
+  if (bar && durSec > 0) bar.style.width = Math.min(100, Math.round(t / durSec * 100)) + '%';
+}
+async function lessonFinish(courseId, lessonId, secs) {
+  const secsR = Math.max(0, Math.round(secs));
+  const wrap = document.querySelector('[data-lesson-timer]');
+  if (wrap) { wrap.dataset.done = '1'; wrap.dataset.base = String(secsR); }
+  const note = document.querySelector('[data-lnote]');
+  if (note) note.innerHTML = 'خلصت الدرس ده';
+  const tl = document.querySelector('[data-ltime]');
+  if (tl) tl.textContent = arCount(Math.floor(secsR / 60), 'دقيقة');
+  const bar = document.querySelector('[data-lbar]');
+  if (bar) bar.style.width = '100%';
+  const small = document.querySelector('.pl-bar .ttl small');
+  if (small && small.textContent.indexOf('مكتمل') === -1) small.textContent += ' · مكتمل';
+  try { await api.saveProgress(courseId, lessonId, { completed: true, position_seconds: secsR }); } catch (e) { }
+}
+
+let YT_WAIT = null;
+function ytApi(cb) {
+  if (window.YT && window.YT.Player) { cb(); return; }
+  if (YT_WAIT) { YT_WAIT.push(cb); return; }
+  YT_WAIT = [cb];
+  window.onYouTubeIframeAPIReady = function () {
+    const list = YT_WAIT || []; YT_WAIT = null;
+    list.forEach(function (f) { try { f(); } catch (e) { } });
+  };
+  if (!document.getElementById('ytapi')) {
+    const sc = document.createElement('script');
+    sc.id = 'ytapi'; sc.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(sc);
+  }
+}
+
+function ytBoot(box) {
+  const course = box.dataset.course, lesson = box.dataset.lesson;
+  const dur = Number(box.dataset.dur || 0);
+  const start = Number(box.dataset.base || 0);
+  let done = box.dataset.done === '1';
+  let player = null, tick = null, pos = start, lastSave = Date.now();
+  lastLessonSet(course, lesson);
+  const save = () => { if (done) return; lastSave = Date.now(); api.saveProgress(course, lesson, { position_seconds: Math.round(pos) }).catch(() => { }); };
+  const stopTick = () => { if (tick) { clearInterval(tick); tick = null; } };
+  const finish = () => { if (done) return; done = true; stopTick(); lessonFinish(course, lesson, Math.max(pos, dur)); };
+  const startTick = () => {
+    if (done || tick) return;
+    tick = setInterval(() => {
+      if (!player || typeof player.getCurrentTime !== 'function') return;
+      pos = Number(player.getCurrentTime()) || 0;
+      lessonUiSet(pos, dur);
+      if (dur > 0 && pos >= dur - 0.5) { finish(); return; }
+      if (Date.now() - lastSave >= 45000) save();
+    }, 1000);
+  };
+  window.__ytState = function (st) { if (st === 1) startTick(); else stopTick(); if (st === 0) finish(); };
+  ytApi(function () {
+    player = new YT.Player(box.id, {
+      videoId: box.dataset.yt,
+      width: '100%', height: '100%',
+      playerVars: { rel: 0, playsinline: 1, modestbranding: 1 },
+      events: {
+        onReady: function () { try { if (start > 3) player.seekTo(start, true); } catch (e) { } },
+        onStateChange: function (e) { if (e.data === 1) startTick(); else if (e.data === 0) finish(); else stopTick(); }
+      }
+    });
+    window.__ytPlayerObj = player;
+  });
+  window.addEventListener('pagehide', function () { if (!done) save(); }, { once: true });
+}
+
+function mp4Boot(v) {
+  const course = v.dataset.course, lesson = v.dataset.lesson;
+  const dur = Number(v.dataset.dur || 0);
+  let done = v.dataset.done === '1';
+  let lastSave = Date.now();
+  lastLessonSet(course, lesson);
+  const save = () => { lastSave = Date.now(); api.saveProgress(course, lesson, { position_seconds: Math.floor(v.currentTime || 0) }).catch(() => { }); };
+  const finish = () => { if (done) return; done = true; lessonFinish(course, lesson, Math.max(v.currentTime || 0, dur)); };
+  v.addEventListener('timeupdate', function () {
+    if (done) return;
+    const pos = v.currentTime || 0;
+    lessonUiSet(pos, dur);
+    if (dur > 0 && pos >= dur - 0.5) { finish(); return; }
+    if (Date.now() - lastSave >= 15000) save();
+  });
+  v.addEventListener('ended', finish);
+  v.addEventListener('pause', function () { if (!done) save(); });
+  window.addEventListener('pagehide', function () { if (!done) save(); }, { once: true });
+}
 
 function vidBoot(v) {
   const st = v.closest('.stage');
@@ -4656,7 +4896,9 @@ async function viewPlayer(courseId, lessonId, query) {
   const open = enrolled || pub || isAdm;
   const [lessons, prog] = await Promise.all([api.lessons(courseId), api.myProgress()]);
   if (!lessons.length) return `<div class="wrap">${lockedPanel('مفيش دروس لسه', 'المدرس لسه مضافش دروس للكورس ده.', `<a class="btn btn-p" href="#/dashboard">كورساتي</a>`)}</div>`;
-  const idx = Math.max(0, lessons.findIndex(l => l.id === lessonId));
+  const wantId = lessonId || lastLessonGet(courseId);
+  const wantIdx = wantId ? lessons.findIndex(l => l.id === wantId) : -1;
+  const idx = wantIdx >= 0 ? wantIdx : 0;
   const cur = lessons[idx];
   if (!open && !(cur && cur.is_free)) {
     if (ended) {
@@ -4675,6 +4917,7 @@ async function viewPlayer(courseId, lessonId, query) {
   const prCur = prog.find(p => p.lesson_id === cur.id) || {};
   const nextL = lessons[idx + 1], prevL = lessons[idx - 1];
   const resume = Number(prCur.position_seconds || 0);
+  const durSec = Math.round(lessonDurMin(cur) * 60);
 
   const canExam = !!(enrolled || pub || isAdm);
   const cExams = canExam ? await api.courseExams(courseId) : [];
@@ -4688,7 +4931,7 @@ async function viewPlayer(courseId, lessonId, query) {
   } else if (sel.kind === 'video') {
     const info = embedInfo(sel.url);
     if (info && info.type === 'yt') {
-      stage = `<iframe src="${info.src}${resume > 5 ? '&start=' + Math.floor(resume) : ''}" title="${esc(sel.title)}" data-yt="${info.id}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`;
+      stage = `<div id="ytbox" data-yt="${esc(info.id)}" data-course="${esc(c.id)}" data-lesson="${esc(cur.id)}" data-base="${Math.floor(resume)}" data-dur="${durSec}" data-done="${prCur.completed ? '1' : '0'}" style="width:100%;height:100%;min-height:240px;aspect-ratio:16/9;background:#000"></div>`;
     } else if (info && info.type === 'vdoc') {
       const vdR = await api.vdoOtp(info.id);
       if (vdR && vdR.otp && vdR.playbackInfo) {
@@ -4701,7 +4944,7 @@ async function viewPlayer(courseId, lessonId, query) {
     } else if (info && info.type === 'vdocurl') {
       stage = `<iframe src="${esc(info.src)}" title="${esc(sel.title)}" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
     } else if (info && info.type === 'mp4') {
-      stage = `<video id="vid" playsinline preload="metadata" poster="${posterFor(sel.title)}" data-course="${c.id}" data-lesson="${cur.id}" data-resume="${Math.floor(resume)}" src="${esc(info.src)}"></video>
+      stage = `<video id="vid" playsinline preload="metadata" poster="${posterFor(sel.title)}" data-course="${c.id}" data-lesson="${cur.id}" data-resume="${Math.floor(resume)}" data-dur="${durSec}" data-done="${prCur.completed ? '1' : '0'}" src="${esc(info.src)}"></video>
         <div class="vctl" data-vctl>
           <button type="button" class="vbtn" data-vact="play" aria-label="تشغيل">${ic('play')}</button>
           <span class="vtime" data-vtime>0:00 / 0:00</span>
@@ -4789,9 +5032,6 @@ async function viewPlayer(courseId, lessonId, query) {
         <div class="pl-tools">
           <button class="btn btn-g btn-sm" data-act="nav-lesson" data-course="${c.id}" data-lesson="${prevL ? prevL.id : ''}" ${prevL ? '' : 'disabled'}>السابق</button>
           <button class="btn btn-g btn-sm" data-act="nav-lesson" data-course="${c.id}" data-lesson="${nextL ? nextL.id : ''}" ${nextL ? '' : 'disabled'}>التالي</button>
-          ${enrolled ? `<button class="btn ${prCur.completed ? 'btn-g' : 'btn-p'} btn-sm" data-act="complete" data-course="${c.id}" data-lesson="${cur.id}" data-done="${prCur.completed ? '1' : '0'}">
-            ${ic('check')} ${prCur.completed ? 'إلغاء الإكمال' : 'علّم كمكتمل'}
-          </button>` : ''}
         </div>
       </div>
       ${(enrolled || isAdm) ? '' : `<div class="cont" style="margin-top:14px">
@@ -4799,7 +5039,7 @@ async function viewPlayer(courseId, lessonId, query) {
         <div class="tx"><small>دي حصة مجانية</small><b>اشترك عشان تفتح باقي دروس الكورس</b></div>
         <a class="btn btn-p" href="#/course/${c.id}">اشترك</a>
       </div>`}
-      ${resume > 5 && sel && sel.kind === 'video' ? `<div style="font-size:12px;color:var(--muted);margin-top:12px">${ic('clock')} هتكمل من عند ${arNum(Math.floor(resume / 60))} دقيقة ${arNum(Math.floor(resume % 60))} ثانية.</div>` : ''}
+      ${lessonTimeBlock(c.id, cur, prCur, durSec, drvInfo)}
     </div>
     <aside class="side">
       <div class="lbox">
@@ -4937,7 +5177,7 @@ async function admForumList(students, allCourses) {
         <span>${ic('grid')} ${esc(gradeShort(w.grade) || 'من غير صف')}</span>
         <span>${ic('book')} ${esc(c ? c.title : 'منتدى عام')}</span>
         <span>${ic('clock')} ${esc(socAgo(t.created_at))}</span>
-        <span>${ic('users')} ${arNum(t.replies || 0)} رد</span>
+        <span>${ic('users')} ${arCount(t.replies || 0, 'رد')}</span>
       </div>
       <div class="af-acts">
         <a class="btn btn-o btn-xs" href="#/admin/forum/${esc(t.id)}">افتح الموضوع</a>
@@ -4948,7 +5188,7 @@ async function admForumList(students, allCourses) {
   };
   return `<div class="panel">
     <div class="panel-hd">
-      <h3>المنتدى (${arNum(list.length)} موضوع)</h3>
+      <h3>المنتدى (${arCount(list.length, 'موضوع')})</h3>
       <span class="pill g">${ic('users')} كل الصفوف والكورسات</span>
     </div>
     <div class="af-list">
@@ -4988,7 +5228,7 @@ async function admForumThread(id, students, allCourses) {
         <span>${ic('grid')} ${esc(gradeShort(w.grade) || 'من غير صف')}</span>
         <span>${ic('book')} ${esc(c ? c.title : 'منتدى عام')}</span>
         <span>${ic('clock')} ${esc(socAgo(t.created_at))}</span>
-        <span>${ic('users')} ${arNum(reps.length)} رد</span>
+        <span>${ic('users')} ${arCount(reps.length, 'رد')}</span>
       </div>
       <div class="af-full">${esc(t.body)}</div>
     </div>
@@ -5012,7 +5252,7 @@ async function admForumThread(id, students, allCourses) {
     </div>
   </div>
   ${can('forum.moderate') ? `<div class="panel" style="margin-top:14px">
-    <div class="panel-hd"><h3>ردّك</h3><span class="sub">بيتنشر باسم «مدرس»</span></div>
+    <div class="panel-hd"><h3>ردّك</h3></div>
     <div class="panel-bd">
       <textarea id="fr-body" rows="3" placeholder="اكتب ردك للطالب" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font-family:inherit;font-size:13px;line-height:1.8;resize:vertical"></textarea>
       <button class="btn btn-p" style="margin-top:10px" data-act="forum-reply" data-id="${esc(t.id)}">${ic('arrow')} ابعت الرد</button>
@@ -5140,7 +5380,7 @@ async function admSuggestions() {
     </div>`;
   }).join('');
   return `<div class="panel">
-    <div class="panel-hd"><h3>مقترحات الطلبة (${arNum(list.length)})</h3><span class="sub">${arNum(open)} لسه مفتوحة</span></div>
+    <div class="panel-hd"><h3>مقترحات الطلبة (${arNum(list.length)})</h3><span class="sub">${arCount(open, { one: 'مقترح لسه مفتوح', two: 'مقترحين لسه مفتوحين', few: 'مقترحات لسه مفتوحة', many: 'مقترح لسه مفتوح' })}</span></div>
     <div class="thread-list">${list.length ? rows : '<div class="empty2"><div>مفيش مقترحات لسه.</div></div>'}</div>
   </div>`;
 }
@@ -5247,7 +5487,7 @@ async function viewAdmin(tab, query, sub) {
     </div>`;
 
   if (!tabs.some(function (t) { return t[0] === tab; })) {
-    return `<div class="wrap adm">${head}${lockedPanel('الصفحة دي مش متاحة لحسابك', 'محتاج صلاحية من المالك عشان تفتحها. كلّم أ. حجازي لو محتاجها.', `<a class="btn btn-p" href="#/admin">لوحة التحكم</a>`)}</div>`;
+    return `<div class="wrap adm">${head}${lockedPanel('الصفحة دي مش متاحة لحسابك', 'محتاج صلاحية من المالك عشان تفتحها.', `<a class="btn btn-p" href="#/admin">لوحة التحكم</a>`)}</div>`;
   }
 
   const [grades, allCourses, students, counts] = await Promise.all([api.grades(), api.allCourses(), api.students(), api.lessonCounts()]);
@@ -5318,7 +5558,7 @@ async function viewAdmin(tab, query, sub) {
         <thead><tr><th></th><th>الكورس</th><th>الصف</th><th>المسار</th><th>السعر</th><th>الحالة</th><th></th></tr></thead>
         <tbody>${allCourses.map(c => `<tr>
           <td><div class="mini-cv">${coverHtml(c)}</div></td>
-          <td><div class="nm">${esc(c.title)}</div><div class="sub">${arNum(counts[c.id] || 0)} درس</div></td>
+          <td><div class="nm">${esc(c.title)}</div><div class="sub">${arCount(counts[c.id] || 0, 'درس')}</div></td>
           <td class="sub">${esc(gradeShort(c.grade_id))}</td>
           <td><span class="pill ${c.track === 'azhar' ? 'gold' : 'g'}">${esc(TRACK_LABEL[c.track] || 'عام')}</span></td>
           <td class="num">${money(c.price)} <span class="sub">ج.م</span></td>
@@ -5346,20 +5586,21 @@ async function viewAdmin(tab, query, sub) {
         ${(c && can('lessons.edit')) ? `<button class="btn btn-p btn-sm" data-act="lesson-new" data-course="${c.id}">${ic('plus')} درس جديد</button>` : ''}
       </div>
       <div class="tbl-wrap"><table class="tbl">
-        <thead><tr><th>#</th><th>الدرس</th><th>العناصر</th><th></th></tr></thead>
+        <thead><tr><th>#</th><th>الدرس</th><th>المدة</th><th>العناصر</th><th></th></tr></thead>
         <tbody>${lessons.map((l, i) => {
           const n = items.filter(x => x.lesson_id === l.id).length;
           return `<tr>
             <td class="sub num">${arNum(i + 1)}</td>
             <td><div class="nm">${esc(l.title)}</div></td>
-            <td class="sub">${arNum(n)} عنصر</td>
+            <td class="sub">${Number(l.duration_min) > 0 ? arCount(Number(l.duration_min), 'دقيقة') : '—'}</td>
+            <td class="sub">${arCount(n, 'عنصر')}</td>
             <td>${actsRow([
               can('lessons.edit') ? `<button class="btn btn-o btn-xs" data-act="items" data-lesson="${l.id}" data-course="${c.id}">${ic('grid')} العناصر</button>` : '',
               can('lessons.edit') ? `<button class="btn btn-g btn-xs" data-act="lesson-edit" data-id="${l.id}" data-course="${c.id}">${ic('edit')}</button>` : '',
               can('lessons.delete') ? `<button class="btn btn-d btn-xs" data-act="lesson-del" data-id="${l.id}">${ic('trash')}</button>` : ''
             ])}</td>
           </tr>`;
-        }).join('') || '<tr><td colspan="4" style="color:var(--muted)">مفيش دروس في الكورس ده.</td></tr>'}</tbody>
+        }).join('') || '<tr><td colspan="5" style="color:var(--muted)">مفيش دروس في الكورس ده.</td></tr>'}</tbody>
       </table></div>
     </div>
 `;
@@ -5407,7 +5648,7 @@ async function viewAdmin(tab, query, sub) {
     const pct = (r) => r.lessons_total ? Math.round(r.lessons_done / r.lessons_total * 100) : 0;
     body = `<div class="panel">
       <div class="panel-hd"><h3>متابعة الطلبة (${arNum(rows.length)})</h3>${stuSearchBox('follow')}
-        <span class="pill gold">${arNum(stale.length)} محتاج متابعة</span></div>
+        <span class="pill gold">${arCount(stale.length, { one: 'محتاج متابعة', few: 'محتاجين متابعة', many: 'محتاج متابعة' })}</span></div>
       <div class="tbl-wrap"><table class="tbl">
         <thead><tr><th>الطالب</th><th>ولي الأمر</th><th>التقدم</th><th>الحالة</th></tr></thead>
         <tbody>${rows.map(r => {
@@ -5436,13 +5677,13 @@ async function viewAdmin(tab, query, sub) {
           <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
             <div style="min-width:0">
               <div class="nm" style="font-size:14px">${esc(e.title)}</div>
-              <div class="sub" style="margin-top:4px">${esc(examAudienceLabel(e))} · ${e.duration_minutes ? arNum(e.duration_minutes) + ' دقيقة' : 'من غير وقت'}</div>
+              <div class="sub" style="margin-top:4px">${esc(examAudienceLabel(e))} · ${e.duration_minutes ? arCount(e.duration_minutes, 'دقيقة') : 'من غير وقت'}</div>
             </div>
             <div style="display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end">${e.is_published ? '<span class="pill g">ظاهر</span>' : '<span class="pill mut">مخفي</span>'}${e.course_id ? '' : '<span class="pill red">مش مربوط بكورس</span>'}${(lmap[e.id] && lmap[e.id].lesson_title) ? `<span class="pill">${esc(lmap[e.id].lesson_title)}</span>` : ''}</div>
           </div>
           <div class="sub num" style="margin-top:9px;display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12.5px">
-            <span>${arNum(e.questions_count)} سؤال</span>
-            <span>${arNum(Number(e.total_marks) || 0)} درجة</span>
+            <span>${arCount(e.questions_count, 'سؤال')}</span>
+            <span>${arCount(Number(e.total_marks) || 0, 'درجة')}</span>
             <span>سلّموا ${arNum(e.attempts_count)}</span>
             <span>المتوسط ${e.attempts_count ? arNum(Number(e.avg_score) || 0) : '—'}</span>
           </div>
@@ -5628,12 +5869,11 @@ function pmCard() {
   const owner = !!m.is_owner;
   const n = pmPerms(m).length;
   return `<div class="pm-main-hd">
-      <div><b>${esc(m.full_name || 'بدون اسم')}</b><i>${owner ? 'المالك — كل الصلاحيات مفتوحة عليه' : (n ? arNum(n) + ' صلاحية' : 'مفيش صلاحيات')}</i></div>
+      <div><b>${esc(m.full_name || 'بدون اسم')}</b><i>${owner ? 'المالك — كل الصلاحيات مفتوحة عليه' : (n ? arCount(n, 'صلاحية') : 'مفيش صلاحيات')}</i></div>
       <span class="pm-av lg${owner ? ' own' : ''}">${esc(initials(m.full_name))}</span>
     </div>
     <div class="pm-grid">${pmBoxes(m)}</div>
     <div class="pm-ft">
-      <div class="pm-hint">${owner ? 'حساب المالك مينفعش تتشال منه صلاحية إدارة الأدمنز.' : 'اللي مش متعلم عليه مش هيشوف الصفحة ولا يقدر يعملها.'}</div>
       <div class="pm-btns">
         <button class="btn btn-p" type="button" data-act="pm-save">حفظ</button>
         <button class="btn btn-g" type="button" data-act="pm-reset">إلغاء</button>
@@ -5683,7 +5923,6 @@ async function admPermissions() {
     PM_SEL = own ? own.id : null;
   }
   return `<div class="pm-hd">
-      <p>حدد لكل أدمن إيه اللي يقدر يعمله. اللي مش متعلم عليه مش هيشوفه ولا يقدر يعمله.</p>
       <button class="btn pm-add" type="button" data-act="pm-new">${ic('plus')} ضيف أدمن</button>
     </div>
     ${err ? `<div class="pm-note bad">${ic('alert')}<span>${esc(err)}</span></div>` : ''}
@@ -5713,7 +5952,7 @@ function staffPassForm(p) {
 function staffForm() {
   openModal(`<div class="mbox-hd"><h3>ضيف أدمن</h3><button class="mbox-x" type="button" onclick="closeModal()">${ic('close')}</button></div>
     <form data-form="staff" novalidate>
-      <div class="pm-modal-hint">عندك حساب بالرقم ده قبل كده؟ <button class="pm-act" type="button" data-act="staff-promote">رقّيه أدمن بالصلاحيات اللي تحت</button></div>
+      <div class="pm-modal-hint"><button class="pm-act" type="button" data-act="staff-promote">رقّيه أدمن بالصلاحيات اللي تحت</button></div>
       <div class="field"><label for="st-name">الاسم</label><input class="input" id="st-name" name="name" type="text" autocomplete="off" placeholder="اسم الأدمن بالكامل"></div>
       <div class="field"><label for="st-phone">الموبايل</label><input class="input" id="st-phone" name="phone" type="tel" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right"></div>
       <div class="field"><label for="st-pass">كلمة المرور</label><input class="input" id="st-pass" name="password" type="password" autocomplete="new-password" placeholder="6 حروف على الأقل" dir="ltr" style="text-align:right"></div>
@@ -5758,10 +5997,10 @@ function bulkDeleteForm() {
   const rows = (SALES_ROWS || []).filter(x => SALES_SEL.has(x.id));
   if (!rows.length) { toast('اختار اشتراك الأول'); return; }
   const live = rows.filter(x => enrActive(x));
-  openModal(`<div class="mbox-hd"><h3>حذف ${arNum(rows.length)} اشتراك</h3><button class="mbox-x" type="button" data-act="modal-close">${ic('close')}</button></div>
+  openModal(`<div class="mbox-hd"><h3>حذف ${arCount(rows.length, 'اشتراك')}</h3><button class="mbox-x" type="button" data-act="modal-close">${ic('close')}</button></div>
     <div style="font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:10px">
       ${live.length
-      ? `في ${arNum(live.length)} طالب متفعل عنده الكورس دلوقتي. الاشتراك هيتشال منهم خالص، شيل العلامة من أي حد مش عايز تحذفه.`
+      ? `في ${arCount(live.length, { one: 'طالب عنده', two: 'طالبين عندهم', few: 'طلاب عندهم', many: 'طالب عنده' })} الكورس مفتوح دلوقتي. الاشتراك هيتشال منهم خالص، شيل العلامة من أي حد مش عايز تحذفه.`
       : 'مفيش طالب متفعل عنده كورس في الاختيار ده.'}
     </div>
     <label class="bulk-row bulk-all"><input type="checkbox" data-act="bulk-all" checked><span class="binfo"><b>تحديد الكل</b></span></label>
@@ -5789,8 +6028,7 @@ function filePaneHtml(url, title) {
   const u = String(url || '');
   return `<div class="panel"><div class="panel-bd" style="text-align:center;padding:26px 16px">
       <div style="font-size:14px;font-weight:800;color:var(--maroon);margin-bottom:6px">${esc(title || 'الملف')}</div>
-      <div style="font-size:12.5px;color:var(--muted);margin-bottom:16px">تقدر تفتح الملف أو تنزّله على جهازك.</div>
-      <div class="cpane-file" style="justify-content:center">
+        <div class="cpane-file" style="justify-content:center">
         <a class="btn btn-p" href="${esc(u)}" target="_blank" rel="noopener">${ic('external')} افتح الملف</a>
         <a class="btn btn-gold" href="${esc(u)}" download>${ic('download')} نزّل الملف</a>
       </div>
@@ -5834,7 +6072,7 @@ function courseScheduleForm() {
   const cc = COURSE_CACHE; if (!cc) return;
   const c = cc.c, outline = cc.outline || [];
   openModal(`<div class="mbox-hd"><h3>جدول الكورس</h3><button class="mbox-x" type="button" data-act="modal-close">${ic('close')}</button></div>
-    <div style="font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:12px">${esc(c.title)}${c.starts_on ? ' · بيبدأ ' + esc(fmtDate(c.starts_on)) : ''} · ${arNum(outline.length)} درس</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:12px">${esc(c.title)}${c.starts_on ? ' · بيبدأ ' + esc(fmtDate(c.starts_on)) : ''} · ${arCount(outline.length, 'درس')}</div>
     <div class="bulk-list">${outline.map((l, i) => `<div class="bulk-row" style="cursor:default">
         <span class="n" style="width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:rgba(var(--ink),.06);border:1px solid var(--line);font-size:12px;color:var(--txt2);font-weight:700;flex:none">${arNum(i + 1)}</span>
         <span class="binfo"><b>${esc(l.title)}</b></span>
@@ -5855,9 +6093,6 @@ function expiryForm(id, cur) {
 function passwordForm(p) {
   const nm = esc(p.full_name || '');
   openModal(`<div class="mbox-hd"><h3>كلمة مرور الطالب</h3><button class="mbox-x" type="button" onclick="closeModal()">${ic('close')}</button></div>
-    <div style="font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:14px">
-      <b style="color:var(--txt2)">${nm}</b> — كلمة المرور بتتغيّر من هنا بس. الطالب ملهوش شاشة يغيّر منها، ولو نسيها انت اللي بتعملها واحدة جديدة.
-    </div>
     <div class="field"><label for="pwval">كلمة المرور الجديدة <span style="color:var(--muted2);font-weight:400">(6 حروف على الأقل)</span></label>
       <input class="input" id="pwval" name="password" dir="ltr" autocomplete="off" spellcheck="false"
         style="text-align:left;font-family:ui-monospace,Menlo,monospace;letter-spacing:1.5px;font-size:16px"
@@ -5964,6 +6199,10 @@ function lessonForm(l, courseId) {
       <div class="field"><label>اسم الدرس</label><input class="input" name="title" value="${esc(l.title)}" placeholder="مثال: الدرس الأول — النهايات والاتصال" required></div>
       <div class="field"><label>الترتيب</label><input class="input num" name="sort" type="number" min="1" value="${esc(l.sort || 1)}"></div>
       <div class="field">
+        <label>مدة الدرس بالدقايق</label>
+        <input class="input num" name="duration_min" type="number" min="1" max="600" value="${esc(lessonDurMin(l))}" placeholder="${LESSON_DEFAULT_MIN}">
+      </div>
+      <div class="field">
         <label>الحصة دي مجانية؟</label>
         <label class="switch" style="min-height:24px"><input type="checkbox" name="is_free" ${l.is_free ? 'checked' : ''}><span class="track"></span><span>أي طالب يفتحها من غير ما يشتري الكورس</span></label>
       </div>
@@ -6002,7 +6241,7 @@ async function quizForm(it, lessonId) {
   const list = all.filter(e => e.course_id === EDIT.itemsCourse);
   if (!list.length) {
     openModal(`<div class="mbox-hd"><h3>إضافة كويز</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
-      <div class="panel-bd" style="font-size:13px;color:var(--muted);line-height:2">مفيش امتحانات في الكورس ده لسه. اعمل امتحان الأول من «الامتحانات» في لوحة التحكم.</div>
+      <div class="panel-bd" style="font-size:13px;color:var(--muted);line-height:2">مفيش امتحانات في الكورس ده لسه.</div>
       <div class="mbox-ft"><button class="btn btn-g" type="button" onclick="closeModal()">تمام</button></div>`);
     return;
   }
@@ -6312,7 +6551,7 @@ async function viewForum() {
     </div>
     <div class="dash-grid" style="grid-template-columns:1.55fr 1fr">
       <section class="dcard">
-        <div class="dcard-hd"><div><div class="k">النقاشات</div><h3>${arNum(list.length)} موضوع</h3></div></div>
+        <div class="dcard-hd"><div><div class="k">النقاشات</div><h3>${arCount(list.length, 'موضوع')}</h3></div></div>
         <div class="thread-list">
           ${list.length ? list.map(t => `<a class="thread" href="#/thread/${t.id}">
             <span class="tav">${esc(initials(t.author_name || 'طالب'))}</span>
@@ -6363,7 +6602,7 @@ async function viewThread(id) {
       </div>
       <p class="thread-body">${esc(t.body)}</p>
     </section>
-    <div class="dcard-hd" style="margin:4px 0 0"><div><div class="k">الردود</div><h3>${arNum(d.replies.length)} رد</h3></div></div>
+    <div class="dcard-hd" style="margin:4px 0 0"><div><div class="k">الردود</div><h3>${arCount(d.replies.length, 'رد')}</h3></div></div>
     <div class="thread-list">
       ${d.replies.map(r => `<div class="reply${r.is_teacher ? ' teacher' : ''}">
         <span class="tav sm">${r.is_teacher ? ic('crown') : esc(initials(r.author_name || 'طالب'))}</span>
@@ -6390,7 +6629,7 @@ async function viewQBank() {
       <h1>البنك بتاعي</h1>
     </div>
     <div class="chips">
-      <span class="chip on">${ic('book')} ${arNum(list.length)} سؤال محفوظ</span>
+      <span class="chip on">${ic('book')} ${arCount(list.length, { one: 'سؤال محفوظ', two: 'سؤالين محفوظين', few: 'أسئلة محفوظة', many: 'سؤال محفوظ' })}</span>
       <a class="chip" href="#/dashboard">${ic('book')} افتح كورسك واحفظ من امتحاناته</a>
     </div>
     ${list.length ? `<div class="qbank-list">${list.map(q => `<article class="q-saved">
@@ -6417,13 +6656,13 @@ async function viewMistakes() {
       <h1>مراجعة أخطائي</h1>
     </div>
     <div class="stats">
-      <div class="stat"><span class="ic">${ic('alert')}</span><div><b class="num">${arNum(open.length)}</b><small>سؤال محتاج مراجعة</small></div></div>
-      <div class="stat"><span class="ic">${ic('checkCircle')}</span><div><b class="num">${arNum(list.length - open.length)}</b><small>سؤال راجعته</small></div></div>
+      <div class="stat"><span class="ic">${ic('alert')}</span><div><b class="num">${arNum(open.length)}</b><small>${arNoun(open.length, { one: 'سؤال محتاج مراجعة', two: 'سؤالين محتاجين مراجعة', few: 'أسئلة محتاجة مراجعة', many: 'سؤال محتاج مراجعة' })}</small></div></div>
+      <div class="stat"><span class="ic">${ic('checkCircle')}</span><div><b class="num">${arNum(list.length - open.length)}</b><small>${arNoun(list.length - open.length, { one: 'سؤال راجعته', two: 'سؤالين راجعتهم', few: 'أسئلة راجعتها', many: 'سؤال راجعته' })}</small></div></div>
       <div class="stat"><span class="ic">${ic('chart')}</span><div><b class="num">${arNum(list.length)}</b><small>إجمالي أخطاءك</small></div></div>
     </div>
     ${(open.length || list.length) ? `<section class="dcard pq-card">
       <div class="dcard-hd"><div><div class="k">امتحان خاص بيك</div><h3>راجع غلطاتك في امتحان لوحدك</h3></div></div>
-      <div class="chips" id="pqCounts">${pqCounts.map((c, i) => `<button class="chip${i === 0 ? ' on' : ''}" data-act="pq-count" data-n="${c}">${arNum(c)} سؤال</button>`).join('')}</div>
+      <div class="chips" id="pqCounts">${pqCounts.map((c, i) => `<button class="chip${i === 0 ? ' on' : ''}" data-act="pq-count" data-n="${c}">${arCount(c, 'سؤال')}</button>`).join('')}</div>
       <button class="btn btn-p" data-act="pq-start" data-n="${pqCounts[0]}">${ic('arrow')} ابدأ الامتحان</button>
     </section>` : ''}
     ${list.length ? `<div class="qbank-list">${list.map(m => `<article class="q-saved ${m.resolved ? 'done' : ''}">
@@ -6458,7 +6697,7 @@ async function viewSuggestions() {
         <button class="btn btn-p btn-block" style="margin-top:10px" data-act="sug-send">${ic('arrow')} ابعت الرسالة</button>
       </section>
       <section class="dcard">
-        <div class="dcard-hd"><div><div class="k">آخر رسائلك</div><h3>${arNum(list.length)} رسالة</h3></div></div>
+        <div class="dcard-hd"><div><div class="k">آخر رسائلك</div><h3>${arCount(list.length, 'رسالة')}</h3></div></div>
         <div class="thread-list">
           ${list.length ? list.map(x => `<div class="sug-row">
             <b>${esc((SUG_KINDS.find(k => k[0] === x.kind) || [0, 'رسالة'])[1])}</b>
@@ -6522,12 +6761,12 @@ async function viewPractice(n) {
     ${back}
     <div class="phead">
       <h1>امتحان خاص بيك</h1>
-      <p class="dsc">${arNum(items.length)} سؤال من غلطاتك · ${arNum(total)} درجة · من غير وقت.</p>
+      <p class="dsc">${arCount(items.length, 'سؤال')} من غلطاتك · ${arCount(total, 'درجة')} · من غير وقت.</p>
     </div>
     <div id="pqResult"></div>
     <form id="pqForm" onsubmit="return false">
       ${items.map((m, i) => `<div class="qcard pqitem" data-id="${esc(String(m.question_id))}" data-correct="${Number(m.correct)}" data-marks="${Number(m.marks || 1)}">
-        <div class="qm">سؤال ${arNum(i + 1)} · ${arNum(Number(m.marks || 1))} درجة${m.exam_title ? ' · ' + esc(m.exam_title) : ''}</div>
+        <div class="qm">سؤال ${arNum(i + 1)} · ${arCount(Number(m.marks || 1), 'درجة')}${m.exam_title ? ' · ' + esc(m.exam_title) : ''}</div>
         <div class="qt">${esc(m.qtext)}</div>
         ${(m.options || []).map((o, k) => `<label class="qopt"><input type="radio" name="pq-${esc(String(m.question_id))}" value="${k}"><b>${arNum(k + 1)}</b><span>${esc(o)}</span></label>`).join('')}
       </div>`).join('')}
@@ -6672,7 +6911,7 @@ document.addEventListener('click', async (e) => {
       if (!cards.length) return;
       let missing = 0;
       cards.forEach(c => { if (!c.querySelector('input[type="radio"]:checked')) missing++; });
-      if (missing) { toast('فيه ' + arNum(missing) + ' سؤال لسه مجاوبتش عليه'); return; }
+      if (missing) { toast('فيه ' + arCount(missing, { one: 'سؤال لسه مجاوبتش عليه', two: 'سؤالين لسه مجاوبتش عليهم', few: 'أسئلة لسه مجاوبتش عليهم', many: 'سؤال لسه مجاوبتش عليه' })); return; }
       el.disabled = true;
       let score = 0, total = 0;
       const upd = [];
@@ -7148,7 +7387,7 @@ document.addEventListener('click', async (e) => {
       closeModal();
       ids.forEach(i => SALES_SEL.delete(i));
       toast(ok
-        ? ('اتمسح ' + arNum(ok) + ' اشتراك' + (bad ? ' · فشل ' + arNum(bad) : ''))
+        ? ('اتمسح ' + arCount(ok, 'اشتراك') + (bad ? ' · فشل ' + arNum(bad) : ''))
         : ('مقدرتش أحذف' + (firstErr ? ' — ' + firstErr : '')));
       render(); return;
     }
@@ -7280,7 +7519,7 @@ document.addEventListener('submit', async (e) => {
       await api.saveCourse(c); closeModal(); toast('الكورس اتحفظ'); render(); return;
     }
     if (kind === 'lesson') {
-      await api.saveLesson({ id: fd.id || null, course_id: fd.course_id, title: fd.title, sort: fd.sort, is_free: !!fd.is_free });
+      await api.saveLesson({ id: fd.id || null, course_id: fd.course_id, title: fd.title, sort: fd.sort, is_free: !!fd.is_free, duration_min: fd.duration_min });
       closeModal(); toast('الدرس اتحفظ'); render(); return;
     }
     if (kind === 'item') {
@@ -7373,7 +7612,7 @@ async function examForm(e) {
         ${courses.length ? `<select class="input" name="course_id" onchange="examLessonFill(this.value)">
           <option value="" disabled ${cid ? '' : 'selected'}>اختار الكورس</option>
           ${courses.map(c => `<option value="${esc(c.id)}" ${cid === c.id ? 'selected' : ''}>${esc(c.title)}</option>`).join('')}
-        </select>` : `<div class="sub" style="line-height:2">مفيش كورسات لسه. اعمل كورس من تاب الكورسات الأول.</div>`}
+        </select>` : `<div class="sub" style="line-height:2">مفيش كورسات لسه.</div>`}
         ${(e && !x.course_id && courses.length) ? `<div class="sub" style="line-height:1.9;margin-top:5px;color:var(--red)">الامتحان ده مش مربوط بكورس — اختار الكورس الصح.</div>` : ''}
       </div>
       <div class="field"><label>الدرس (اختياري)</label>
@@ -7399,7 +7638,7 @@ async function examQuestionsModal(examId, examTitle) {
   openModal(`<div class="mbox-hd"><h3>أسئلة: ${esc(examTitle || '')}</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
     <div style="max-height:56vh;overflow:auto;margin-bottom:12px">
       ${qs.length ? qs.map((q, i) => `<div class="qcard">
-        <div class="qm">سؤال ${arNum(i + 1)} · ${arNum(Number(q.marks))} درجة</div>
+        <div class="qm">سؤال ${arNum(i + 1)} · ${arCount(Number(q.marks), 'درجة')}</div>
         ${q.image_url ? `<div class="qimg sm"><img src="${esc(q.image_url)}" alt="" loading="lazy">${q.img_title ? `<div class="qimg-t">${esc(q.img_title)}</div>` : ''}</div>` : ''}
         <div class="qt">${esc(q.qtext)}</div>
         ${(q.options || []).map((o, k) => `<div class="qopt ${Number(q.correct) === k ? 'ok' : ''}"><b>${arNum(k + 1)}</b><span>${esc(o)}</span>${Number(q.correct) === k ? '<span style="margin-inline-start:auto;color:var(--green);font-size:11px;font-weight:700">الصح</span>' : ''}</div>`).join('')}
@@ -7411,7 +7650,7 @@ async function examQuestionsModal(examId, examTitle) {
     </div>
     <div class="mbox-ft">
       <button class="btn btn-g" type="button" onclick="closeModal()">إغلاق</button>
-      ${can('exams.edit') ? `<button class="btn btn-p" type="button" data-act="q-new" data-exam="${esc(examId)}" data-name="${esc(examTitle || '')}">${ic('plus')} سؤال جديد (${arNum(total)} درجة)</button>` : ''}
+      ${can('exams.edit') ? `<button class="btn btn-p" type="button" data-act="q-new" data-exam="${esc(examId)}" data-name="${esc(examTitle || '')}">${ic('plus')} سؤال جديد (${arCount(total, 'درجة')})</button>` : ''}
     </div>`);
 }
 
@@ -7488,10 +7727,10 @@ async function examResultsModal(examId, title) {
     const h = Math.floor(t / 3600);  t -= h * 3600;
     const m = Math.floor(t / 60);
     const parts = [];
-    if (d) parts.push(arNum(d) + ' يوم');
-    if (h) parts.push(arNum(h) + ' ساعة');
-    if (m) parts.push(arNum(m) + ' دقيقة');
-    if (!parts.length) parts.push(arNum(Math.round(Number(v))) + ' ثانية');
+    if (d) parts.push(arCount(d, 'يوم'));
+    if (h) parts.push(arCount(h, 'ساعة'));
+    if (m) parts.push(arCount(m, 'دقيقة'));
+    if (!parts.length) parts.push(arCount(Math.round(Number(v)), 'ثانية'));
     return parts.join(' و');
   };
   openModal(`<div class="mbox-hd"><h3>نتائج: ${esc(title || '')}</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
@@ -7515,7 +7754,7 @@ async function examResultsModal(examId, title) {
         <td class="sub" dir="ltr" style="min-width:78px;text-align:center">${r.at ? esc(fmtClock(r.at)) : '—'}</td></tr>`;
       }).join('') || '<tr><td colspan="7" style="color:var(--muted)">لسه محدش سلّم الامتحان.</td></tr>'}</tbody></table>
     </div>
-    <div class="mbox-ft"><span class="sub" style="margin-inline-end:auto">${arNum(rows.length)} تسليم${rows.length ? ' · المتوسط ' + arNum(avg) : ''}</span><button class="btn btn-g" type="button" onclick="closeModal()">إغلاق</button></div>`, 'wide');
+    <div class="mbox-ft"><span class="sub" style="margin-inline-end:auto">${arCount(rows.length, 'تسليم')}${rows.length ? ' · المتوسط ' + arNum(avg) : ''}</span><button class="btn btn-g" type="button" onclick="closeModal()">إغلاق</button></div>`, 'wide');
   stuSearchRestore();
 }
 
@@ -7569,10 +7808,9 @@ function examMissingShow(nums) {
   const msg = document.getElementById('examMissingMsg');
   if (!box || !msg) return;
   const n = nums.length;
-  const words = n === 1 ? 'سؤال واحد مش محلول'
-    : n === 2 ? 'سؤالين مش محلولين'
-      : n <= 10 ? arNum(n) + ' أسئلة مش محلولة'
-        : arNum(n) + ' سؤال مش محلول';
+  const words = n <= 2
+    ? arForm(n, { one: 'سؤال واحد مش محلول', two: 'سؤالين مش محلولين' })
+    : arCount(n, { few: 'أسئلة مش محلولة', many: 'سؤال مش محلول' });
   const head = nums.slice(0, 8).map(arNum).join('، ') + (n > 8 ? '، و' + arNum(n - 8) + ' غيرهم' : '');
   msg.textContent = 'فاضل ' + words + ': ' + head + '. ' + (n === 1 ? 'حلّه' : 'حلّهم كلهم') + ' وبعدين اضغط «سلّم الامتحان».';
   box.style.display = '';
@@ -7615,7 +7853,7 @@ function examQSet(idx, scroll) {
   const pos = document.getElementById('examQPos');
   if (pos) pos.textContent = 'سؤال ' + arNum(i + 1) + ' من ' + arNum(n);
   const mk = document.getElementById('examQMk');
-  if (mk) mk.textContent = arNum(Number(cards[i].dataset.marks) || 0) + ' درجة';
+  if (mk) mk.textContent = arCount(Number(cards[i].dataset.marks) || 0, 'درجة');
   document.querySelectorAll('[data-act="q-jump"]').forEach((b, k) => b.classList.toggle('cur', k === i));
   const pv = document.getElementById('examPrevBtn');
   if (pv) pv.disabled = i <= 0;
@@ -7858,7 +8096,7 @@ async function viewExam(id) {
   });
   return `<div class="wrap">
     ${(COURSE_OPEN && COURSE_OPEN.kind === 'exam') ? '' : `<a class="link" href="${ex.course_id ? '#/course/' + esc(ex.course_id) : '#/dashboard'}" style="display:inline-block;margin-bottom:12px">→ ${ex.course_id ? 'رجوع للكورس' : 'رجوع لكورساتي'}</a>`}
-    <div class="examh" style="max-width:672px;margin-inline:auto"><h1 style="font-size:20px">${esc(ex.title)}</h1><span class="pill g">${arNum(qs.length)} سؤال · ${arNum(total)} درجة</span></div>
+    <div class="examh" style="max-width:672px;margin-inline:auto"><h1 style="font-size:20px">${esc(ex.title)}</h1><span class="pill g">${arCount(qs.length, 'سؤال')} · ${arCount(total, 'درجة')}</span></div>
     ${ex.description ? `<p class="sub" style="max-width:672px;margin-inline:auto;margin-bottom:14px;line-height:2">${esc(ex.description)}</p>` : ''}
     ${ex.my_at ? `<div class="panel" style="max-width:672px;margin-inline:auto;margin-bottom:14px"><div class="panel-bd" style="font-size:12.5px;color:var(--muted);line-height:2;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <span>عندك محاولة قبل كده بدرجة <b style="color:var(--gold)">${arNum(Number(ex.my_score))}</b> من ${arNum(Number(ex.my_total))}.</span>
@@ -7874,7 +8112,7 @@ async function viewExam(id) {
       </div>` : ''}
       <div class="examcd-info">
         <span class="examqpos" id="examQPos">سؤال ${arNum(1)} من ${arNum(qs.length)}</span>
-        <span class="examqmk" id="examQMk">${arNum(Number(qs[0].marks))} درجة</span>
+        <span class="examqmk" id="examQMk">${arCount(Number(qs[0].marks), 'درجة')}</span>
       </div>
     </div>
     <div class="panel" id="examMissing" style="display:none;margin:0 0 12px;border-color:rgba(var(--redRgb),.45)">
@@ -7947,7 +8185,7 @@ async function viewExamReview(id) {
         const skip = r.chosen === null || r.chosen === undefined;
         return `<div class="qcard">
           <div class="qm" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <span>سؤال ${arNum(i + 1)} · ${arNum(Number(r.marks) || 0)} درجة</span>
+            <span>سؤال ${arNum(i + 1)} · ${arCount(Number(r.marks) || 0, 'درجة')}</span>
             <span class="pill ${ok ? 'g' : (skip ? 'mut' : 'red')}">${ok ? 'صح' : (skip ? 'مش مجاوب' : 'غلط')}</span>
           </div>
           <div class="qt">${esc(r.qtext)}</div>
@@ -8026,6 +8264,7 @@ async function route() {
 
 async function render() {
   const t = ++RTOKEN;
+  lessonTimerStop();
   const { path } = parseHash();
   if (api.session && (path === '/login' || path === '/signup') && !window.__authRedirect) {
     window.__authRedirect = true;
@@ -8056,22 +8295,16 @@ async function render() {
     stuSearchRestore();
     brandLogos();
     window.scrollTo(0, 0);
+    const lt = document.querySelector('[data-lesson-timer]');
+    const yt = document.getElementById('ytbox');
     const v = document.getElementById('vid');
+    if (yt) ytBoot(yt);
+    else if (v) mp4Boot(v);
+    else if (lt) lessonTimerBoot({ courseId: lt.dataset.course, lessonId: lt.dataset.lesson, base: Number(lt.dataset.base || 0), dur: Number(lt.dataset.dur || 0), completed: lt.dataset.done === '1' });
     if (v) {
       v.addEventListener('loadedmetadata', () => {
         const start = Number(v.dataset.resume || 0);
-        if (start > 5 && start < v.duration - 3) v.currentTime = start;
-      });
-      let last = 0;
-      v.addEventListener('timeupdate', () => {
-        const now = Date.now();
-        if (now - last < 10000) return;
-        last = now;
-        if (!v.duration) return;
-        api.saveProgress(v.dataset.course, v.dataset.lesson, { position_seconds: Math.floor(v.currentTime) }).catch(() => { });
-      });
-      v.addEventListener('ended', () => {
-        api.saveProgress(v.dataset.course, v.dataset.lesson, { completed: true, position_seconds: 0 }).catch(() => { });
+        if (start > 3 && (!v.duration || start < v.duration - 3)) v.currentTime = start;
       });
       vidBoot(v);
     }
@@ -8261,7 +8494,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-25-c';
+  var BUILD = '2026-12-25-g';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
