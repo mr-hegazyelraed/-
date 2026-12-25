@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-25-ao-->
+<!--BUILD:2026-12-25-ap-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -3084,7 +3084,7 @@ const api = {
           id: e.id, title: e.title, description: e.description, course_id: e.course_id,
           course_title: c ? c.title : '', grade_id: e.grade_id || null,
           grade_name: (this.demo.grades.find(g => g.id === e.grade_id) || {}).name || '',
-          duration_minutes: e.duration_minutes, is_published: e.is_published,
+          duration_minutes: e.duration_minutes, is_published: e.is_published, attempts_allowed: Number(e.attempts_allowed) || 0,
           questions_count: qs.length, total_marks: qs.reduce((t, q) => t + Number(q.marks), 0),
           attempts_count: at.length,
           avg_score: at.length ? Math.round(at.reduce((t, a) => t + Number(a.score), 0) / at.length * 10) / 10 : 0
@@ -3094,6 +3094,28 @@ const api = {
     const { data, error } = await this.sb.rpc('admin_exams');
     if (error) throw error;
     return data || [];
+  },
+  async examAttemptsAllowed(examId) {
+    if (this.mode !== 'live' || !this.sb || !examId) return null;
+    try {
+      const { data, error } = await this.sb.from('exams').select('attempts_allowed').eq('id', examId).maybeSingle();
+      if (error || !data) return null;
+      return Number(data.attempts_allowed) || 0;
+    } catch (e) { return null; }
+  },
+  async lessonOpen(lessonId) {
+    if (this.mode !== 'live' || !this.sb || !lessonId) return { allowed: true, used: 0, limit: 0, extra: 0 };
+    try {
+      const r = await this.sb.rpc('lesson_open', { p_lesson: lessonId });
+      if (r && r.data && typeof r.data.allowed === 'boolean') return r.data;
+    } catch (e) { }
+    return { allowed: true, used: 0, limit: 0, extra: 0 };
+  },
+  async grantLessonOpens(studentId, lessonId, extra) {
+    if (this.mode !== 'live' || !this.sb) throw new Error('مش متاح دلوقتي');
+    const r = await this.sb.rpc('admin_grant_lesson_opens', { p_student: studentId, p_lesson: lessonId, p_extra: Number(extra) || 0 });
+    if (r.error) throw new Error(arDbError(r.error.message));
+    return r.data;
   },
   async adminExamSave(e) {
     if (this.mode === 'demo') {
@@ -3110,6 +3132,10 @@ const api = {
     });
     if (error) throw error;
     const targetId = data || e.id;
+    if (targetId && e.attempts_allowed !== undefined) {
+      const { error: ea } = await this.sb.from('exams').update({ attempts_allowed: Math.max(0, Number(e.attempts_allowed) || 0) }).eq('id', targetId);
+      if (ea && !(ea.code === '42703' || ea.code === 'PGRST204' || /attempts_allowed/i.test(ea.message || ''))) throw ea;
+    }
     if (targetId && e.lesson_id !== undefined) {
       const { data: ld, error: e2 } = await this.sb.from('exams').update({ lesson_id: e.lesson_id || null }).eq('id', targetId).select('id');
       if (e2) throw e2;
@@ -3665,14 +3691,23 @@ const api = {
       else { l.id = 'l' + uid(); this.demo.lessons.push(l); }
       this.demoPersist(); return l;
     }
-    const row = { course_id: l.course_id, title: l.title, sort: Number(l.sort) || 0, is_free: !!l.is_free, duration_min: durOrNull(l.duration_min) };
+    const row = { course_id: l.course_id, title: l.title, sort: Number(l.sort) || 0, is_free: !!l.is_free, duration_min: durOrNull(l.duration_min), opens_allowed: Math.max(0, Number(l.opens_allowed) || 0) };
+    const noCol = (er) => !!er && (er.code === '42703' || er.code === 'PGRST204' || /opens_allowed/i.test(er.message || ''));
     if (l.id) {
-      const { data, error } = await this.sb.from('lessons').update(row).eq('id', l.id).select('id');
+      let { data, error } = await this.sb.from('lessons').update(row).eq('id', l.id).select('id');
+      if (error && noCol(error)) {
+        const r2 = { ...row }; delete r2.opens_allowed;
+        ({ data, error } = await this.sb.from('lessons').update(r2).eq('id', l.id).select('id'));
+      }
       if (error) throw error;
       if (!data || !data.length) throw new Error('مش عندك صلاحية تعديل الدروس');
       return data[0];
     }
-    const { data, error } = await this.sb.from('lessons').insert(row).select().single();
+    let { data, error } = await this.sb.from('lessons').insert(row).select().single();
+    if (error && noCol(error)) {
+      const r2 = { ...row }; delete r2.opens_allowed;
+      ({ data, error } = await this.sb.from('lessons').insert(r2).select().single());
+    }
     if (error) throw error; return data;
   },
   async deleteLesson(id) {
@@ -5478,6 +5513,16 @@ async function viewPlayer(courseId, lessonId, query) {
 
   const drvInfo = (sel && sel.kind === 'video' && sel.url) ? embedInfo(sel.url) : null;
 
+  // حد فتحات الفيديو: بيتحسب للفيديوهات اللي مش VdoCipher
+  // (فيديوهات VdoCipher العدّاد بيتحسب جوه السيرفر وقت طلب الـ OTP)
+  let opensLocked = false;
+  if (sel && sel.kind === 'video' && !sel.vc_video_id && api.session && !isAdm) {
+    try { const os = await api.lessonOpen(cur.id); opensLocked = !!(os && os.allowed === false); } catch (e) { }
+  }
+  if (opensLocked) {
+    stage = `<div class="ph"><div><div class="ic">${ic('lock')}</div><b>كلّم المدرس لو لسه مفهمتش الشرح</b><small>خلصت عدد فتحات الفيديو المسموح بيها في الدرس ده.</small></div></div>`;
+  }
+
   const contentRow = (i) => {
     const on = !!(sel && sel.id === i.id);
     const cls = i.kind === 'video' ? 'video' : i.kind === 'pdf' ? 'pdf' : 'exam';
@@ -7093,12 +7138,38 @@ function lessonForm(l, courseId) {
         <label>مدة الدرس بالدقايق</label>
         <input class="input num" name="duration_min" type="number" min="1" max="600" value="${esc(lessonDurMin(l))}" placeholder="${LESSON_DEFAULT_MIN}">
       </div>
+      <div class="field"><label>عدد فتحات الفيديو المسموحة</label>
+        <input class="input num" name="opens_allowed" type="number" min="0" max="99" value="${Number(l.opens_allowed) || 0}">
+        <div class="sub" style="margin-top:4px">٠ يعني من غير حد. كل فتحة للفيديو بتتحسب.</div>
+      </div>
       <div class="field">
         <label>الحصة دي مجانية؟</label>
         <label class="switch" style="min-height:24px"><input type="checkbox" name="is_free" ${l.is_free ? 'checked' : ''}><span class="track"></span><span>أي طالب يفتحها من غير ما يشتري الكورس</span></label>
       </div>
+      <div class="mbox-ft">${!isNew ? `<button class="btn btn-g" type="button" data-act="lesson-grant" data-id="${esc(l.id)}" data-title="${esc(l.title)}">فتحات إضافية لطالب</button>` : ''}<button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button><button class="btn btn-p" type="submit">حفظ</button></div>
+    </form>`);
+}
+
+function lessonGrantForm(lessonId, lessonTitle) {
+  openModal(`<div class="mbox-hd"><h3>فتحات إضافية — ${esc(lessonTitle || '')}</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
+    <form data-form="lesson-grant">
+      <input type="hidden" name="lesson_id" value="${esc(lessonId)}">
+      <div class="field"><label>الطالب</label><select class="input" name="student_id" required>
+        <option value="">اختار الطالب</option>
+      </select></div>
+      <div class="field"><label>عدد الفتحات الإضافية</label><input class="input num" name="extra" type="number" min="0" max="99" value="1"></div>
       <div class="mbox-ft"><button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button><button class="btn btn-p" type="submit">حفظ</button></div>
     </form>`);
+  api.students().then(list => {
+    const sel = document.querySelector('form[data-form="lesson-grant"] select[name="student_id"]');
+    if (!sel) return;
+    (list || []).forEach(st => {
+      const o = document.createElement('option');
+      o.value = st.id;
+      o.textContent = (st.full_name || '') + (st.phone ? ' — ' + st.phone : '');
+      sel.appendChild(o);
+    });
+  }).catch(() => { });
 }
 
 function itemForm(it, lessonId, grp) {
@@ -8052,6 +8123,9 @@ document.addEventListener('click', async (e) => {
       await api.deleteCourse(el.dataset.id); toast('الكورس اتحذف'); render(); return;
     }
     if (act === 'lesson-new') { EDIT.lesson = null; lessonForm(null, el.dataset.course); return; }
+    if (act === 'lesson-grant') {
+      lessonGrantForm(el.dataset.id, el.dataset.title); return;
+    }
     if (act === 'lesson-edit') {
       const list = await api.lessons(el.dataset.course);
       EDIT.lesson = list.find(l => l.id === el.dataset.id);
@@ -8583,8 +8657,15 @@ document.addEventListener('submit', async (e) => {
       await api.saveCourse(c); closeModal(); toast('الكورس اتحفظ'); render(); return;
     }
     if (kind === 'lesson') {
-      await api.saveLesson({ id: fd.id || null, course_id: fd.course_id, title: fd.title, sort: fd.sort, is_free: !!fd.is_free, duration_min: fd.duration_min });
+      await api.saveLesson({ id: fd.id || null, course_id: fd.course_id, title: fd.title, sort: fd.sort, is_free: !!fd.is_free, duration_min: fd.duration_min, opens_allowed: Number(fd.opens_allowed) || 0 });
       closeModal(); toast('الدرس اتحفظ'); render(); return;
+    }
+    if (kind === 'lesson-grant') {
+      if (!fd.student_id) throw new Error('اختار الطالب الأول');
+      const st = await api.grantLessonOpens(fd.student_id, fd.lesson_id, Number(fd.extra) || 0);
+      closeModal();
+      toast('الفتحات الإضافية اتسجلت — الطالب عنده ' + arNum((st && st.limit) || 0));
+      render(); return;
     }
     if (kind === 'item') {
       await api.saveItem({ id: fd.id || null, lesson_id: fd.lesson_id, grp: fd.grp, kind: fd.kind, title: fd.title, url: fd.url, vc_video_id: fd.vc_video_id, sort: fd.sort, is_published: !!fd.is_published });
@@ -8609,7 +8690,8 @@ document.addEventListener('submit', async (e) => {
         lesson_id: fd.lesson_id || null,
         grade_id: null,
         description: fd.description || '', duration_minutes: Number(fd.duration_minutes) || 0,
-        is_published: !!fd.is_published
+        is_published: !!fd.is_published,
+        attempts_allowed: Number(fd.attempts_allowed) || 0
       });
       closeModal(); toast('الامتحان اتحفظ'); render();
       if (!fd.id && id) await examQuestionsModal(id, fd.title);
@@ -8675,7 +8757,11 @@ async function examLessonFill(courseId) {
 
 async function examForm(e) {
   const courses = await api.allCourses();
-  const x = e || { id: null, title: '', description: '', course_id: null, lesson_id: null, duration_minutes: 20, is_published: false };
+  const x = e || { id: null, title: '', description: '', course_id: null, lesson_id: null, duration_minutes: 20, is_published: false, attempts_allowed: 0 };
+  if (x.attempts_allowed === undefined) {
+    const n = e && e.id ? await api.examAttemptsAllowed(e.id) : null;
+    x.attempts_allowed = n === null ? 0 : n;
+  }
   const cid = x.course_id || '';
   const ls0 = cid ? await api.lessons(cid) : [];
   openModal(`<div class="mbox-hd"><h3>${e ? 'تعديل الامتحان' : 'امتحان جديد'}</h3><button class="mbox-x" onclick="closeModal()">${ic('close')}</button></div>
@@ -8698,6 +8784,10 @@ async function examForm(e) {
       <div class="field"><label>المدة بالدقايق</label><input class="input num" name="duration_minutes" type="number" min="0" value="${Number(x.duration_minutes) || 0}">
         </div>
       <div class="field"><label>وصف قصير (اختياري)</label><input class="input" name="description" value="${esc(x.description || '')}" placeholder="مثال: على الدرس الأول والتاني"></div>
+      <div class="field"><label>عدد المحاولات المسموحة</label>
+        <input class="input num" name="attempts_allowed" type="number" min="0" max="20" value="${Number(x.attempts_allowed) || 0}">
+        <div class="sub" style="margin-top:4px">٠ يعني من غير حد.</div>
+      </div>
       <div class="field">
         <label>ظاهر للطلاب؟</label>
         <label class="switch" style="min-height:24px"><input type="checkbox" name="is_published" ${x.is_published ? 'checked' : ''}><span class="track"></span><span>أي طالب مشترك في الكورس يقدر يفتحه ويحله</span></label>
@@ -9573,7 +9663,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-25-ao';
+  var BUILD = '2026-12-25-ap';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
