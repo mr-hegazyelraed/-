@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-25-aa-->
+<!--BUILD:2026-12-25-af-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -2542,7 +2542,7 @@ const api = {
     const rawFrom = this.sb.from.bind(this.sb);
     this.sb.from = function (t) { return wrapQ(rawFrom(t)); };
     const rawRpc = this.sb.rpc.bind(this.sb);
-    const writeRpcs = ['admin_set_password', 'admin_set_permissions', 'admin_question_save', 'admin_question_del',
+    const writeRpcs = ['admin_set_password', 'sec_password_change', 'sec_password_set', 'sec_purge', 'admin_set_permissions', 'admin_question_save', 'admin_question_del',
       'lesson_duration_set', 'purchase_course', 'set_guardian_phone', 'log_exam_mistakes', 'exam_submit',
       'exam_session_open', 'exam_session_finish', 'exam_session_pause'];
     this.sb.rpc = function (n, a) { if (writeRpcs.indexOf(n) >= 0) bust(); return rawRpc(n, a); };
@@ -3166,6 +3166,43 @@ const api = {
       .order('id', { ascending: false }).limit(50);
     if (error) throw error; return data || [];
   },
+  async alertReads() {
+    if (this.mode === 'demo') return [];
+    const { data, error } = await this.sb.from('security_alert_reads').select('id,read_at').order('id', { ascending: false }).limit(500);
+    if (error) throw error; return data || [];
+  },
+  async markAlertRead(id) {
+    if (this.mode === 'demo') return;
+    const { error } = await this.sb.from('security_alert_reads').upsert({ id: id }, { onConflict: 'id', ignoreDuplicates: true });
+    if (error) throw error;
+  },
+  async secPasswordState() {
+    if (this.mode === 'demo') return { is_set: false, fails: 0, locked_until: null };
+    const { data, error } = await this.sb.rpc('sec_password_state');
+    if (error) throw error;
+    return (data && data[0]) || { is_set: false, fails: 0, locked_until: null };
+  },
+  async secPasswordSet(newPw, oldPw) {
+    if (this.mode === 'demo') return { ok: true, message: 'الوضع التجريبي' };
+    const { data, error } = await this.sb.rpc('sec_password_set', { p_new: newPw, p_old: oldPw || null });
+    if (error) throw error;
+    return (data && data[0]) || { ok: false, message: 'مش قادر أحفظ' };
+  },
+  async secPurge(auditIds, alertIds, pw, reason) {
+    if (this.mode === 'demo') return { ok: true, deleted_audit: 0, deleted_alerts: 0, message: 'الوضع التجريبي' };
+    const { data, error } = await this.sb.rpc('sec_purge', {
+      p_audit_ids: auditIds || [], p_alert_ids: alertIds || [], p_password: pw, p_reason: reason
+    });
+    if (error) throw error;
+    return (data && data[0]) || { ok: false, message: 'مش قادر أحذف' };
+  },
+  async tombstones() {
+    if (this.mode === 'demo') return [];
+    const { data, error } = await this.sb.from('audit_tombstones')
+      .select('id,ts,actor_name,rows_count,reason,audit_ids,alert_ids')
+      .order('id', { ascending: false }).limit(20);
+    if (error) throw error; return data || [];
+  },
   async auditVerify() {
     if (this.mode === 'demo') return { ok: true, checked: 0 };
     const { data, error } = await this.sb.rpc('audit_verify');
@@ -3483,6 +3520,15 @@ const api = {
 
   async setStudentPassword(userId, password) {
     if (this.mode === 'demo') return { ok: true, demo: true };
+    const r = await this.sb.rpc('sec_password_change', { p_user: userId, p_current: null, p_new: password });
+    if (!r.error) {
+      const row = (r.data && r.data[0]) || {};
+      if (row.ok === false) throw new Error(row.message || 'مقدرتش أغيّر كلمة المرور.');
+      return { ok: true };
+    }
+    if (!/sec_password_change|schema cache|does not exist|Could not find/i.test(String(r.error.message || ''))) {
+      throw new Error(r.error.message || 'مقدرتش أغيّر كلمة المرور.');
+    }
     const { error } = await this.sb.rpc('admin_set_password', { p_user: userId, p_password: password });
     if (error) {
       const m = String(error.message || '');
@@ -3496,6 +3542,15 @@ const api = {
 
   async changeOwnPassword(current, next) {
     if (this.mode === 'demo') return { ok: true, demo: true };
+    const r = await this.sb.rpc('sec_password_change', { p_user: (this.session && this.session.id) || null, p_current: current, p_new: next });
+    if (!r.error) {
+      const row = (r.data && r.data[0]) || {};
+      if (row.ok === false) throw new Error(row.message || 'مش قادر أغيّر كلمة المرور');
+      return { ok: true };
+    }
+    if (!/sec_password_change|schema cache|does not exist|Could not find/i.test(String(r.error.message || ''))) {
+      throw new Error(r.error.message || 'مش قادر أغيّر كلمة المرور');
+    }
     const { error } = await this.sb.rpc('admin_change_own_password', { p_current: current, p_new: next });
     if (error) {
       const m = String(error.message || '');
@@ -5651,8 +5706,117 @@ function admTabs() {
 
 const ADM_TABS = [['overview', 'نظرة عامة'], ['grades', 'الصفوف'], ['courses', 'الكورسات'], ['lessons', 'الدروس'], ['students', 'الطلاب'], ['forum', 'المنتدى'], ['suggestions', 'المقترحات'], ['follow', 'المتابعة'], ['exams', 'الامتحانات'], ['sales', 'الاشتراكات'], ['settings', 'الإعدادات']];
 let SEC_ROWS = [];
-const SEC_ACT = { INSERT: 'إضافة', UPDATE: 'تعديل', DELETE: 'حذف' };
-const SEC_ENT = { courses: 'كورسات', lessons: 'دروس', lesson_items: 'عناصر الدروس', grades: 'صفوف', students: 'طلاب', profiles: 'حسابات', enrollments: 'اشتراكات', progress: 'تقدم', exams: 'امتحانات', exam_questions: 'أسئلة', exam_sessions: 'جلسات امتحان', exam_attempts: 'محاولات امتحان', settings: 'إعدادات', question_bank: 'بنك الأسئلة', mistakes: 'أخطاء', forum_threads: 'المنتدى', forum_replies: 'ردود', suggestions: 'مقترحات', login_attempts: 'محاولات دخول', login_ip_attempts: 'محاولات دخول (IP)' };
+let SEC_ALERTS = [];
+let SEC_READS = [];
+let SEC_PW = { is_set: false, updated_at: null, fails: 0, locked_until: null };
+let SEC_PURGE_TARGET = { audit_ids: [], alert_ids: [] };
+let SEC_SEL = new Set();
+function secSyncSel() {
+  const b = document.getElementById('sec-bulk-btn');
+  if (!b) return;
+  const n = SEC_SEL.size;
+  b.disabled = !n;
+  b.innerHTML = ic('trash') + ' حذف المحدد' + (n ? ' (' + arNum(n) + ')' : '');
+}
+const SEC_ACT = { INSERT: 'إضافة', UPDATE: 'تعديل', DELETE: 'حذف', PURGE: 'حذف نهائي', PASSWORD_CHANGE: 'تغيير كلمة سر', SECURITY_PW_SET: 'تحديد كلمة سر الأمان', SECURITY_PW_CHANGE: 'تغيير كلمة سر الأمان' };
+const SEC_ENT = { auth_users: 'حساب الدخول', owner_security: 'كلمة سر الأمان', audit_tombstones: 'الأثر الدائم', audit_log: 'سجل العمليات', security_alerts: 'التنبيهات الأمنية', audit_log_archive: 'نسخة الأرشيف', audit_seals: 'الأختام', security_alert_reads: 'تعليم التنبيهات كمقروءة', courses: 'كورسات', lessons: 'دروس', lesson_items: 'عناصر الدروس', grades: 'صفوف', students: 'طلاب', profiles: 'حسابات', enrollments: 'اشتراكات', progress: 'تقدم', exams: 'امتحانات', exam_questions: 'أسئلة', exam_sessions: 'جلسات امتحان', exam_attempts: 'محاولات امتحان', settings: 'إعدادات', question_bank: 'بنك الأسئلة', mistakes: 'أخطاء', forum_threads: 'المنتدى', forum_replies: 'ردود', suggestions: 'مقترحات', login_attempts: 'محاولات دخول', login_ip_attempts: 'محاولات دخول (IP)' };
+const SEC_KIND = {
+  audit_tamper: 'محاولة تلاعب في سجل العمليات',
+  tombstone_tamper: 'محاولة تلاعب في الأثر الدائم',
+  owner_guard: 'محاولة مساس بحساب المالك',
+  owner_delete: 'محاولة حذف حساب المالك',
+  purge_bad_password: 'كلمة سر أمان غلط',
+  purge_lock: 'قفل الحذف بعد محاولات غلط',
+  security_pw_bad_old: 'كلمة سر أمان قديمة غلط',
+  password_bad_current: 'كلمة سر دخول حالية غلط',
+  login_bruteforce: 'محاولات دخول متكررة'
+};
+function secKindName(k) { return SEC_KIND[k] || 'تنبيه أمني'; }
+function secAlertText(a) {
+  const d = a.detail || {};
+  const ent = SEC_ENT[d.table] || 'السجل';
+  const op = d.op === 'INSERT' ? 'يضيف' : d.op === 'DELETE' ? 'يمسح' : d.op === 'UPDATE' ? 'يعدّل' : 'يتلاعب';
+  switch (a.kind) {
+    case 'audit_tamper':
+      if (d.scope === 'statement') return 'حد حاول ' + op + ' في ' + ent + ' كله مرة واحدة، مش صف واحد.';
+      return 'حد حاول ' + op + ' صف في ' + ent + (d.row_id ? ' — الصف رقم ' + arNum(d.row_id) : '') + '.';
+    case 'tombstone_tamper':
+      return 'حد حاول يعدّل أو يمسح أثر الحذف الدائم' + (d.row_id ? ' — الأثر رقم ' + arNum(d.row_id) : '') + '.';
+    case 'owner_guard':
+      return d.op === 'DELETE' ? 'حد حاول يحذف حساب المالك.' : 'حد حاول يغيّر صلاحية المالك أو يعدّل حسابه.';
+    case 'owner_delete':
+      return 'حد حاول يحذف حساب المالك من الداتابيز.';
+    case 'purge_bad_password': {
+      const n = Number(d.audit_ids || 0), m = Number(d.alert_ids || 0);
+      const what = n && m ? arNum(n) + ' صف سجل و' + arNum(m) + ' تنبيه'
+        : n ? arNum(n) + ' صف سجل'
+        : m ? arNum(m) + ' تنبيه' : 'صفوف من السجل';
+      return 'كلمة سر الأمان كانت غلط في محاولة حذف ' + what + '.';
+    }
+    case 'purge_lock':
+      return 'الحذف اتقفل ١٥ دقيقة بعد ٥ محاولات كلمة سر غلط.';
+    case 'security_pw_bad_old':
+      return 'حد حاول يغيّر كلمة سر الأمان وكتب الكلمة الحالية غلط.';
+    case 'password_bad_current':
+      return 'حد حاول يغيّر كلمة سر الدخول وكتب الكلمة الحالية غلط.';
+    case 'login_bruteforce':
+      return 'محاولات دخول متكررة على نفس الحساب.';
+    default:
+      return 'تنبيه أمني محتاج مراجعة.';
+  }
+}
+function secAlertTextOld(a) {
+  const d = a.detail || {};
+  const ent = SEC_ENT[d.table] || d.table || '';
+  const act = SEC_ACT[d.op] || '';
+  if (a.kind === 'audit_tamper') {
+    const base = 'محاولة ' + (act || 'تعديل') + (ent ? ' في ' + ent : ' في السجل');
+    if (d.scope === 'statement') return base + ' — على الجدول كله مش صف واحد';
+    if (d.row_id) return base + ' — الصف رقم ' + arNum(d.row_id);
+    return base;
+  }
+  if (a.kind === 'owner_guard') return 'محاولة تغيير صلاحيات المالك أو تعديل حسابه';
+  if (a.kind === 'login_bruteforce') return 'محاولات دخول متكررة على نفس الرقم';
+  return a.kind;
+}
+function secPwForm() {
+  const isSet = !!SEC_PW.is_set;
+  const fld = 'display:block;margin-bottom:10px;font-size:12px;color:var(--muted)';
+  const lbl = 'display:block;line-height:1.5;margin-bottom:6px';
+  openModal('<div class="mbox-hd"><h3>' + (isSet ? 'تغيير كلمة سر الأمان' : 'تحديد كلمة سر الأمان') + '</h3><button class="mbox-x" onclick="closeModal()">' + ic('close') + '</button></div>' +
+    '<div style="padding:14px">' +
+    (isSet ? '<label style="' + fld + '"><span style="' + lbl + '">كلمة السر الحالية</span><input class="input" id="sec-pw-old" type="password" autocomplete="current-password" style="padding-top:9px;padding-bottom:9px"></label>' : '') +
+    '<label style="' + fld + '"><span style="' + lbl + '">كلمة السر الجديدة</span><input class="input" id="sec-pw-new" type="password" autocomplete="new-password" oninput="secPwHint2(this.value)" style="padding-top:9px;padding-bottom:9px"></label>' +
+    '<div class="sub" id="sec-pwhint" style="margin:-4px 0 12px;line-height:1.9">' + secPwRuleHtml('') + '</div>' +
+    '<label style="' + fld + '"><span style="' + lbl + '">تأكيد كلمة السر</span><input class="input" id="sec-pw-new2" type="password" autocomplete="new-password" oninput="secPwState2()" style="padding-top:9px;padding-bottom:9px"></label>' +
+    '<div id="sec-pw-msg" class="sub" style="color:var(--red);min-height:18px;line-height:1.7"></div>' +
+    '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button><button class="btn btn-p" type="button" id="sec-pwsave" data-act="sec-pw-save" disabled>حفظ</button></div>' +
+    '</div>');
+}
+function secPurgeForm(kind, ids) {
+  const list = (Array.isArray(ids) ? ids : [ids]).map(Number).filter(function (x) { return !isNaN(x); });
+  SEC_PURGE_TARGET = kind === 'alert' ? { audit_ids: [], alert_ids: list } : { audit_ids: list, alert_ids: [] };
+  const fld = 'display:block;margin-bottom:10px;font-size:12px;color:var(--muted)';
+  const lbl = 'display:block;line-height:1.5;margin-bottom:6px';
+  openModal('<div class="mbox-hd"><h3>حذف نهائي</h3><button class="mbox-x" onclick="closeModal()">' + ic('close') + '</button></div>' +
+    '<div style="padding:14px">' +
+    '<div class="sub" style="margin-bottom:12px;line-height:1.9">الحذف نهائي ومش هيرجع. هيتسجل أثر دائم: مين حذف، إمتى، كام صف، والسبب اللي هتكتبه — والأثر ده مستحيل يتمسح.</div>' +
+    (list.length > 1 ? '<div class="sub" style="margin-bottom:10px;color:var(--maroon)">هتتحذف ' + arNum(list.length) + ' صف مرة واحدة، وأثر دائم واحد بيغطيهم كلهم.</div>' : '') +
+    '<label style="' + fld + '"><span style="' + lbl + '">كلمة سر الأمان</span><input class="input" id="sec-purge-pw" type="password" autocomplete="current-password" style="padding-top:9px;padding-bottom:9px"></label>' +
+    '<label style="' + fld + '"><span style="' + lbl + '">سبب الحذف</span><input class="input" id="sec-purge-why" placeholder="مثال: بيانات تجريبية قبل الإطلاق" style="padding-top:9px;padding-bottom:9px"></label>' +
+    '<div id="sec-purge-msg" class="sub" style="color:var(--red);min-height:18px;line-height:1.7"></div>' +
+    '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button><button class="btn btn-d" type="button" data-act="sec-purge-go">حذف نهائي</button></div>' +
+    '</div>');
+}
+function secAlertModal(a) {
+  openModal('<div class="mbox-hd"><h3>' + esc(secKindName(a.kind)) + '</h3><button class="mbox-x" onclick="closeModal()">' + ic('close') + '</button></div>' +
+    '<div style="padding:14px">' +
+    '<div class="nm" style="margin-bottom:10px;line-height:1.9">' + esc(secAlertText(a)) + '</div>' +
+    '<div class="sub" style="margin-bottom:4px">' + esc(secTime(a.ts)) + ' · ' + esc(a.severity === 'critical' ? 'خطير' : 'تحذير') + '</div>' +
+    '<div class="sub" style="margin-bottom:12px">' + (a.ip ? 'من IP: ' + esc(a.ip) : 'من غير IP مسجّل') + (a.country ? ' · ' + esc(a.country) : '') + '</div>' +
+    '<div style="display:flex;justify-content:flex-end"><button class="btn btn-d btn-sm" data-act="sec-purge-open" data-kind="alert" data-id="' + esc(String(a.id)) + '">حذف التنبيه نهائي</button></div>' +
+    '</div>');
+}
 function secTime(x) { try { return new Date(x).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
 function secDay(x) { try { return new Date(x).toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit' }); } catch (e) { return ''; } }
 function secClock(x) { try { return new Date(x).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
@@ -5807,15 +5971,22 @@ async function viewAdmin(tab, query, sub) {
       entity: (query && query.get('entity')) || '', device: (query && query.get('device')) || '',
       q: (query && query.get('q')) || ''
     };
-    const [logs, alerts, ver, seals, staff] = await Promise.all([
+    const [logs, alerts, reads, ver, seals, staff, pwst, tombs] = await Promise.all([
       api.auditLog(f).catch(() => []),
       api.auditAlerts().catch(() => []),
+      api.alertReads().catch(() => []),
       api.auditVerify().catch(() => ({ ok: null, checked: 0 })),
       api.auditSeals().catch(() => []),
-      api.listStaff().catch(() => [])
+      api.listStaff().catch(() => []),
+      api.secPasswordState().catch(() => ({ is_set: false, fails: 0, locked_until: null, missing: true })),
+      api.tombstones().catch(() => [])
     ]);
+    SEC_PW = pwst || { is_set: false };
     SEC_ROWS = logs;
-    const unread = alerts.filter(a => !a.handled).length;
+    SEC_SEL.forEach(function (id) { if (!logs.some(function (r) { return String(r.id) === id; })) SEC_SEL.delete(id); });
+    SEC_ALERTS = alerts;
+    SEC_READS = (reads || []).map(function (r) { return Number(r.id); });
+    const unread = alerts.filter(function (a) { return SEC_READS.indexOf(Number(a.id)) < 0; }).length;
     const ACT = SEC_ACT, ENT = SEC_ENT, dt = secTime;
     const staffOpts = ['<option value="">كل المستخدمين</option>'].concat(staff.map(u => `<option value="${esc(u.id)}" ${f.actor === u.id ? 'selected' : ''}>${esc(u.full_name || u.phone || '')}</option>`)).join('');
     const actOpts = ['<option value="">كل العمليات</option>', '<option value="INSERT">إضافة</option>', '<option value="UPDATE">تعديل</option>', '<option value="DELETE">حذف</option>'].map(o => o).join('');
@@ -5826,19 +5997,49 @@ async function viewAdmin(tab, query, sub) {
     body = `
       <div class="stats" style="margin-bottom:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
         <div class="stat"><span class="ic">${ic('doc')}</span><div><b class="num">${arNum(logs.length)}</b><small>عمليات مسجّلة</small></div></div>
-        <div class="stat"><span class="ic">${ic('alert')}</span><div><b class="num">${arNum(unread)}</b><small>تنبيهات أمنية</small></div></div>
+        <div class="stat"><span class="ic">${ic('alert')}</span><div><b class="num" id="sec-unread-stat">${arNum(unread)}</b><small>تنبيهات جديدة</small></div></div>
         <div class="stat"><span class="ic">${ic('shield')}</span><div><b class="num" style="color:${ver.ok === true ? 'var(--green2)' : ver.ok === false ? 'var(--red)' : 'inherit'}">${ver.ok === true ? 'سليم' : ver.ok === false ? 'مكسور' : '—'}</b><small>سلامة السجل</small></div></div>
         <div class="stat"><span class="ic">${ic('clock')}</span><div><b class="num" style="font-size:14px">${seals.length ? dt(seals[0].created_at) : 'لسه'}</b><small>آخر نسخة احتياطية</small></div></div>
       </div>
       ${alerts.length ? `<div class="panel" style="margin-bottom:14px;border-color:#E7B4AE">
-        <div class="panel-hd"><h3 style="color:#C0392B">${ic('alert')} تنبيهات أمنية</h3><span class="pill red">${arNum(unread)} جديد</span></div>
-        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>الوقت</th><th>النوع</th><th>الخطورة</th><th>التفاصيل</th><th>IP</th></tr></thead><tbody>
-          ${alerts.map(a => `<tr><td class="sub">${dt(a.ts)}</td><td>${esc(a.kind)}</td><td>${a.severity === 'critical' ? '<span class="pill red">خطير</span>' : '<span class="pill gold">تحذير</span>'}</td><td class="sub" style="max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(JSON.stringify(a.detail || {}))}</td><td class="num sub" dir="ltr" style="text-align:right">${esc(a.ip || '—')}</td></tr>`).join('')}
+        <div class="panel-hd"><h3 style="color:#C0392B">${ic('alert')} تنبيهات أمنية</h3>${unread ? `<span class="pill red" id="sec-unread-pill">${arNum(unread)} جديد</span>` : `<span class="pill g" id="sec-unread-pill">كلها اتقرأت</span>`}</div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>الوقت</th><th>التنبيه</th><th>الخطورة</th><th>الحالة</th></tr></thead><tbody>
+          ${alerts.map(a => `<tr data-act="sec-alert" data-id="${a.id}" style="cursor:pointer">
+            <td class="sub" style="white-space:nowrap">${secDay(a.ts)}<div style="opacity:.72;font-size:11.5px">${secClock(a.ts)}</div></td>
+            <td>${esc(secAlertText(a))}<div class="sub" style="margin-top:3px">${esc(secKindName(a.kind))}</div></td>
+            <td>${a.severity === 'critical' ? '<span class="pill red">خطير</span>' : '<span class="pill gold">تحذير</span>'}</td>
+            <td>${SEC_READS.indexOf(Number(a.id)) < 0 ? '<span class="pill red sec-new">جديد</span>' : '<span class="sub">مقروء</span>'}</td>
+          </tr>`).join('')}
+        </tbody></table></div>
+      </div>` : ''}
+      <div class="panel" style="margin-bottom:14px">
+        <div class="panel-hd"><h3>${ic('key')} كلمة سر الأمان</h3>
+          <button class="btn btn-g btn-sm" type="button" data-act="sec-pw-open">${SEC_PW.is_set ? 'تغيير كلمة السر' : 'حدد كلمة السر'}</button>
+        </div>
+        <div class="panel-bd" style="padding-top:12px">
+          <div class="sub" style="line-height:1.9">
+            ${SEC_PW.missing ? 'الملف اللي بيفعّلها لسه متشغلش على الداتابيز.' : (SEC_PW.is_set
+              ? 'محددة' + (SEC_PW.updated_at ? ' · آخر تحديث ' + esc(secTime(SEC_PW.updated_at)) : '')
+              : 'لسه محددة')}
+          </div>
+          ${SEC_PW.locked_until && new Date(SEC_PW.locked_until) > new Date() ? `<div class="sub" style="color:var(--red);margin-top:4px">مقفولة مؤقتًا بعد محاولات غلط — لحد ${esc(secClock(SEC_PW.locked_until))}</div>` : ''}
+        </div>
+      </div>
+      ${tombs.length ? `<div class="panel" style="margin-bottom:14px">
+        <div class="panel-hd"><h3>${ic('lock')} الأثر الدائم</h3><span class="pill mut">${arNum(tombs.length)} حذف موثّق</span></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>الوقت</th><th>اللي حذف</th><th>الصفوف</th><th>السبب</th></tr></thead><tbody>
+          ${tombs.map(t => `<tr><td class="sub" style="white-space:nowrap">${secDay(t.ts)}<div style="opacity:.72;font-size:11.5px">${secClock(t.ts)}</div></td>
+            <td>${esc(t.actor_name || '—')}</td>
+            <td class="sub">${arNum(t.rows_count)} صف${(t.alert_ids && t.alert_ids.length) ? ' + ' + arNum(t.alert_ids.length) + ' تنبيه' : ''}</td>
+            <td class="sub" style="max-width:320px">${esc(t.reason || '—')}</td></tr>`).join('')}
         </tbody></table></div>
       </div>` : ''}
       <div class="panel">
         <div class="panel-hd"><h3>${ic('shield')} سجل العمليات</h3>
-          <button class="btn btn-g btn-sm" type="button" data-act="sec-csv">${ic('doc')} تصدير CSV</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-d btn-sm" type="button" data-act="sec-bulk-del" id="sec-bulk-btn"${SEC_SEL.size ? '' : ' disabled'}>${ic('trash')} حذف المحدد${SEC_SEL.size ? ' (' + arNum(SEC_SEL.size) + ')' : ''}</button>
+            <button class="btn btn-g btn-sm" type="button" data-act="sec-csv">${ic('doc')} تصدير CSV</button>
+          </div>
         </div>
         <div class="panel-bd" style="padding-top:12px">
           <div style="display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end">
@@ -5853,10 +6054,11 @@ async function viewAdmin(tab, query, sub) {
           </div>
         </div>
         <div class="tbl-wrap"><table class="tbl">
-          <thead><tr><th style="min-width:92px">الوقت</th><th>اللي عملها</th><th>العملية</th><th>التفاصيل</th><th>الجهاز</th><th>IP</th></tr></thead>
+          <thead><tr><th style="width:44px"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;color:var(--muted)"><input type="checkbox" data-act="sec-check-all"${logs.length && logs.every(function (r) { return SEC_SEL.has(String(r.id)); }) ? ' checked' : ''}>الكل</label></th><th style="min-width:92px">الوقت</th><th>اللي عملها</th><th>العملية</th><th>التفاصيل</th><th>الجهاز</th><th>IP</th></tr></thead>
           <tbody>${logs.map(r => {
             const det = r.changed ? Object.keys(r.changed).length + ' حقل' : (r.action === 'DELETE' ? 'حذف' : r.action === 'INSERT' ? 'إضافة' : '—');
             return `<tr data-act="sec-row" data-id="${r.id}" style="cursor:pointer">
+              <td><input type="checkbox" data-act="sec-check" data-id="${r.id}"${SEC_SEL.has(String(r.id)) ? ' checked' : ''} aria-label="تحديد"></td>
               <td class="sub" style="white-space:nowrap" title="${esc(secTime(r.ts))}">${secDay(r.ts)}<div style="opacity:.72;font-size:11.5px">${secClock(r.ts)}</div></td>
               <td><div class="nm" style="font-size:13px">${esc(r.actor_name || '—')}</div><div class="sub">${esc(r.actor_role || '')}</div></td>
               <td><span class="pill ${r.action === 'DELETE' ? 'red' : r.action === 'UPDATE' ? 'gold' : 'g'}">${ACT[r.action] || esc(r.action)}</span><div class="sub" style="margin-top:4px">${esc(ENT[r.entity] || r.entity)}</div></td>
@@ -5864,7 +6066,7 @@ async function viewAdmin(tab, query, sub) {
               <td class="sub">${esc(r.device || '—')}${r.browser ? ' · ' + esc(r.browser) : ''}${r.country ? ' · ' + esc(r.country) : ''}</td>
               <td class="num sub" dir="ltr" style="text-align:right">${esc(r.ip || '—')}</td>
             </tr>`;
-          }).join('') || `<tr><td colspan="6" style="color:var(--muted)">مفيش عمليات مطابقة للفلتر.</td></tr>`}</tbody>
+          }).join('') || `<tr><td colspan="7" style="color:var(--muted)">مفيش عمليات مطابقة للفلتر.</td></tr>`}</tbody>
         </table></div>
       </div>`;
   }
@@ -6381,22 +6583,58 @@ async function admPermissions() {
     <div id="pmRoot">${pmInner()}</div>`;
 }
 
+function secPwRuleHtml(v) {
+  v = String(v || '');
+  const dot = function (c) { return c ? '<span style="color:var(--green2);font-weight:800">✓</span>' : '<span style="color:var(--red);font-weight:800">✗</span>'; };
+  return 'الطول ' + arNum(v.length) + '/٨ ' + dot(v.length >= 8) +
+    ' · حرف كبير ' + dot(/[A-Z]/.test(v)) +
+    ' · حرف صغير ' + dot(/[a-z]/.test(v)) +
+    ' · رقم ' + dot(/[0-9]/.test(v)) +
+    ' · رمز زي @ ' + dot(/[^A-Za-z0-9]/.test(v));
+}
+function secPwStrong(v) {
+  v = String(v || '');
+  return v.length >= 8 && /[A-Z]/.test(v) && /[a-z]/.test(v) && /[0-9]/.test(v) && /[^A-Za-z0-9]/.test(v);
+}
+function secPwHint(v) { const el = document.getElementById('pwhint'); if (el) el.innerHTML = secPwRuleHtml(v); secPwState(); }
+function secPwState() {
+  const b = document.getElementById('pwsave');
+  if (!b || b.dataset.strong !== '1') return;
+  const p1 = document.getElementById('sppw'), p2 = document.getElementById('sppw2');
+  const v = (p1 && p1.value) || '';
+  const ok = secPwStrong(v) && (!p2 || p2.value === v);
+  b.disabled = !ok;
+}
+function secPwHint2(v) { const el = document.getElementById('sec-pwhint'); if (el) el.innerHTML = secPwRuleHtml(v); secPwState2(); }
+function secPwState2() {
+  const b = document.getElementById('sec-pwsave');
+  if (!b) return;
+  const p1 = document.getElementById('sec-pw-new'), p2 = document.getElementById('sec-pw-new2');
+  const v = (p1 && p1.value) || '';
+  b.disabled = !(secPwStrong(v) && p2 && p2.value === v);
+}
+
 function staffPassForm(p) {
   const self = !!p.self;
-  const pw = (id, label, ac) => `<div class="field"><label for="${id}">${label}</label>
-      <input class="input" id="${id}" name="password" type="password" dir="ltr" autocomplete="${ac}" spellcheck="false" style="text-align:left" placeholder="••••••••">
+  const strong = !!p.strong;
+  const pw = (id, label, ac, extra) => `<div class="field"><label for="${id}">${label}</label>
+      <input class="input" id="${id}" name="password" type="password" dir="ltr" autocomplete="${ac}" spellcheck="false" style="text-align:left" placeholder="••••••••"${extra || ''}>
     </div>`;
+  const light = strong ? '' : ' <span style="color:var(--muted2);font-weight:400">(6 حروف على الأقل)</span>';
+  const hint = strong ? `<div class="sub" id="pwhint" style="margin:-6px 0 12px;line-height:1.9">${secPwRuleHtml('')}</div>` : '';
+  const onin = strong ? ' oninput="secPwHint(this.value)"' : '';
   const fields = self
     ? pw('spcur', 'كلمة المرور الحالية', 'current-password') +
-      pw('sppw', 'كلمة المرور الجديدة <span style="color:var(--muted2);font-weight:400">(6 حروف على الأقل)</span>', 'new-password') +
-      pw('sppw2', 'تأكيد كلمة المرور', 'new-password')
-    : pw('sppw', 'كلمة المرور الجديدة <span style="color:var(--muted2);font-weight:400">(6 حروف على الأقل)</span>', 'new-password');
+      pw('sppw', 'كلمة المرور الجديدة' + light, 'new-password', onin) + hint +
+      pw('sppw2', 'تأكيد كلمة المرور', 'new-password', strong ? ' oninput="secPwState()"' : '')
+    : pw('sppw', 'كلمة المرور الجديدة' + light, 'new-password', onin) + hint;
   openModal(`<div class="mbox-hd"><h3>${self ? 'تغيير كلمة المرور' : 'كلمة مرور الأدمن'}</h3><button class="mbox-x" type="button" onclick="closeModal()">${ic('close')}</button></div>
     <div style="font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:14px"><b style="color:var(--txt2)">${esc(p.full_name || '')}</b>${p.phone ? ' · ' + esc(p.phone) : ''}</div>
     ${fields}
+    <div id="pwmsg" class="sub" style="color:var(--red);min-height:18px;line-height:1.7"></div>
     <div class="mbox-ft">
       <button class="btn btn-g" type="button" onclick="closeModal()">إلغاء</button>
-      <button class="btn btn-p" type="button" data-act="${self ? 'acc-pw-save' : 'pm-pw-save'}" data-id="${esc(p.id || '')}">حفظ</button>
+      <button class="btn btn-p" type="button" id="pwsave" data-strong="${strong ? '1' : '0'}"${strong ? ' disabled' : ''} data-act="${self ? 'acc-pw-save' : 'pm-pw-save'}" data-id="${esc(p.id || '')}">حفظ</button>
     </div>`);
   setTimeout(function () { const i = $(self ? '#spcur' : '#sppw'); if (i) i.focus(); }, 80);
 }
@@ -7252,6 +7490,77 @@ document.addEventListener('click', async (e) => {
       location.hash = '#/admin/security' + (qs ? '?' + qs : '');
       return;
     }
+    if (act === 'sec-pw-open') { secPwForm(); return; }
+    if (act === 'sec-pw-save') {
+      const oldPw = (document.getElementById('sec-pw-old') || {}).value || '';
+      const n1 = (document.getElementById('sec-pw-new') || {}).value || '';
+      const n2 = (document.getElementById('sec-pw-new2') || {}).value || '';
+      const msg = document.getElementById('sec-pw-msg');
+      if (!secPwStrong(n1)) { return; }
+      if (n1 !== n2) { if (msg) msg.textContent = 'الكلمتين مش زي بعض'; return; }
+      el.disabled = true;
+      try {
+        const r = await api.secPasswordSet(n1, oldPw);
+        if (!r || r.ok === false) { if (msg) msg.textContent = (r && r.message) || 'مش قادر أحفظ'; el.disabled = false; return; }
+        closeModal(); toast(r.message || 'اتحفظت'); render();
+      } catch (err) {
+        if (msg) msg.textContent = (err && err.message) || 'مش قادر أحفظ';
+        el.disabled = false;
+      }
+      return;
+    }
+    if (act === 'sec-check') {
+      if (el.checked) SEC_SEL.add(String(el.dataset.id)); else SEC_SEL.delete(String(el.dataset.id));
+      secSyncSel();
+      return;
+    }
+    if (act === 'sec-check-all') {
+      const ids = (SEC_ROWS || []).map(function (r) { return String(r.id); });
+      if (el.checked) ids.forEach(function (i) { SEC_SEL.add(i); }); else SEC_SEL.clear();
+      document.querySelectorAll('[data-act="sec-check"]').forEach(function (c) { c.checked = !!el.checked; });
+      secSyncSel();
+      return;
+    }
+    if (act === 'sec-bulk-del') {
+      if (!SEC_SEL.size) { toast('علّم الصفوف الأول'); return; }
+      secPurgeForm('audit', Array.from(SEC_SEL));
+      return;
+    }
+    if (act === 'sec-purge-open') { secPurgeForm(el.dataset.kind, el.dataset.id); return; }
+    if (act === 'sec-purge-go') {
+      const pw = (document.getElementById('sec-purge-pw') || {}).value || '';
+      const why = ((document.getElementById('sec-purge-why') || {}).value || '').trim();
+      const msg = document.getElementById('sec-purge-msg');
+      if (!pw) { if (msg) msg.textContent = 'اكتب كلمة سر الأمان'; return; }
+      if (why.length < 3) { if (msg) msg.textContent = 'اكتب سبب الحذف'; return; }
+      el.disabled = true;
+      try {
+        const r = await api.secPurge(SEC_PURGE_TARGET.audit_ids, SEC_PURGE_TARGET.alert_ids, pw, why);
+        if (!r || !r.ok) { if (msg) msg.textContent = (r && r.message) || 'مش قادر أحذف'; el.disabled = false; return; }
+        SEC_SEL.clear(); closeModal(); toast(r.message || 'اتحذف'); render();
+      } catch (err) {
+        if (msg) msg.textContent = (err && err.message) || 'مش قادر أحذف';
+        el.disabled = false;
+      }
+      return;
+    }
+    if (act === 'sec-alert') {
+      const aid = Number(el.dataset.id);
+      const a = (SEC_ALERTS || []).find(function (x) { return Number(x.id) === aid; });
+      if (!a) return;
+      if (SEC_READS.indexOf(aid) < 0) {
+        try { await api.markAlertRead(aid); SEC_READS.push(aid); } catch (e) { }
+        const pill = el.querySelector('.sec-new');
+        if (pill && SEC_READS.indexOf(aid) >= 0) pill.outerHTML = '<span class="sub">مقروء</span>';
+        const left = (SEC_ALERTS || []).filter(function (x) { return SEC_READS.indexOf(Number(x.id)) < 0; }).length;
+        const s1 = document.getElementById('sec-unread-stat');
+        if (s1) s1.textContent = arNum(left);
+        const s2 = document.getElementById('sec-unread-pill');
+        if (s2) s2.textContent = left ? arNum(left) + ' جديد' : 'كلها اتقرأت';
+      }
+      secAlertModal(a);
+      return;
+    }
     if (act === 'sec-row') {
       const row = SEC_ROWS.find(function (x) { return String(x.id) === String(el.dataset.id); });
       if (!row) return;
@@ -7265,6 +7574,7 @@ document.addEventListener('click', async (e) => {
         '<div class="sub" style="margin-bottom:10px">IP: ' + esc(row.ip || '—') + ' · ' + esc(row.device || '') + ' ' + esc(row.os || '') + ' ' + esc(row.browser || '') + ' · ' + esc(row.country || '') + '</div>' +
         (diff ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>الحقل</th><th>قبل</th><th>بعد</th></tr></thead><tbody>' + diff + '</tbody></table></div>'
               : '<div class="sub">' + (row.action === 'INSERT' ? 'إضافة صف جديد' : row.action === 'DELETE' ? 'حذف صف' : 'مفيش تغييرات مسجّلة') + '</div>') +
+        '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn btn-d btn-sm" data-act="sec-purge-open" data-kind="audit" data-id="' + esc(String(row.id)) + '">حذف السجل نهائي</button></div>' +
         '</div>');
       return;
     }
@@ -7666,19 +7976,22 @@ document.addEventListener('click', async (e) => {
     if (act === 'pm-reset') { render(); return; }
     if (act === 'pm-new') { staffForm(); return; }
     if (act === 'pm-pw') {
-      staffPassForm({ id: el.dataset.id, full_name: el.dataset.name, phone: el.dataset.phone });
+      staffPassForm({ id: el.dataset.id, full_name: el.dataset.name, phone: el.dataset.phone, strong: true });
       return;
     }
     if (act === 'pm-pw-save') {
       const v = (($('#sppw') || {}).value || '').trim();
-      if (v.length < 6) { toast('كلمة المرور 6 حروف على الأقل', 'err'); return; }
+      const msg = document.getElementById('pwmsg');
+      if (!secPwStrong(v)) { return; }
       el.disabled = true;
       try {
         await api.setStudentPassword(el.dataset.id, v);
         closeModal();
         toast(api.mode === 'demo' ? 'الوضع التجريبي، مفيش حفظ' : 'كلمة المرور اتغيّرت');
       } catch (err) {
-        toast((err && err.message) || 'مش قادر أغيّر كلمة المرور', 'err');
+        const m3 = document.getElementById('pwmsg');
+        const t3 = (err && err.message) || 'مش قادر أغيّر كلمة المرور';
+        if (m3) m3.textContent = t3; else toast(t3, 'err');
         el.disabled = false;
       }
       return;
@@ -7734,23 +8047,29 @@ document.addEventListener('click', async (e) => {
       return;
     }
     if (act === 'acc-pass') {
-      staffPassForm({ id: api.session && api.session.id, full_name: (api.session && api.session.name) || '', phone: (api.session && api.session.phone) || '', self: true });
+      staffPassForm({ id: api.session && api.session.id, full_name: (api.session && api.session.name) || '', phone: (api.session && api.session.phone) || '', self: true, strong: !!(api.session && api.session.role === 'admin') });
       return;
     }
     if (act === 'acc-pw-save') {
       const cur = (($('#spcur') || {}).value || '');
       const v = (($('#sppw') || {}).value || '').trim();
       const v2 = (($('#sppw2') || {}).value || '').trim();
-      if (!cur) { toast('اكتب كلمة المرور الحالية', 'err'); return; }
-      if (v.length < 6) { toast('كلمة المرور الجديدة 6 حروف على الأقل', 'err'); return; }
-      if (v !== v2) { toast('كلمتين المرور الجديدتين مش زي بعض', 'err'); return; }
+      const strong = !!(api.session && api.session.role === 'admin');
+      const msg = document.getElementById('pwmsg');
+      const fail = function (t) { if (msg) msg.textContent = t; else toast(t, 'err'); };
+      if (!cur) { fail('اكتب كلمة المرور الحالية'); return; }
+      if (strong && !secPwStrong(v)) { return; }
+      if (!strong && v.length < 6) { fail('كلمة المرور الجديدة 6 حروف على الأقل'); return; }
+      if (v !== v2) { fail('كلمتين المرور الجديدتين مش زي بعض'); return; }
       el.disabled = true;
       try {
         await api.changeOwnPassword(cur, v);
         closeModal();
         toast(api.mode === 'demo' ? 'الوضع التجريبي، مفيش حفظ' : 'كلمة المرور اتغيّرت');
       } catch (err) {
-        toast((err && err.message) || 'مش قادر أغيّر كلمة المرور', 'err');
+        const m2 = document.getElementById('pwmsg');
+        const t2 = (err && err.message) || 'مش قادر أغيّر كلمة المرور';
+        if (m2) m2.textContent = t2; else toast(t2, 'err');
         el.disabled = false;
       }
       return;
@@ -9018,7 +9337,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-25-aa';
+  var BUILD = '2026-12-25-af';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
