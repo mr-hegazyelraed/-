@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-25-aj-->
+<!--BUILD:2026-12-25-ak-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -7020,7 +7020,7 @@ function itemForm(it, lessonId, grp) {
       </div>
       <div class="field"><label>العنوان</label><input class="input" name="title" value="${esc(it.title)}" placeholder="مثال: شرح النهايات — الجزء الأول" required></div>
       <div class="field"><label>اللينك</label><input class="input" name="url" value="${esc(it.url || '')}" dir="ltr" style="text-align:left" placeholder="https://youtube.com/watch?v=... أو لينك PDF"></div>
-      <div class="field"><label>معرّف فيديو VdoCipher</label><input class="input" name="vc_video_id" value="${esc(it.vc_video_id || '')}" dir="ltr" style="text-align:left" placeholder="مثال: 9eb714/72996444db9751041d3dbf96ea"><div class="sub" style="margin-top:4px">لو حطيت معرّف هنا، الفيديو بيشتغل بـ OTP من السيرفر وبعلامة مائية باسم الطالب، واللينك فوق بيتجاهل.</div></div>
+      <div class="field"><label>معرّف فيديو VdoCipher</label><input class="input" name="vc_video_id" value="${esc(it.vc_video_id || '')}" dir="ltr" style="text-align:left" placeholder="مثال: 9eb71472396444db9751041d3dbf96ea"><div class="sub" style="margin-top:4px">الصق المعرّف من زرار Copy ID في VdoCipher. لو ظاهر بشرطة زي 9eb714/7299، الشرطة للعرض بس والسيرفر بياخد الجزء اللي بعدها. لو حطيت معرّف هنا، الفيديو بيشتغل بـ OTP من السيرفر وبعلامة مائية باسم الطالب، واللينك فوق بيتجاهل.</div></div>
       <div class="frow">
         <div class="field"><label>الترتيب</label><input class="input num" name="sort" type="number" min="1" value="${esc(it.sort || 1)}"></div>
         <div class="field" style="display:flex;align-items:flex-end"><label class="switch"><input type="checkbox" name="is_published" ${it.is_published !== false ? 'checked' : ''}><span class="track"></span><span>ظاهر للطلاب</span></label></div>
@@ -9469,7 +9469,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-25-aj';
+  var BUILD = '2026-12-25-ak';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
