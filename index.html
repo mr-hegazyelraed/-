@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-25-ap-->
+<!--BUILD:2026-12-26-aw-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -561,6 +561,12 @@ textarea.input{min-height:90px; resize:vertical; line-height:1.7}
 .lk2{flex:none; border:0; border-radius:8px; padding:6px 12px; font-size:11.5px; font-weight:800; color:#FFF6E8; background:linear-gradient(180deg,#1B4A73,#123152); cursor:pointer}
 
 .stage{border:2px solid var(--gold); box-shadow:0 0 0 4px rgba(var(--accentRgb),.10), 0 18px 40px -30px rgba(var(--accentRgb),.9); background:#000}
+.vgate{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px; text-align:center; color:#fff; background:radial-gradient(120% 120% at 50% 0%, #16233a 0%, #0a1220 70%)}
+.vgate-btn{width:84px; height:84px; border-radius:50%; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.10); color:#fff; display:grid; place-items:center; cursor:pointer; transition:.18s}
+.vgate-btn:hover{background:rgba(255,255,255,.18); transform:scale(1.04)}
+.vgate-btn:disabled{opacity:.55; cursor:default; transform:none}
+.vgate-btn svg{width:30px; height:30px}
+.vgate-t{font-size:13.5px; color:rgba(255,255,255,.72); max-width:82%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .stage .ph .ic{background:rgba(var(--accentRgb),.16); border-color:var(--gold); color:var(--gold)}
 .learn-nav .btn-p, .lbar .btn-p{background:linear-gradient(180deg,var(--accentL),var(--accentD)); border-color:var(--accentLine); color:var(--onAccent)}
 
@@ -1784,6 +1790,13 @@ body::after{opacity:.22; background-image:linear-gradient(rgba(var(--accentRgb),
 
 .lrow-bd .item .lk-btn{flex:none; padding:6px 14px; font-size:12px; border-radius:10px; text-decoration:none}
 .lrow-bd .item{align-items:center}
+.lrow-bd .item .op-pill{flex:none}
+@media (max-width:640px){
+  .lrow-bd .item{flex-wrap:wrap; row-gap:6px}
+  .lrow-bd .item .t{min-width:5.5em}
+  .lrow-bd .item .lk-btn{order:3}
+  .lrow-bd .item .op-pill{order:4; margin-inline-start:37px}
+}
 @media (max-width:560px){
   .pl-top{gap:8px}
   .pl-brand{font-size:12.5px}
@@ -2844,7 +2857,7 @@ const api = {
     if (error) throw error;
     return data || [];
   },
-  async courseExams(courseId) {
+  async courseExams(courseId, strict) {
     if (this.mode === 'demo') {
       const uid = this.session && this.session.id;
       return this.demo.exams.filter(e => e.is_published && e.course_id === courseId).map(e => {
@@ -2861,14 +2874,14 @@ const api = {
     }
     try {
       const { data, error } = await this.sb.rpc('course_exams', { p_course: courseId });
-      if (error) return [];
+      if (error) { if (strict) throw error; return []; }
       const rows = data || [];
       try {
         const map = await this.examLessons(courseId);
         rows.forEach(r => { const m = map[String(r.id)]; r.lesson_id = m ? m.lesson_id : null; });
       } catch (e) { }
       return rows;
-    } catch (e) { return []; }
+    } catch (e) { if (strict) throw e; return []; }
   },
   async examLessons(courseId) {
     if (this.mode === 'demo') {
@@ -3110,6 +3123,24 @@ const api = {
       if (r && r.data && typeof r.data.allowed === 'boolean') return r.data;
     } catch (e) { }
     return { allowed: true, used: 0, limit: 0, extra: 0 };
+  },
+  // تثبيت الفتحة: بتتنادى لما فيديو VdoCipher يبدأ فعلاً
+  async lessonOpenClaim(lessonId) {
+    if (this.mode !== 'live' || !this.sb || !lessonId) return null;
+    try {
+      const r = await this.sb.rpc('lesson_open_claim', { p_lesson: lessonId });
+      if (r && r.data) return r.data;
+    } catch (e) { }
+    return null;
+  },
+  // عدّاد المشاهدات للقراءة بس — مش بيسجّل فتحة ومش بيزوّد أي رقم
+  async lessonOpenMine(lessonId) {
+    if (this.mode !== 'live' || !this.sb || !lessonId) return null;
+    try {
+      const r = await this.sb.rpc('lesson_open_mine', { p_lesson: lessonId });
+      if (r && r.data && typeof r.data.limit === 'number') return r.data;
+    } catch (e) { }
+    return null;
   },
   async grantLessonOpens(studentId, lessonId, extra) {
     if (this.mode !== 'live' || !this.sb) throw new Error('مش متاح دلوقتي');
@@ -4464,12 +4495,20 @@ async function viewCourse(id) {
   }
   const pub = !!c.is_public;
   const isAdm = !!(s && s.role === 'admin');
-  const [sessRes, outlineRes] = await Promise.all([
-    s ? api.myExamSessions().catch(() => ({})) : Promise.resolve({}),
-    api.outline(id).catch(() => [])
-  ]);
+  const sessRes = s ? await api.myExamSessions().catch(() => ({})) : {};
   EXAMSESS = sessRes || {};
-  let outline = outlineRes || [];
+  let outline = [];
+  let outlineFailed = false;
+  try {
+    outline = (await api.outline(id)) || [];
+  } catch (e1) {
+    try {
+      outline = (await api.outline(id)) || [];
+    } catch (e2) {
+      outline = [];
+      outlineFailed = true;
+    }
+  }
   if (pub && s && !outline.length) {
     const ls0 = await api.lessons(id);
     const its0 = await api.items(ls0.map(l => l.id));
@@ -4479,6 +4518,7 @@ async function viewCourse(id) {
       mine.forEach(i => { if (cnt[i.grp] != null) cnt[i.grp]++; });
       return { lesson_id: l.id, title: l.title, sort: l.sort, is_free: !!l.is_free, ...cnt };
     });
+    if (outline.length) outlineFailed = false;
   }
   const freeIds = outline.filter(l => l.is_free).map(l => l.lesson_id);
   let enr = null, items = [], prog = [];
@@ -4509,7 +4549,20 @@ async function viewCourse(id) {
   if (s && !access) { try { peek = await api.itemsPeek(id); } catch (e) { peek = []; } }
   const peekGroups = {};
   peek.forEach(i => { (peekGroups[i.lesson_id] = peekGroups[i.lesson_id] || []).push(i); });
-  const cExams = access ? await api.courseExams(id) : [];
+  let cExams = [];
+  let examsFailed = false;
+  if (access) {
+    try {
+      cExams = await api.courseExams(id, true);
+    } catch (e1) {
+      try {
+        cExams = await api.courseExams(id, true);
+      } catch (e2) {
+        cExams = [];
+        examsFailed = true;
+      }
+    }
+  }
   const exByLesson = {};
   cExams.forEach(e => { if (e.lesson_id) (exByLesson[e.lesson_id] = exByLesson[e.lesson_id] || []).push(e); });
   const looseExams = cExams.filter(e => !e.lesson_id);
@@ -4587,10 +4640,15 @@ async function viewCourse(id) {
   COURSE_CACHE = { c, outline, access };
 
   const pct = nLessons ? Math.round((doneIds.filter(id => outline.some(l => l.lesson_id === id)).length / nLessons) * 100) : 0;
+  const loadErr = (msg) => `<div class="empty">
+      <div class="medal">${ic('alert')}</div>
+      <div style="color:var(--maroon);font-weight:800;font-size:16px;margin-bottom:6px">${msg}</div>
+      <button class="btn btn-p btn-sm" onclick="location.reload()">حدّث الصفحة</button>
+    </div>`;
   const lessonsBox = `<div class="lbox">
-    <div class="lbox-hd"><span>${active || pub || isAdm ? 'تقدمك' : 'الدروس'}</span><span>${arNum(doneIds.length)} / ${arCount(nLessons, 'درس')}</span></div>
-    <div class="lbox-bar"><i style="width:${pct}%"></i></div>
-    <div class="lessons">${accRows || '<div class="empty">مفيش دروس مضافة لسه.</div>'}${examRows}</div>
+    <div class="lbox-hd"><span>${active || pub || isAdm ? 'تقدمك' : 'الدروس'}</span><span>${outlineFailed ? '—' : `${arNum(doneIds.length)} / ${arCount(nLessons, 'درس')}`}</span></div>
+    <div class="lbox-bar"><i style="width:${outlineFailed ? 0 : pct}%"></i></div>
+    <div class="lessons">${outlineFailed ? loadErr('في مشكلة في تحميل الدروس. جرّب تحديث الصفحة.') : (accRows || '<div class="empty">مفيش دروس مضافة لسه.</div>')}${examRows}${examsFailed ? loadErr('في مشكلة في تحميل الامتحانات. جرّب تحديث الصفحة.') : ''}</div>
   </div>`;
 
   const cardHtml = `<div class="buy ccard">
@@ -5257,6 +5315,164 @@ function mp4Boot(v) {
   window.addEventListener('pagehide', function () { if (!done) save(); }, { once: true });
 }
 
+// ---- تشغيل الفيديو: مفيش أي طلب ولا عدّاد غير لما الطالب يضغط «مشاهدة» ----
+let PLAY_OK = {};      // العناصر اللي الطالب ضغط عليها في الصفحة دي
+let LEARNCTX = null;   // سياق الدرس المفتوح (كورس/درس/عناصر/موضع/مدة)
+
+function opensLabel(n) {
+  return n <= 0 ? 'خلصت المشاهدات' : n === 1 ? 'دي آخر مشاهدة ليك' : n === 2 ? 'فاضلك مشاهدتين' : n <= 10 ? 'فاضلك ' + arNum(n) + ' مشاهدات' : 'فاضلك ' + arNum(n) + ' مشاهدة';
+}
+
+function gateStage(sel) {
+  return `<div class="vgate" data-vgate>
+    <button type="button" class="vgate-btn" data-act="play-item" data-item="${esc(sel.id)}" aria-label="تشغيل الفيديو">${ic('play')}</button>
+    <span class="vgate-t">${esc(sel.title)}</span>
+  </div>`;
+}
+
+async function stageForVideo(sel, ctx) {
+  const fail = 'مش قادرين نشغل الفيديو دلوقتي. جرّب تحديث الصفحة بعد شوية.';
+  if (sel.vc_video_id) {
+    const vcR = await api.vcOtp(sel.id);
+    if (vcR && vcR.otp && vcR.playbackInfo) {
+      return `<iframe id="vciframe" data-lesson="${esc(ctx.lesson)}" src="https://player.vdocipher.com/v2/?otp=${encodeURIComponent(vcR.otp)}&playbackInfo=${encodeURIComponent(vcR.playbackInfo)}" title="${esc(sel.title)}" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+    }
+    return `<div class="ph"><div><div class="ic">${ic('lock')}</div><b>${esc((vcR && vcR.error) || fail)}</b></div></div>`;
+  }
+  const info = embedInfo(sel.url);
+  if (!info) return `<div class="ph"><div><div class="ic">${ic('lock')}</div><b>${fail}</b></div></div>`;
+  if (info.type === 'yt') {
+    return `<div id="ytbox" data-yt="${esc(info.id)}" data-course="${esc(ctx.course)}" data-lesson="${esc(ctx.lesson)}" data-base="${Math.floor(ctx.resume || 0)}" data-dur="${ctx.durSec || 0}" data-sec="${ctx.durStored || 0}" data-done="${ctx.done ? '1' : '0'}" style="width:100%;height:100%;min-height:240px;aspect-ratio:16/9;background:#000"></div>`;
+  }
+  if (info.type === 'vdoc') {
+    const vdR = await api.vdoOtp(info.id);
+    if (vdR && vdR.otp && vdR.playbackInfo) {
+      return `<iframe src="https://player.vdocipher.com/v2/?otp=${encodeURIComponent(vdR.otp)}&playbackInfo=${encodeURIComponent(vdR.playbackInfo)}" title="${esc(sel.title)}" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+    }
+    return `<div class="ph"><div><div class="ic">${ic('lock')}</div><b>${esc((vdR && vdR.error) || fail)}</b></div></div>`;
+  }
+  if (info.type === 'drive') return `<iframe src="${info.src}" title="${esc(sel.title)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+  if (info.type === 'vdocurl') return `<iframe src="${esc(info.src)}" title="${esc(sel.title)}" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+  if (info.type === 'mp4') {
+    return `<video id="vid" playsinline preload="metadata" poster="${posterFor(sel.title)}" data-course="${esc(ctx.course)}" data-lesson="${esc(ctx.lesson)}" data-resume="${Math.floor(ctx.resume || 0)}" data-dur="${ctx.durSec || 0}" data-sec="${ctx.durStored || 0}" data-done="${ctx.done ? '1' : '0'}" src="${esc(info.src)}"></video>
+      <div class="vctl" data-vctl>
+        <button type="button" class="vbtn" data-vact="play" aria-label="تشغيل">${ic('play')}</button>
+        <span class="vtime" data-vtime>0:00 / 0:00</span>
+        <div class="vseek" data-vseek role="slider" aria-label="شريط التقدم" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="vtrack"><div class="vfill" data-vfill></div><div class="vknob" data-vknob></div></div></div>
+        <button type="button" class="vbtn" data-vact="mute" aria-label="كتم الصوت">${ic('volume')}</button>
+        <div class="vvol" data-vvol><input type="range" min="0" max="1" step="0.05" value="1" aria-label="مستوى الصوت" data-vrange></div>
+        <button type="button" class="vbtn" data-vact="speed" aria-label="سرعة التشغيل" data-vspeedbtn>1×</button>
+        <button type="button" class="vbtn" data-vact="fs" aria-label="ملء الشاشة">${ic('full')}</button>
+        <div class="vmenu" data-vmenu hidden>
+          <button type="button" data-vrate="0.75">0.75×</button>
+          <button type="button" data-vrate="1" class="on">1×</button>
+          <button type="button" data-vrate="1.25">1.25×</button>
+          <button type="button" data-vrate="1.5">1.5×</button>
+          <button type="button" data-vrate="2">2×</button>
+        </div>
+      </div>`;
+  }
+  return `<iframe src="${esc(info.src)}" title="${esc(sel.title)}" allowfullscreen></iframe>`;
+}
+
+function bootStage(root) {
+  if (!root) return;
+  const vcf = root.querySelector('#vciframe');
+  if (vcf) { vcTrack(vcf); vcPlayHook(vcf); }
+  const yt = root.querySelector('#ytbox');
+  const v = root.querySelector('#vid');
+  if (yt) { ytBoot(yt); return; }
+  if (v) {
+    v.addEventListener('loadedmetadata', () => {
+      const start = Number(v.dataset.resume || 0);
+      if (start > 3 && (!v.duration || start < v.duration - 3)) v.currentTime = start;
+    });
+    mp4Boot(v);
+    vidBoot(v);
+  }
+}
+
+// ---- VdoCipher: الفتحة بتتسجل لحظة ما الفيديو يشتغل فعلاً ----
+let VDO_API_P = null;
+function loadVdoApi() {
+  if (window.VdoPlayer) return Promise.resolve(true);
+  if (VDO_API_P) return VDO_API_P;
+  VDO_API_P = new Promise(function (res, rej) {
+    const sc = document.createElement('script');
+    sc.src = 'https://player.vdocipher.com/v2/api.js';
+    sc.onload = function () { res(!!window.VdoPlayer); };
+    sc.onerror = function () { rej(new Error('vdo api')); };
+    document.head.appendChild(sc);
+  });
+  return VDO_API_P;
+}
+
+function vcPlayHook(iframe) {
+  const lesson = (iframe && iframe.dataset) ? iframe.dataset.lesson : '';
+  if (!iframe || !lesson) return;
+  if (iframe.dataset.vchook === '1') return;
+  iframe.dataset.vchook = '1';
+  let claimed = false;
+  let hooked = false;
+  const go = function () {
+    if (claimed) return;
+    claimed = true;
+    api.lessonOpenClaim(lesson).then(function () { return refreshOpensPill(); }).catch(function () { });
+  };
+  loadVdoApi().then(function () {
+    try {
+      const pl = window.VdoPlayer.getInstance(iframe);
+      if (!pl) return;
+      try { pl.video.addEventListener('play', go); } catch (e) { }
+      try {
+        pl.api.addEventListener('statusChange', function (x) {
+          if (x && (x.label === 'PLAY' || x.code === 1)) go();
+        });
+      } catch (e) { }
+      hooked = true;
+    } catch (e) { }
+  }).catch(function () { });
+  // لو مكتبة VdoCipher نفسها ماوصلتش، بنسجّل الفتحة على أي حال عشان الحد مايتلفش
+  setTimeout(function () { if (!claimed && !hooked) go(); }, 8000);
+}
+
+async function startPlay(itemId, btnEl) {
+  const ctx = LEARNCTX;
+  const st = document.querySelector('.stage');
+  if (!ctx || !st) return;
+  const it = (ctx.items || []).find(x => x.id === itemId);
+  if (!it) return;
+  if (btnEl && btnEl.disabled) return;
+  if (btnEl) { btnEl.disabled = true; }
+  PLAY_OK[it.id] = true;
+  // الفيديو العادي: الفتحة بتتسجل هنا، وقت الضغط، مش وقت فتح الصفحة
+  if (!it.vc_video_id) { try { await api.lessonOpen(ctx.lesson); } catch (e) { } }
+  const html = await stageForVideo(it, ctx);
+  st.innerHTML = html;
+  bootStage(st);
+  await refreshOpensPill();
+}
+
+async function refreshOpensPill() {
+  const ctx = LEARNCTX;
+  if (!ctx || !api.session) return;
+  let st = null;
+  try { st = await api.lessonOpenMine(ctx.lesson); } catch (e) { return; }
+  const limit = st ? Math.max(0, Number(st.limit) || 0) : 0;
+  const pill = document.querySelector('.op-pill');
+  if (!st || limit <= 0) { if (pill) pill.remove(); return; }
+  const left = Math.max(0, limit - Math.max(0, Number(st.used) || 0));
+  if (pill) {
+    pill.textContent = opensLabel(left);
+    pill.className = 'pill op-pill ' + (left === 0 ? 'mut' : (left === 1 ? '' : 'g'));
+    pill.style.cssText = 'font-size:11px;padding:3px 9px;' + (left === 1 ? 'border-color:rgba(192,113,42,.45);color:#8a4e12;background:rgba(192,113,42,.10)' : '');
+  }
+  if (left === 0) {
+    const btn = document.querySelector('.lk-btn');
+    if (btn && btn.tagName === 'A') btn.outerHTML = '<span class="btn btn-g btn-sm lk-btn" style="opacity:.6;pointer-events:none">مشاهدة</span>';
+  }
+}
+
 function vidBoot(v) {
   const st = v.closest('.stage');
   const bar = st && st.querySelector('[data-vctl]');
@@ -5448,6 +5664,9 @@ async function viewPlayer(courseId, lessonId, query) {
   const resume = Number(prCur.position_seconds || 0);
   const durSec = lessonDurSec(cur);
   const durStored = Number(cur.duration_sec) > 0 ? Math.round(Number(cur.duration_sec)) : 0;
+  // لو الطالب فتح درس أو عنصر تاني، الضغط القديم ما بيتسرّبش
+  if (LEARNCTX && (LEARNCTX.lesson !== cur.id || LEARNCTX.item !== (sel && sel.id))) PLAY_OK = {};
+  LEARNCTX = { course: courseId, lesson: cur.id, item: sel && sel.id, items: curItems, resume: Number(prCur.position_seconds || 0), durSec: lessonDurSec(cur), durStored: (Number(cur.duration_sec) > 0 ? Math.round(Number(cur.duration_sec)) : 0), done: !!prCur.completed };
 
   const canExam = !!(enrolled || pub || isAdm);
   const cExams = canExam ? await api.courseExams(courseId) : [];
@@ -5458,49 +5677,10 @@ async function viewPlayer(courseId, lessonId, query) {
   let stage = '';
   if (!sel) {
     stage = `<div class="ph"><div><div class="ic">${ic('video')}</div><b>الدرس ده لسه فاضي</b><small>مفيش فيديو أو ملف مرفوع فيه.</small></div></div>`;
-  } else if (sel.kind === 'video' && sel.vc_video_id) {
-    const vcR = await api.vcOtp(sel.id);
-    if (vcR && vcR.otp && vcR.playbackInfo) {
-      stage = `<iframe id="vciframe" src="https://player.vdocipher.com/v2/?otp=${encodeURIComponent(vcR.otp)}&playbackInfo=${encodeURIComponent(vcR.playbackInfo)}" title="${esc(sel.title)}" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
-    } else {
-      stage = `<div class="ph"><div><div class="ic">${ic('lock')}</div><b>${esc((vcR && vcR.error) || 'مش قادرين نشغل الفيديو دلوقتي. جرّب تحديث الصفحة بعد شوية.')}</b></div></div>`;
-    }
   } else if (sel.kind === 'video') {
-    const info = embedInfo(sel.url);
-    if (info && info.type === 'yt') {
-      stage = `<div id="ytbox" data-yt="${esc(info.id)}" data-course="${esc(c.id)}" data-lesson="${esc(cur.id)}" data-base="${Math.floor(resume)}" data-dur="${durSec}" data-sec="${durStored}" data-done="${prCur.completed ? '1' : '0'}" style="width:100%;height:100%;min-height:240px;aspect-ratio:16/9;background:#000"></div>`;
-    } else if (info && info.type === 'vdoc') {
-      const vdR = await api.vdoOtp(info.id);
-      if (vdR && vdR.otp && vdR.playbackInfo) {
-        stage = `<iframe src="https://player.vdocipher.com/v2/?otp=${encodeURIComponent(vdR.otp)}&playbackInfo=${encodeURIComponent(vdR.playbackInfo)}" title="${esc(sel.title)}" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
-      } else {
-        stage = `<div class="ph"><div><div class="ic">${ic('lock')}</div><b>${esc((vdR && vdR.error) || 'مش قادرين نشغل الفيديو دلوقتي. جرّب تحديث الصفحة بعد شوية.')}</b></div></div>`;
-      }
-    } else if (info && info.type === 'drive') {
-      stage = `<iframe src="${info.src}" title="${esc(sel.title)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-    } else if (info && info.type === 'vdocurl') {
-      stage = `<iframe src="${esc(info.src)}" title="${esc(sel.title)}" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
-    } else if (info && info.type === 'mp4') {
-      stage = `<video id="vid" playsinline preload="metadata" poster="${posterFor(sel.title)}" data-course="${c.id}" data-lesson="${cur.id}" data-resume="${Math.floor(resume)}" data-dur="${durSec}" data-sec="${durStored}" data-done="${prCur.completed ? '1' : '0'}" src="${esc(info.src)}"></video>
-        <div class="vctl" data-vctl>
-          <button type="button" class="vbtn" data-vact="play" aria-label="تشغيل">${ic('play')}</button>
-          <span class="vtime" data-vtime>0:00 / 0:00</span>
-          <div class="vseek" data-vseek role="slider" aria-label="شريط التقدم" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="vtrack"><div class="vfill" data-vfill></div><div class="vknob" data-vknob></div></div></div>
-          <button type="button" class="vbtn" data-vact="mute" aria-label="كتم الصوت">${ic('volume')}</button>
-          <div class="vvol" data-vvol><input type="range" min="0" max="1" step="0.05" value="1" aria-label="مستوى الصوت" data-vrange></div>
-          <button type="button" class="vbtn" data-vact="speed" aria-label="سرعة التشغيل" data-vspeedbtn>1×</button>
-          <button type="button" class="vbtn" data-vact="fs" aria-label="ملء الشاشة">${ic('full')}</button>
-          <div class="vmenu" data-vmenu hidden>
-            <button type="button" data-vrate="0.75">0.75×</button>
-            <button type="button" data-vrate="1" class="on">1×</button>
-            <button type="button" data-vrate="1.25">1.25×</button>
-            <button type="button" data-vrate="1.5">1.5×</button>
-            <button type="button" data-vrate="2">2×</button>
-          </div>
-        </div>`;
-    } else if (info) {
-      stage = `<iframe src="${info.src}" title="${esc(sel.title)}" allowfullscreen loading="lazy"></iframe>`;
-    }
+    stage = (sel.vc_video_id || PLAY_OK[sel.id])
+      ? await stageForVideo(sel, { course: c.id, lesson: cur.id, resume: resume, durSec: durSec, durStored: durStored, done: !!prCur.completed })
+      : gateStage(sel);
   } else if (sel.kind === 'pdf') {
     stage = `<div class="ph"><div><div class="ic">${ic('file')}</div><b>${esc(sel.title)}</b>
       <div style="margin-top:14px"><a class="btn btn-p" href="${esc(sel.url)}" target="_blank" rel="noopener">${ic('external')} افتح الملف</a></div></div></div>`;
@@ -5513,12 +5693,17 @@ async function viewPlayer(courseId, lessonId, query) {
 
   const drvInfo = (sel && sel.kind === 'video' && sel.url) ? embedInfo(sel.url) : null;
 
-  // حد فتحات الفيديو: بيتحسب للفيديوهات اللي مش VdoCipher
-  // (فيديوهات VdoCipher العدّاد بيتحسب جوه السيرفر وقت طلب الـ OTP)
-  let opensLocked = false;
-  if (sel && sel.kind === 'video' && !sel.vc_video_id && api.session && !isAdm) {
-    try { const os = await api.lessonOpen(cur.id); opensLocked = !!(os && os.allowed === false); } catch (e) { }
+  // عدّاد مشاهدات الدرس: بنقراه هنا للقراءة بس (lesson_open_mine)، فمفيش أي فتحة
+  // بتتسجل وقت فتح الصفحة. الفتحة بتتسجل وقت الضغط على «مشاهدة»: الفيديو العادي
+  // بـ lesson_open، وفيديو VdoCipher جوه vc_otp_start.
+  let opensState = null;
+  if (sel && sel.kind === 'video' && api.session && !isAdm) {
+    try { opensState = await api.lessonOpenMine(cur.id); } catch (e) { opensState = null; }
   }
+  const opensLimit = opensState ? Math.max(0, Number(opensState.limit) || 0) : 0;
+  const opensLeft = opensState ? Math.max(0, opensLimit - Math.max(0, Number(opensState.used) || 0)) : null;
+  const opensLocked = !!(opensState && opensState.allowed === false);
+  const opensText = opensLabel;
   if (opensLocked) {
     stage = `<div class="ph"><div><div class="ic">${ic('lock')}</div><b>كلّم المدرس لو لسه مفهمتش الشرح</b><small>خلصت عدد فتحات الفيديو المسموح بيها في الدرس ده.</small></div></div>`;
   }
@@ -5602,10 +5787,19 @@ async function viewPlayer(courseId, lessonId, query) {
               const isEx = it.kind === 'exam' || !!it.exam_id;
               const href = isEx ? ('#/exam/' + (it.exam_id || it.id)) : ('#/learn/' + c.id + '/' + l.id + '?i=' + it.id);
               const icon = isEx ? ic('doc') : (it.kind === 'video' ? ic('play') : ic('file'));
+              const showOpens = !isEx && it.kind === 'video' && l.id === cur.id && !!opensState && opensLimit > 0;
+              const outOfOpens = showOpens && opensLeft === 0;
+              const opensPill = showOpens
+                ? `<span class="pill op-pill ${outOfOpens ? 'mut' : (opensLeft === 1 ? '' : 'g')}" style="font-size:11px;padding:3px 9px;${opensLeft === 1 ? 'border-color:rgba(192,113,42,.45);color:#8a4e12;background:rgba(192,113,42,.10)' : ''}">${opensText(opensLeft)}</span>`
+                : '';
+              const actHtml = outOfOpens
+                ? '<span class="btn btn-g btn-sm lk-btn" style="opacity:.6;pointer-events:none">مشاهدة</span>'
+                : `<a class="btn ${isEx ? 'btn-g' : 'btn-p'} btn-sm lk-btn" href="${href}">${isEx ? 'امتحن' : 'مشاهدة'}</a>`;
               return `<div class="item ${it.kind}">
                 <span class="ic">${icon}</span>
                 <span class="t">${esc(it.title)}</span>
-                <a class="btn ${isEx ? 'btn-g' : 'btn-p'} btn-sm lk-btn" href="${href}">${isEx ? 'امتحن' : 'مشاهدة'}</a>
+                ${opensPill}
+                ${actHtml}
               </div>`;
             }).join('') : '<div class="empty" style="padding:10px">مفيش محتوى في الدرس ده.</div>';
             return `<div class="lrow${isOpen ? ' open' : ''}" data-acc data-lesson-id="${esc(l.id)}">
@@ -8060,9 +8254,13 @@ document.addEventListener('click', async (e) => {
       let f = [];
       try { f = JSON.parse(localStorage.getItem('fav_lessons') || '[]'); } catch (e) { f = []; }
       const i = f.indexOf(lid);
-      if (i >= 0) { f.splice(i, 1); toast('اتشال من المفضلة'); } else { f.push(lid); toast('اتضاف للمفضلة'); }
+      const on = i < 0;
+      if (on) { f.push(lid); } else { f.splice(i, 1); }
       try { localStorage.setItem('fav_lessons', JSON.stringify(f)); } catch (e) {}
-      render();
+      // الزرار بيتحدّث في مكانه: مفيش إعادة تحميل، والفيديو مايقفش
+      el.classList.toggle('on', on);
+      el.innerHTML = ic('heart') + ' ' + (on ? 'في المفضلة' : 'إضافة إلى المفضلة');
+      toast(on ? 'اتضاف للمفضلة' : 'اتشال من المفضلة');
       return;
     }
     if (act === 'share-lesson') {
@@ -8070,6 +8268,10 @@ document.addEventListener('click', async (e) => {
       if (navigator.share) { navigator.share({ title: document.title, url }).catch(() => {}); return; }
       if (navigator.clipboard) { navigator.clipboard.writeText(url).then(() => toast('اتنسخ لينك الدرس')).catch(() => toast('مقدرتش أنسخ اللينك')); return; }
       toast('انسخ اللينك من شريط العنوان');
+      return;
+    }
+    if (act === 'play-item') {
+      await startPlay(el.dataset.item, el);
       return;
     }
     if (act === 'pick-item') {
@@ -9333,7 +9535,12 @@ async function viewExamReview(id) {
   </div>`;
   const score = (EXAMRES && String(EXAMRES.id) === String(id)) ? Number(EXAMRES.score) : (ex && ex.my_score !== null && ex.my_score !== undefined ? Number(ex.my_score) : null);
   const total = (EXAMRES && String(EXAMRES.id) === String(id)) ? Number(EXAMRES.total) : (ex && ex.my_total !== null && ex.my_total !== undefined ? Number(ex.my_total) : rows.reduce((t, r) => t + Number(r.marks || 0), 0));
-  const right = rows.filter(r => r.chosen !== null && Number(r.chosen) === Number(r.correct)).length;
+  const hasKey = (r) => r.correct !== null && r.correct !== undefined;
+  const answered = (r) => r.chosen !== null && r.chosen !== undefined;
+  const right = rows.filter(r => hasKey(r) && answered(r) && Number(r.chosen) === Number(r.correct)).length;
+  const skipped = rows.filter(r => !answered(r)).length;
+  const judged = rows.filter(r => hasKey(r) && answered(r)).length;
+  const wrong = judged - right;
   return `<div class="wrap">
     <a class="link" href="${backHref}" style="display:inline-block;margin-bottom:12px">→ ${backLabel}</a>
     <div class="examh" style="max-width:672px;margin-inline:auto"><h1 style="font-size:20px">مراجعة: ${esc((ex && ex.title) || (EXAMRES && EXAMRES.title) || '')}</h1>
@@ -9342,26 +9549,28 @@ async function viewExamReview(id) {
       <div class="examstats">
         <div class="examstat"><div class="examstat-l">الأسئلة</div><div class="examstat-v">${arNum(rows.length)}</div></div>
         <div class="examstat"><div class="examstat-l">صح</div><div class="examstat-v st-done">${arNum(right)}</div></div>
-        <div class="examstat"><div class="examstat-l">غلط</div><div class="examstat-v st-todo">${arNum(rows.length - right)}</div></div>
+        <div class="examstat"><div class="examstat-l">غلط</div><div class="examstat-v st-todo">${arNum(wrong)}</div></div>
+        ${skipped ? `<div class="examstat"><div class="examstat-l">مش متجاوب</div><div class="examstat-v">${arNum(skipped)}</div></div>` : ''}
       </div>
       ${rows.map((r, i) => {
-        const ok = r.chosen !== null && Number(r.chosen) === Number(r.correct);
+        const ok = hasKey(r) && answered(r) && Number(r.chosen) === Number(r.correct);
         const skip = r.chosen === null || r.chosen === undefined;
         return `<div class="qcard">
           <div class="qm" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
             <span>سؤال ${arNum(i + 1)} · ${arCount(Number(r.marks) || 0, 'درجة')}</span>
-            <span class="pill ${ok ? 'g' : (skip ? 'mut' : 'red')}">${ok ? 'صح' : (skip ? 'مش مجاوب' : 'غلط')}</span>
+            ${skip ? '<span class="pill mut">مش متجاوب</span>' : (hasKey(r) ? `<span class="pill ${ok ? 'g' : 'red'}">${ok ? 'صح' : 'غلط'}</span>` : '')}
           </div>
           <div class="qt">${esc(r.qtext)}</div>
           ${r.image_url ? `<div class="qimg"><img src="${esc(r.image_url)}" alt="${esc(r.img_title || '')}" loading="lazy">${r.img_title ? `<div class="qimg-t">${esc(r.img_title)}</div>` : ''}</div>` : ''}
           ${(r.options || []).map((o, k) => {
-            const isOk = Number(k) === Number(r.correct);
-            const isBad = !skip && Number(k) === Number(r.chosen) && !isOk;
-            const note = isBad ? String(r.note || '') : '';
+            const isOk = hasKey(r) && Number(k) === Number(r.correct);
+            const isChosen = !skip && Number(k) === Number(r.chosen);
+            const isBad = hasKey(r) && isChosen && !isOk;
+            const note = isChosen ? String(r.note || '') : '';
             return `<div class="qopt ${isOk ? 'ok' : ''} ${isBad ? 'bad' : ''}" style="cursor:default">
               <b>${arNum(k + 1)}</b><span>${esc(o)}</span>
               ${isOk ? '<span class="qtick ok">الصح</span>' : ''}
-              ${isBad ? '<span class="qtick bad">اختيارك</span>' : ''}
+              ${isChosen ? `<span class="qtick ${isBad ? 'bad' : ''}">اختيارك</span>` : ''}
               ${note ? `<div class="qnote">${esc(note)}</div>` : ''}
             </div>`;
           }).join('')}
@@ -9463,7 +9672,7 @@ async function render() {
     const yt = document.getElementById('ytbox');
     const v = document.getElementById('vid');
     const vcf = document.getElementById('vciframe');
-    if (vcf) vcTrack(vcf);
+    if (vcf) { vcTrack(vcf); vcPlayHook(vcf); }
     if (yt) ytBoot(yt);
     else if (v) mp4Boot(v);
     else if (lt) lessonTimerBoot({ courseId: lt.dataset.course, lessonId: lt.dataset.lesson, base: Number(lt.dataset.base || 0), dur: Number(lt.dataset.dur || 0), completed: lt.dataset.done === '1' });
@@ -9663,7 +9872,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-25-ap';
+  var BUILD = '2026-12-26-aw';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
