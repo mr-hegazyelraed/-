@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-26-aw-->
+<!--BUILD:2026-12-26-ax-->
 <html lang="ar" dir="rtl" data-brand="a">
 <head>
 <meta charset="utf-8">
@@ -6606,7 +6606,7 @@ async function viewAdmin(tab, query, sub) {
           <td>${d ? `<div class="nm" style="font-size:12.5px">${ic('device')} ${esc(d.device_label || 'جهاز')}</div><div class="sub">آخر نشاط ${esc(agoText(d.last_seen))}</div>`
                 : '<span class="pill mut">مش داخل دلوقتي</span>'}</td>
           <td>${actsRow([
-            `<button class="btn btn-g btn-xs" data-act="student-edit" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}" data-phone="${esc(p.phone || '')}" data-guardian="${esc(p.guardian_phone || '')}" data-grade="${esc(p.grade_id || '')}">${ic('edit')} تعديل</button>`,
+            can('students.edit') ? `<button class="btn btn-g btn-xs" data-act="student-edit" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}" data-phone="${esc(p.phone || '')}" data-guardian="${esc(p.guardian_phone || '')}" data-grade="${esc(p.grade_id || '')}">${ic('edit')} تعديل</button>` : '',
             can('students.password') ? `<button class="btn btn-o btn-xs" data-act="student-pass" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}" data-phone="${esc(p.phone || '')}">${ic('key')} كلمة المرور</button>` : '',
             (d && can('students.session')) ? `<button class="btn btn-d btn-xs" data-act="kick" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}">${ic('logout')} اقفل الجلسة</button>` : '',
             can('students.delete') ? `<button class="btn btn-d btn-xs" data-act="student-del" data-id="${esc(p.id)}" data-name="${esc(p.full_name || '')}">${ic('trash')} حذف</button>` : ''
@@ -8799,6 +8799,7 @@ document.addEventListener('submit', async (e) => {
       if (nm.length < 3) { setMsg('اكتب اسم الطالب كامل.'); return; }
       if (gp && !PHONE_RE.test(gp)) { setMsg(PHONE_MSG); return; }
       if (id) {
+        if (!can('students.edit')) { setMsg('مش عندك صلاحية تعديل بيانات الطلاب.'); return; }
         if (api.mode === 'demo') { closeModal(); toast('الوضع التجريبي، مفيش حفظ'); return; }
         const r = await api.sb.from('profiles').update({ full_name: nm, guardian_phone: gp || null, grade_id: gid }).eq('id', id).select('id');
         if (r.error) { setMsg(arDbError(r.error.message)); return; }
@@ -9872,7 +9873,7 @@ window.addEventListener('hashchange', () => { COURSE_OPEN = null; OPEN_LESSONS =
 </script>
 <script>
 (function () {
-  var BUILD = '2026-12-26-aw';
+  var BUILD = '2026-12-26-ax';
   var doc = document;
   for (var i = 0; i < doc.childNodes.length; i++) {
     var n = doc.childNodes[i];
